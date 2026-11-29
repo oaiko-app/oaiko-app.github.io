@@ -150,6 +150,8 @@
   #padBtn .ic{margin:0;width:22px;height:22px}
   #mk{position:absolute;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;background:rgba(30,20,12,.5);padding:12px}
   #mk[hidden]{display:none}
+  #mk.galmode .scard{height:calc(100dvh - 24px)} /* みんなのハムは高さを固定：読みこみ中に小さくならない */
+  #galGrid[aria-busy="true"] .gi{opacity:.55;transition:opacity .2s}
   #mk .scard{max-width:420px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;gap:8px;padding:14px 16px 14px;transform:none}
   #mk .tabs{display:flex;gap:6px;position:sticky;top:-14px;background:#fffdf9;padding:6px 0 4px;z-index:2}
   #mk .tabs button{flex:1;min-height:42px;border-radius:12px;border:1px solid #e3d3c3;background:#fff;font:inherit;font-weight:800;color:#8a7262}
@@ -1943,7 +1945,7 @@ function openMk(tab){ if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=fa
   $("#mk").hidden=false; mkChips(); setTab(tab||"mk"); openDlg($("#mk"),$("#mkBtnTop"),closeMk);
   $("#mkPrev").removeAttribute("src"); snapCard(sn=>{ mk.snap=sn; mkRender(); }); }
 function closeMk(){ closeDlg(); $("#mk").hidden=true; if(GAL_ONLY){ GAL_ONLY=false; save(); toApp({t:"close"}); } }
-function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",String(!g)); $("#tabGal").setAttribute("aria-selected",String(g)); $("#mkPane").hidden=g; $("#galPane").hidden=!g; if(g){ track("gal_open"); renderTheme(); galLoad(true); setTimeout(()=>$("#tabGal").focus({preventScroll:true}),80); } }
+function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",String(!g)); $("#tabGal").setAttribute("aria-selected",String(g)); $("#mkPane").hidden=g; $("#galPane").hidden=!g; $("#mk").classList.toggle("galmode",g); if(g){ track("gal_open"); renderTheme(); galLoad(true); setTimeout(()=>$("#tabGal").focus({preventScroll:true}),80); } }
 $("#tabMk").onclick=()=>{ closeMk(); openEd(); }; $("#tabGal").onclick=()=>setTab("gal"); $("#galMake").onclick=()=>{ closeMk(); openEd(); };
 $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); $("#mkClose").onclick=closeMk;
 // うちの子カード v2（エディタ）。はじめて開くときだけ読みこむ
@@ -2038,7 +2040,7 @@ const galHide=new Set(store.get("galHide",[])), galBlock=new Set(store.get("galB
 let GAL_ONLY=INAPP&&Q.get("gal")==="1"; // アプリのホームから「みんなのハム」だけ見にきたとき：とじたらアプリにもどる
 const gal={s:"new",next:0,busy:false,focus:Q.get("g")||null,liked:new Set(store.get("galLiked",[]))};
 async function galLoad(reset){ if(gal.busy) return; gal.busy=true; const grid=$("#galGrid");
-  if(reset){ gal.next=0; grid.innerHTML=`<p class="note" role="status">カードを読み込んでいます…</p>`; $("#galEmpty").hidden=true; } grid.setAttribute("aria-busy","true");
+  if(reset){ gal.next=0; if(!grid.querySelector(".gi")) grid.innerHTML=`<p class="note" role="status">カードを読み込んでいます…</p>`; $("#galEmpty").hidden=true; } // 読みなおすときは、前のカードを残したまま入れかえる（画面がチラつかないように） grid.setAttribute("aria-busy","true");
   try{ let items=[];
     if(reset && gal.focus){ const r=await fetch(`${GAL_URL}/list?id=${encodeURIComponent(gal.focus)}`); const d=await r.json(); items=items.concat((d.items||[]).map(x=>Object.assign(x,{hl:1}))); }
     const r=await fetch(`${GAL_URL}/list?s=${gal.s}&c=${gal.next||0}${gal.th?"&th="+gal.th:""}`); const d=await r.json();
