@@ -723,6 +723,9 @@ function secretCard(x,img){
   });
 }
 // シェアのリンクを、その子の画像がサムネに出るページにする（X・LINEで画像つきのカードになる）。だめなら、ふつうのURL
+// 画像をそのまま添付できるとき（アプリ・スマホ）は、リンクは oaiko-hamu.com のまま。添付できないときだけ、サムネ用のページ（workers.dev）を使う
+const SITE="https://oaiko-hamu.com/nade/";
+const canFile=()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"x.png",{type:"image/png"})]})); }catch(e){ return false; } };
 async function shareUrl(png,title){ const def="https://oaiko-hamu.com/nade/";
   try{ const im=new Image(); im.src=png; await im.decode();
     const c=document.createElement("canvas"); c.width=1200; c.height=630; const x=c.getContext("2d");
@@ -733,8 +736,8 @@ async function shareUrl(png,title){ const def="https://oaiko-hamu.com/nade/";
     const j=await r.json(); return j&&j.url?j.url:def; }catch(e){ return def; } }
 async function shareSecret(){
   if(!secCur) return; const {x,img}=secCur;
-  const text=(lastN?`ハムスターを${lastN}回なでたら「${x.name}」になった。あなたは何回？`:x.how?`${x.how}「${x.name}」になった。かくし図鑑、あと何種？`:`ハムスターをなですぎたら「${x.name}」になった。`)+`\n${x.tag} #おあいこ`; let url="https://oaiko-hamu.com/nade/";
-  const png=await secretCard(x,img); url=await shareUrl(png,`${NM()}が「${x.name}」になった`);
+  const text=(lastN?`ハムスターを${lastN}回なでたら「${x.name}」になった。あなたは何回？`:x.how?`${x.how}「${x.name}」になった。かくし図鑑、あと何種？`:`ハムスターをなですぎたら「${x.name}」になった。`)+`\n${x.tag} #おあいこ`; let url=SITE;
+  const png=await secretCard(x,img); if(!INAPP && !canFile()) url=await shareUrl(png,`${NM()}が「${x.name}」になった`);
   const full=`${text}\n${url}\n`; // URLのあとにも改行を入れて、次の文とくっつかないようにする
   if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
   try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-nade.png",{type:"image/png"});
@@ -1978,7 +1981,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
   ED.track=track; ED.theme=curTheme; ED._th=!!curTheme(); if(gal.joinTh){ gal.joinTh=false; ED._th=true; }
   ED.user=()=>(INAPP&&Q.get("u"))?Q.get("u").slice(0,8):store.get("galUser",""); ED.setUser=v=>store.set("galUser",v);
   ED.appOwn=()=>APP_OWN; ED.appWear=APP_WEAR_ITEM; ED.inApp=INAPP;
-  ED.share=async(png,postId)=>{ const nm=life.name||"うちの子"; track("share"); const th=curTheme(); const url=postId?`${GAL_URL}/p/${postId}`:await shareUrl(png,`うちの子「${nm}」のカード`); const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
+  ED.share=async(png,postId)=>{ const nm=life.name||"うちの子"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):(att?SITE:await shareUrl(png,`うちの子「${nm}」のカード`)); const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
@@ -2073,9 +2076,11 @@ function galView(id){ track("gal_view"); const items=[...$("#galGrid").querySele
   function show(){ const it=items[i], id=it.dataset.id, src=it.querySelector("img").src, alt=it.querySelector("img").alt, b=it.querySelector(".lk b");
     img.src=src; img.alt=alt; lk.querySelector("b").textContent=b?b.textContent:"0"; lk.classList.toggle("on",gal.liked.has(id));
     lk.onclick=()=>{ const o=it.querySelector("[data-lk]"); if(o&&!gal.liked.has(id)){ o.click(); setTimeout(show,30); } };
-    v.querySelector(".gvs").onclick=async()=>{ track("share"); const url=`${GAL_URL}/p/${id}`, text=`「みんなのハム」で見つけた子 #おあいこ #みんなのハム`;
-      if(INAPP){ toApp({t:"share",text:text+"\n"+url}); return; }
-      try{ if(navigator.share){ await navigator.share({text:text+"\n",url}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    v.querySelector(".gvs").onclick=async()=>{ track("share"); let url=`${GAL_URL}/p/${id}`; const clean=`${SITE}?g=${id}`, text=`「みんなのハム」で見つけた子 #おあいこ #みんなのハム`;
+      let png=null; try{ const im=new Image(); im.crossOrigin="anonymous"; im.src=`${GAL_URL}/img/${id}`; await im.decode(); const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); png=c.toDataURL("image/png"); }catch(e){}
+      if(INAPP){ toApp(png?{t:"share",img:png,text:text+"\n"+clean+"\n"}:{t:"share",text:text+"\n"+url}); return; }
+      try{ if(png && canFile()){ const f=new File([await (await fetch(png)).blob()],"oaiko-ham.png",{type:"image/png"}); await navigator.share({files:[f],text:text+"\n"+clean+"\n"}); return; }
+        if(navigator.share){ await navigator.share({text:text+"\n",url}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
       openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url)); };
     v.querySelector(".gvp").disabled=i<=0; v.querySelector(".gvn").disabled=i>=items.length-1; }
   function go(d){ const j=i+d; if(j<0||j>=items.length) return; i=j; show(); }
