@@ -106,3 +106,4 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 #ed .edgo.pulse{animation:edpl 1.2s ease-in-out 4;box-shadow:0 0 0 4px #ffd6a8}
 
 #ed .edown{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8a7262;margin:2px 0}#ed .edown input{min-height:42px;border-radius:12px;border:1px solid #e4d8c8;padding:0 12px;font:inherit;font-size:15px;background:#fff;color:#3b2a20}
+#ed .ednote.edlike{color:#f2b27c;font-weight:700;opacity:1;margin-top:-2px}

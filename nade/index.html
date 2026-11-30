@@ -291,8 +291,11 @@
   #mvQR{display:none;text-align:center;margin:4px 0}
   #mvQR canvas{width:156px;height:156px;image-rendering:pixelated;border:8px solid #fff;border-radius:8px;box-shadow:0 0 0 1px #e3d3c3}
   #mvQR p{margin:4px 0 0;font-size:11px;color:#8a7262}
+  .zknext{grid-column:1/-1;background:#fff6ea;border:1.5px dashed #e3b98c;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.55;color:#3b2a20}.zknext b{display:block;color:#b8743c;font-size:12px}.zknext span{display:block;font-size:11.5px;color:#8a7262;margin-top:2px}
+  .zkapp{grid-column:1/-1;border:0;border-radius:14px;min-height:46px;background:#3d4470;color:#fff;font:inherit;font-weight:700;font-size:13.5px}
+  .sappn{margin:-4px 0 0;font-size:11px;line-height:1.5;color:#8a7262;text-align:center}
   #sApp{border:0;border-radius:14px;min-height:44px;background:#3d4470;color:#fff;font:inherit;font-size:14px;font-weight:700}
-  #app.inapp #sApp,#app.inapp #bMove,#app.inapp #zkOpen,#app.inapp #scenes .note,#app.inapp #scenes .toK{display:none!important}
+  #app.inapp #sApp,#app.inapp #sAppNote,#app.inapp #bMove,#app.inapp #zkOpen,#app.inapp #scenes .note,#app.inapp #scenes .toK{display:none!important}
   .mvwhat{margin:2px 0 4px;padding:8px 10px;background:#f6efe6;border-radius:12px;font-size:12px;text-align:left;line-height:1.7}
 
   /* ===== 下タブの画面（案B） ===== */
@@ -411,6 +414,7 @@
     <p id="sFound" style="margin:0;font-size:12px;color:#b8743c;text-align:center;font-weight:700"></p>
     <button id="sShare">カードにする</button>
     <button id="sApp">アプリで、のこりのかくし図鑑を集める →</button>
+    <p id="sAppNote" class="sappn"></p>
     <button id="sClose">とじる</button>
   </div></div>
   <div id="move" hidden role="dialog" aria-modal="true" aria-label="アプリでつづける"><div class="scard">
@@ -735,7 +739,7 @@ async function shareSecret(){
   openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url));
 }
 $("#sShare").onclick=shareSecret;
-$("#sApp").onclick=()=>{ hideSecret(); setTimeout(()=>$("#applink").onclick(new Event("click")),380); };
+$("#sApp").onclick=()=>{ track("s_app"); hideSecret(); setTimeout(()=>$("#applink").onclick(new Event("click")),380); };
 $("#sClose").onclick=hideSecret;
 $("#secret").addEventListener("pointerdown",e=>e.stopPropagation());
 ["#pad","#padBtn"].forEach(q=>$(q).addEventListener("pointerdown",e=>e.stopPropagation()));
@@ -1547,6 +1551,10 @@ const SECRET={0:{id:"doku",no:1,name:"毒ハム",desc:"なですぎて、紫に�
 const TODAY=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const secOpen=x=>!x.from||x.from<=TODAY; // 週ごとに増えるかくしハム（from の日から出てくる）
 const SEC_ALL=Object.values(SECRET).filter(secOpen).sort((a,b)=>a.no-b.no);
+const APP_SEC_N=53+SEC_ALL.filter(x=>x.from).length; // アプリのかくし図鑑の数（日付で増える子は、ウェブと同じ）
+const SEC_NEXT=Object.values(SECRET).filter(x=>x.from&&x.from>TODAY).sort((a,b)=>a.from<b.from?-1:1)[0];
+const mdw=d=>{ const t=new Date(d+"T00:00:00+09:00"); return `${t.getMonth()+1}/${t.getDate()}（${"日月火水木金土"[t.getDay()]}）`; };
+$("#sApp").textContent=`アプリなら、あと${APP_SEC_N-SEC_ALL.length}種に会える →`; $("#sAppNote").textContent="アプリでは、毎日の暮らしの中で見つかります。ここで見つけた子も、そのまま引き継げます";
 const DOKU_WORD=["なですぎて、紫になった","……ゲーミング","……からい！","……にがい","……闇"];
 // 見つけたら：図鑑カード（はじめて）か、シェアの小さなボタン（2回目から）。fx は写真の色加工
 function unlock(x,opt={}){
@@ -1951,8 +1959,8 @@ $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); 
 // うちの子カード v2（エディタ）。はじめて開くときだけ読みこむ
 let edLoading=null;
 function loadEd(){ if(window.OAIKO_ED&&window.OAIKO_ED.open) return Promise.resolve(); if(edLoading) return edLoading;
-  edLoading=new Promise((res,rej)=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="card.css?v=12"; document.head.appendChild(l);
-    const sc=document.createElement("script"); sc.src="card.js?v=12"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); return edLoading; }
+  edLoading=new Promise((res,rej)=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="card.css?v=13"; document.head.appendChild(l);
+    const sc=document.createElement("script"); sc.src="card.js?v=13"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); return edLoading; }
 async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
   try{ await loadEd(); }catch(e){ bt.disabled=false; return; } bt.disabled=false; const ED=window.OAIKO_ED;
   ED.setAssets(ED_ASSETS);
@@ -2095,15 +2103,18 @@ function zkImg(x){ if(x.img) return {src:x.img,cover:true}; const saved=store.ge
 function zkTint(src,f){ return new Promise(ok=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=520; c.height=520; const g=c.getContext("2d"); g.fillStyle="#efe5d8"; g.fillRect(0,0,520,520); const k=Math.min(460/im.width,460/im.height); if(f) g.filter=f; g.drawImage(im,(520-im.width*k)/2,(520-im.height*k)/2,im.width*k,im.height*k); ok(c.toDataURL("image/jpeg",.88)); }catch(e){ ok(null); } }; im.onerror=()=>ok(null); im.src=src; }); }
 const ZK_NEW=SEC_ALL.filter(x=>x.from).sort((a,b)=>a.from<b.from?1:-1)[0];
 function openZk(){ const g=$("#zkG"), n=SEC_ALL.filter(x=>secSeen.has(x.id)).length;
-  $("#zkS").textContent=`見つけた子 ${n}/${SEC_ALL.length}　さわると、もう一度カードを見られます`;
+  $("#zkS").textContent=`なでるページで会える子 ${n}/${SEC_ALL.length}（アプリもあわせると、ぜんぶで${APP_SEC_N}種）　さわると、もう一度カードを見られます`;
   g.innerHTML=SEC_ALL.map(x=>{ const got=secSeen.has(x.id), m=zkImg(x), nw=ZK_NEW&&x.id===ZK_NEW.id?`<em>${got?"今週":"今週の新顔"}</em>`:"";
     const pic=m.cover?`<div class="zi" style="background-image:url('${m.src}')"></div>`:`<div class="zi"><img src="${m.src}" alt="" style="${got&&m.f?`filter:${m.f}`:""}"></div>`;
     return got?`<button type="button" class="zc" data-zk="${x.id}">${nw}${pic}<small>No.${x.no}</small><b>${esc(x.name)}</b></button>`
       :`<div class="zc no">${nw}${m.cover?`<div class="zi"><img src="${zkHam()}" alt=""></div>`:pic}<small>No.${x.no}</small><b>？？？</b><span>${esc(x.hint||"")}</span></div>`; }).join("")
+    +(SEC_NEXT?`<div class="zknext"><b>つぎのかくしハム</b>${mdw(SEC_NEXT.from)}に、No.${SEC_NEXT.no} があたらしく出てきます<span>ヒント：${esc(SEC_NEXT.hint||"")}</span></div>`:"")
+    +(INAPP?"":`<button type="button" class="zkapp" id="zkApp">のこり${APP_SEC_N-SEC_ALL.length}種は、アプリの暮らしの中で会えます →</button>`)
     +`<p class="zks" style="grid-column:1/-1;padding:6px 0 0">${TINT_NOTE}</p>`;
   const z=$("#zk"); z.hidden=false; openDlg(z,$("#zkOpen"),closeZk); track("zk_open"); }
 function closeZk(){ closeDlg(); $("#zk").hidden=true; }
 $("#zkX").onclick=closeZk;
+$("#zkG").addEventListener("click",e=>{ if(e.target.closest("#zkApp")){ closeZk(); track("zk_app"); setTimeout(()=>$("#applink").onclick(new Event("click")),260); } });
 $("#zk").addEventListener("pointerdown",e=>e.stopPropagation());
 $("#zkG").addEventListener("click",async e=>{ const b=e.target.closest("[data-zk]"); if(!b) return; const x=SEC_ALL.find(y=>y.id===b.dataset.zk); if(!x) return; const m=zkImg(x);
   const img=m.cover?m.src:await zkTint(m.src,m.f); closeZk(); lastN=0; showSecret(x,img,true); });
