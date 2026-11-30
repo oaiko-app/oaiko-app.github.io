@@ -501,7 +501,11 @@ const ANDROID=/Android/i.test(navigator.userAgent);
 // 回数の計測（個人はわからない集計だけ。1日ごとの合計をサーバーに送る）
 const EVQ=[], EVONCE=new Set();
 function track(e,once){ if(once){ if(EVONCE.has(e)) return; EVONCE.add(e); } EVQ.push(e); if(EVQ.length>=8) flushEv(); }
-function flushEv(){ if(!EVQ.length||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { EVQ.length=0; return; } const b=JSON.stringify({e:EVQ.splice(0),src:Q.get("app")==="1"?"app":"web"});
+// どこから来たか（?src=tt など）。30日おぼえて、そのあいだの利用も媒体ごとに数える。URLからは消す（シェアで広がらないように）
+const CH=(()=>{ try{ const v=(Q.get("src")||"").toLowerCase(); if(/^(tt|ig|th|x|sh|yt|ad)$/.test(v)){ localStorage.setItem("oaiko_ch",JSON.stringify({v,t:Date.now()})); EVQ.push("land");
+    const u=new URL(location.href); u.searchParams.delete("src"); history.replaceState(history.state,"",u.pathname+u.search+u.hash); return v; }
+  const o=JSON.parse(localStorage.getItem("oaiko_ch")||"null"); return o&&Date.now()-o.t<30*864e5?o.v:""; }catch(e){ return ""; } })();
+function flushEv(){ if(!EVQ.length||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { EVQ.length=0; return; } const b=JSON.stringify({e:EVQ.splice(0),src:Q.get("app")==="1"?"app":"web",ch:CH});
   try{ if(navigator.sendBeacon) navigator.sendBeacon("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",b); else fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:b,keepalive:true}); }catch(e){} }
 addEventListener("visibilitychange",()=>{ if(document.hidden) flushEv(); }); setTimeout(()=>track("view"),800); addEventListener("pagehide",flushEv); setInterval(flushEv,30000);
 function toApp(m){ if(!INAPP) return; try{ parent.postMessage(Object.assign({src:"nade"},m),"*"); }catch(e){} }
