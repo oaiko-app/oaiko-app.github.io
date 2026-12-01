@@ -681,6 +681,12 @@ function snapHam(done0,fx){ const done=u=>fxImg(u,fx,done0);
       g.drawImage(src,x,y,side,side,0,0,520,520); done(c.toDataURL("image/jpeg",.9)); }catch(e){ done(null); } };
   if(glOK && glGood){ capReq=grab; setTimeout(()=>{ if(capReq===grab){ capReq=null; grab(cur); } },600); } else grab(cur);
 }
+// 見つけたことがある子に、もう一度なったとき：文字で知らせて、さわるとカードをもう一度出す
+const againAt={};
+function showAgain(x){ const now=Date.now(); if(now-(againAt[x.id]||0)<10*60e3) return; againAt[x.id]=now;
+  const el=$("#pill"); el.textContent=`かくしハム「${x.name}」になった　カードを見る`; el.hidden=false; requestAnimationFrame(()=>el.classList.add("show"));
+  el.onclick=()=>{ el.classList.remove("show"); lastN=0; const sv=(store.get("secimg",{})||{})[x.id]; if(x.img||sv) showSecret(x,x.img||sv,true); else snapHam(img=>showSecret(x,img,true)); };
+  clearTimeout(showPill._t); showPill._t=setTimeout(()=>{ el.classList.remove("show"); setTimeout(()=>el.hidden=true,400); },8000); }
 function showPill(x){
   const el=$("#pill"); el.textContent=`${lastN}回なでて${x.name}に。シェアする`; el.hidden=false; requestAnimationFrame(()=>el.classList.add("show"));
   el.onclick=()=>{ el.classList.remove("show"); if(x.img){ secCur={x,img:x.img}; shareSecret(); return; } snapHam(img=>{ secCur={x,img}; shareSecret(); }); };
@@ -1572,6 +1578,7 @@ function unlock(x,opt={}){
   if(!x.tint) toApp({t:"secret",id:x.id});
   if(!secSeen.has(x.id)){ if(!opt.nade) lastN=0; secSeen.add(x.id); if(!INAPP) store.set("sec",[...secSeen]); renderSecList(); setTimeout(()=>{ if(x.img) showSecret(x,x.img); else snapHam(img=>showSecret(x,img),opt.fx); },opt.wait||1700); }
   else if(opt.nade) setTimeout(()=>showPill(x),1400);
+  else if(!x.tint) setTimeout(()=>showAgain(x),opt.wait||1200);
 }
 function renderSecList(){ const el=$("#secList"); if(!el) return; const n=SEC_ALL.filter(x=>secSeen.has(x.id)).length; const sm=$("#secSum"); if(sm) sm.textContent=`かくし図鑑 ${n}/${SEC_ALL.length}`; const zn=$("#zkN"); if(zn) zn.textContent=`${n}/${SEC_ALL.length}`;
   el.innerHTML=`<b>このページのかくし図鑑 ${n}/${SEC_ALL.length}</b>`+SEC_ALL.map(x=>secSeen.has(x.id)?`<span class="got">No.${x.no} ${x.name}</span>`:`<span>？？？ … ${x.hint}</span>`).join("")+`<small>${TINT_NOTE}</small>`; }
@@ -1704,8 +1711,8 @@ let noseTaps=[], bellyTaps=[];
 function onTap(z){
   const now=performance.now();
   if(z){ nadeCount++; countNade(); if(aizuTap(z)) return;
-    if((z==="belly"||z==="side"||(POSE==="scene"&&z==="back"))&&secOpen(SECRET.kurohara)&&!secSeen.has("kurohara")&&Date.now()-likedAt>=12000){ bellyTaps=bellyTaps.filter(t=>now-t<10000); bellyTaps.push(now); if(bellyTaps.length>=5){ bellyTaps=[]; dokuTaps=[]; taps=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); return; } }
-    if(/^(belly|feet|rear|side)$/.test(z) && Date.now()-likedAt<12000){ badTaps=badTaps.filter(t=>now-t<6000); badTaps.push(now); if(badTaps.length>=3){ badTaps=[]; likedAt=0; sayText("……なかよし、だよね？"); unlock(SECRET.hamnemy,{wait:1500}); return; } }
+    if(/^(belly|feet|rear|side)$/.test(z) && !secSeen.has("hamnemy") && Date.now()-likedAt<12000){ badTaps=badTaps.filter(t=>now-t<6000); badTaps.push(now); if(badTaps.length>=3){ badTaps=[]; likedAt=0; sayText("……なかよし、だよね？"); unlock(SECRET.hamnemy,{wait:1500}); return; } }
+    if((z==="belly"||z==="side"||(POSE==="scene"&&z==="back"))&&secOpen(SECRET.kurohara)){ bellyTaps=bellyTaps.filter(t=>now-t<10000); bellyTaps.push(now); if(bellyTaps.length>=5){ bellyTaps=[]; dokuTaps=[]; taps=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); return; } }
     if(dokuOn() && dokuKind===0 && (z==="cheek"||z==="nose")){ cheekTaps=cheekTaps.filter(t=>now-t<5000); cheekTaps.push(now); if(cheekTaps.length>=6){ cheekTaps=[]; dokuTaps=[]; taps=[]; goDoku(2); return; } }
     if(z==="nose"&&!dokuOn()&&!secSeen.has("hampter")){ noseTaps=noseTaps.filter(t=>now-t<4000); noseTaps.push(now); if(noseTaps.length>=5){ noseTaps=[]; dokuTaps=[]; taps=[]; sayText("……はむぷたー、だよ"); request("startle"); unlock(SECRET.hampter,{wait:1200}); return; } }
     dokuTaps=dokuTaps.filter(t=>now-t<6000); dokuTaps.push(now);
