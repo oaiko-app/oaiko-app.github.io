@@ -1554,6 +1554,9 @@ const SECRET={0:{id:"doku",no:1,name:"毒ハム",desc:"なですぎて、紫に�
               nukunuku:{id:"nukunuku",no:54,from:"2026-11-28",name:"ぬくぬくハム",desc:"ねぶくろの中でなでられて、とけた。もう出てこない。",tag:"#ぬくぬくハム",how:"ねぶくろの中で、10回なでたら",hint:"ねぶくろの中で、たくさんなでると",img:"img/sec_nukunuku.jpg"},
               ichigo:{id:"ichigo",no:55,from:"2026-12-04",name:"いちごほおばりハム",desc:"おやつの時間に、いちごをもらった。ほっぺが、いちごの形になった。",tag:"#いちごほおばり",how:"おやつの場面で、種を3こあげたら",hint:"おやつの場面で、種をあげると",img:"img/sec_ichigo.jpg"},
               santa:{id:"santa",no:56,from:"2026-12-11",name:"サンタハム",desc:"夜に種をたくさんもらって、くばる側になりたくなった。ふくろの中身は、ぜんぶ種。",tag:"#サンタハム",how:"夜に、種を3こあげたら",hint:"夜おそく（19〜5時）に、プレゼントをあげると",img:"img/sec_santa.jpg"},
+              niginigi:{id:"niginigi",no:58,from:"2026-12-01",name:"にぎりハム",desc:"両手でつつまれて、まるくなった。なにを考えているかは、わからない。",tag:"#にぎりハム",how:"2本の指で、そっとつつんだら",hint:"2本の指で、そっとつつんでいると",img:"img/sec_niginigi.jpg"},
+              gunkan:{id:"gunkan",no:59,from:"2026-12-01",name:"おハム軍艦将",desc:"お昼に種をもらいすぎて、軍艦巻きにのった。本人は、まじめに任務中。",tag:"#おハム軍艦将",how:"お昼（11〜13時）に、種を3こあげたら",hint:"お昼どき（11〜13時）に、種をあげると",img:"img/sec_gunkan.jpg"},
+              kurohara:{id:"kurohara",no:60,from:"2026-12-01",name:"ウィーンのクロハラ",desc:"遠い親戚が、遊びにきた。おなかは黒くて、地下には迷路みたいな家がある。お供えの花が好物。",tag:"#クロハラ",how:"おなかを、5回つついたら",hint:"おなかを、何度もつつくと",img:"img/sec_kurohara.jpg"},
               kotatsu:{id:"kotatsu",no:57,from:"2026-12-18",name:"こたつハム",desc:"こたつに入ったら、出られなくなった。みかんは、まだ食べていない。",tag:"#こたつハム",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、← ← からはじまるコマンドを",img:"img/sec_kotatsu.jpg"}};
 const TODAY=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const secOpen=x=>!x.from||x.from<=TODAY; // 週ごとに増えるかくしハム（from の日から出てくる）
@@ -1622,7 +1625,7 @@ const secSeen=new Set(INAPP?(Q.get("sec")||"").split(",").filter(Boolean):store.
 let capReq=null, secCur=null;
 let nadeCount=0, lastN=0, gStroke=false; // 1回＝指を置いてから離すまで（タップも1回）
 let awayLong=!INAPP&&AWAY3, aizuLog=[], yawnStrokes=0;
-let pouchN=0, greenSeed=0, nightSeed=0;
+let pouchN=0, greenSeed=0, nightSeed=0, noonSeed=0;
 function secOnNade(){ const h=new Date().getHours();
   if(SCENE==="pouch"&&++pouchN>=10){ pouchN=0; if(secOpen(SECRET.nukunuku)&&!secSeen.has("nukunuku")) sayText("……ぬくぬく"); unlock(SECRET.nukunuku,{wait:1200}); }
   if(life.nade>=100) unlock(SECRET.nadenade,{wait:600});
@@ -1644,7 +1647,8 @@ function goDoku(k){
   clearTimeout(goDoku._t); goDoku._t=setTimeout(()=>box.classList.remove("doku","game","aka","mido","yami"),60e3);
 }
 // 好きなところ・いやなところ（ハムスターは頭〜背中をなでられるのが好きで、おなかや足は苦手な子が多い）
-function zoneReact(z,fast,against){ if(z==="head"||z==="back") likedAt=Date.now();
+let bellyLog=[];
+function zoneReact(z,fast,against){ if(z==="belly"&&secOpen(SECRET.kurohara)){ const now=Date.now(); bellyLog=bellyLog.filter(t=>now-t<10000); bellyLog.push(now); if(bellyLog.length>=5){ bellyLog=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); } } if(z==="head"||z==="back") likedAt=Date.now();
   const b=life.bond, r=Math.random();
   if(SCENE){ life.pets++; toApp({t:"pet",z}); addBond(z==="head"||z==="back"?1:.6); if(fast&&Math.random()<.3){ haptic("heavy"); sayText("……びくっ"); } return; } // 場面のときは動画を切り替えず、手ざわりだけ
   if(z==="feet"){ addBond(-1); request("startle"); return; }
@@ -1678,6 +1682,11 @@ function onStroke(s,dt){
   if((state==="happy"||state==="finger_sniff") && !fast && z!=="feet" && z!=="belly"){ addBond(.3); life.pets++; toApp({t:"pet",z}); if(against) afterHappy="groom"; return; }
   zoneReact(z,fast,against);
 }
+// にぎにぎ：2本の指でハムを2秒つつむ（スマホのみ）
+{ const tp=new Map(); let ngT=0;
+  const chk=()=>{ clearTimeout(ngT); if(tp.size>=2 && secOpen(SECRET.niginigi)) ngT=setTimeout(()=>{ if(tp.size>=2 && !asleep()){ tp.clear(); sayText("……"); haptic("medium"); unlock(SECRET.niginigi,{wait:900}); } },2000); };
+  stage.addEventListener("pointerdown",e=>{ if(e.pointerType!=="touch") return; tp.set(e.pointerId,1); chk(); });
+  ["pointerup","pointercancel"].forEach(ev=>addEventListener(ev,e=>{ if(tp.delete(e.pointerId)) chk(); })); }
 let holdLog=[];
 function onHold(z){
   if(asleep()||!z) return;
@@ -1720,7 +1729,7 @@ function wake(){ { const h=new Date().getHours(); if(h>=23||h<4) unlock(SECRET.y
 function sleepNow(){ manualSleep=true; $("#moon").classList.add("on"); $("#moon").textContent="おこす"; pending=null; say("sleep"); app.classList.add("sleeping"); play("sleep"); }
 if($("#moon")) $("#moon").onclick=()=>{ (asleep()||manualSleep)?wake():sleepNow(); };
 let seedLog=[];
-$("#seed").addEventListener("click",()=>{ const now=Date.now(); if(SCENE==="greens"&&++greenSeed>=3){ greenSeed=0; unlock(SECRET.ichigo,{wait:1500}); } else { const hr=new Date().getHours(); if((hr>=19||hr<5)&&SCENE!=="greens"&&++nightSeed>=3){ nightSeed=0; unlock(SECRET.santa,{wait:1500}); } } seedLog=seedLog.filter(t=>now-t<10000); seedLog.push(now); if(seedLog.length>=5){ seedLog=[]; sayText("……もう1こ"); unlock(SECRET.dopa,{wait:1500}); } });
+$("#seed").addEventListener("click",()=>{ const now=Date.now(); if(SCENE==="greens"&&++greenSeed>=3){ greenSeed=0; unlock(SECRET.ichigo,{wait:1500}); } else { const hr=new Date().getHours(); if((hr>=19||hr<5)&&SCENE!=="greens"&&++nightSeed>=3){ nightSeed=0; unlock(SECRET.santa,{wait:1500}); } else if(hr>=11&&hr<14&&SCENE!=="greens"&&secOpen(SECRET.gunkan)&&++noonSeed>=3){ noonSeed=0; unlock(SECRET.gunkan,{wait:1500}); } } seedLog=seedLog.filter(t=>now-t<10000); seedLog.push(now); if(seedLog.length>=5){ seedLog=[]; sayText("……もう1こ"); unlock(SECRET.dopa,{wait:1500}); } });
 $("#seed").onclick=()=>{ track("feed",1);
   const hand=EXTRA[sp] && life.bond>=35 && Math.random()<0.6, k=hand?"finger_seed":"eat";
   if(asleep()){ wake(); pending=k; return; }
