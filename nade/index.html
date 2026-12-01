@@ -1648,7 +1648,7 @@ function goDoku(k){
 }
 // 好きなところ・いやなところ（ハムスターは頭〜背中をなでられるのが好きで、おなかや足は苦手な子が多い）
 let bellyLog=[];
-function zoneReact(z,fast,against){ if(z==="belly"&&secOpen(SECRET.kurohara)){ const now=Date.now(); bellyLog=bellyLog.filter(t=>now-t<10000); bellyLog.push(now); if(bellyLog.length>=5){ bellyLog=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); } } if(z==="head"||z==="back") likedAt=Date.now();
+function zoneReact(z,fast,against){ if((z==="belly"||z==="side"||(POSE==="scene"&&z==="back"))&&secOpen(SECRET.kurohara)){ const now=Date.now(); bellyLog=bellyLog.filter(t=>now-t<10000); bellyLog.push(now); if(bellyLog.length>=5){ bellyLog=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); } } if(z==="head"||z==="back") likedAt=Date.now();
   const b=life.bond, r=Math.random();
   if(SCENE){ life.pets++; toApp({t:"pet",z}); addBond(z==="head"||z==="back"?1:.6); if(fast&&Math.random()<.3){ haptic("heavy"); sayText("……びくっ"); } return; } // 場面のときは動画を切り替えず、手ざわりだけ
   if(z==="feet"){ addBond(-1); request("startle"); return; }
