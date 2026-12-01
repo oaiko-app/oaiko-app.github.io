@@ -1700,10 +1700,11 @@ function tidyAt(x,y){ // 散らかった床材を指でならす
     const r=el.getBoundingClientRect(), pad=14; if(x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad){ life.cl=life.cl||{}; life.cl[k]=Date.now(); save(); el.classList.remove("show"); haptic("light"); return true; } }
   return false;
 }
-let noseTaps=[];
+let noseTaps=[], bellyTaps=[];
 function onTap(z){
   const now=performance.now();
   if(z){ nadeCount++; countNade(); if(aizuTap(z)) return;
+    if(z==="belly"&&secOpen(SECRET.kurohara)&&!secSeen.has("kurohara")&&Date.now()-likedAt>=12000){ bellyTaps=bellyTaps.filter(t=>now-t<10000); bellyTaps.push(now); if(bellyTaps.length>=5){ bellyTaps=[]; dokuTaps=[]; taps=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); return; } }
     if(/^(belly|feet|rear|side)$/.test(z) && Date.now()-likedAt<12000){ badTaps=badTaps.filter(t=>now-t<6000); badTaps.push(now); if(badTaps.length>=3){ badTaps=[]; likedAt=0; sayText("……なかよし、だよね？"); unlock(SECRET.hamnemy,{wait:1500}); return; } }
     if(dokuOn() && dokuKind===0 && (z==="cheek"||z==="nose")){ cheekTaps=cheekTaps.filter(t=>now-t<5000); cheekTaps.push(now); if(cheekTaps.length>=6){ cheekTaps=[]; dokuTaps=[]; taps=[]; goDoku(2); return; } }
     if(z==="nose"&&!dokuOn()&&!secSeen.has("hampter")){ noseTaps=noseTaps.filter(t=>now-t<4000); noseTaps.push(now); if(noseTaps.length>=5){ noseTaps=[]; dokuTaps=[]; taps=[]; sayText("……はむぷたー、だよ"); request("startle"); unlock(SECRET.hampter,{wait:1200}); return; } }
