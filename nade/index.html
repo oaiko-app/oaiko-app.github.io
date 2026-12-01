@@ -35,6 +35,12 @@
   #app{position:relative;width:100%;height:100%;max-width:520px;margin:0 auto;background:#2a1f17;overflow:hidden}
   #stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
   #box{position:absolute}
+  #secOv,#secOvB{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s;z-index:6;pointer-events:none}
+  #secOv{object-fit:contain} #secOvB{object-fit:cover;filter:blur(26px) brightness(.95);transform:scale(1.15);z-index:5}
+  #secOv.show,#secOvB.show{opacity:1} #secOv.wob{animation:secwob .45s ease}
+  @keyframes secwob{0%{transform:scale(1)}30%{transform:scale(1.025,.975)}60%{transform:scale(.985,1.015)}100%{transform:scale(1)}}
+  #secOvL{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:7;background:rgba(40,28,20,.55);color:#fff;font-size:12px;padding:6px 12px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .7s;pointer-events:none}
+  #secOvL.show{opacity:1}
   #box video,#box img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
   #box video{opacity:0}
   #box video.on{opacity:1}
@@ -698,7 +704,16 @@ function showSecret(x,img,replay){ if(x&&!x.img&&!x.tint) saveSecImg(x.id,img); 
   if(replay){ const sc=$("#sCmd"); if(sc) sc.hidden=true; } else cmdOnSecret(x);
   const el=$("#secret"); el.hidden=false; requestAnimationFrame(()=>el.classList.add("show")); haptic("medium");
 }
-function hideSecret(){ closeDlg(); if(!INAPP) setTimeout(showAL,1500); const el=$("#secret"); el.classList.remove("show"); setTimeout(()=>{ el.hidden=true; },350); }
+// 写真のかくしハムを見つけたら、カードを閉じたあと しばらく なでる画面がその子になる
+let secStageX=null, secOvT=0;
+function stageSec(x){ let im=$("#secOv"), lb=$("#secOvL");
+  if(!im){ const bg=document.createElement("img"); bg.id="secOvB"; bg.alt=""; box.appendChild(bg); im=document.createElement("img"); im.id="secOv"; im.alt=""; box.appendChild(im); lb=document.createElement("div"); lb.id="secOvL"; box.appendChild(lb); }
+  clearTimeout(secOvT); im.src=x.img; $("#secOvB").src=x.img; lb.textContent=`${x.name}（しばらくすると、もどります）`;
+  requestAnimationFrame(()=>{ im.classList.add("show"); $("#secOvB").classList.add("show"); lb.classList.add("show"); }); setTimeout(()=>lb.classList.remove("show"),4000);
+  secOvT=setTimeout(endSecStage,30000); }
+function endSecStage(){ const im=$("#secOv"), lb=$("#secOvL"); clearTimeout(secOvT); if(im) im.classList.remove("show"); if($("#secOvB")) $("#secOvB").classList.remove("show"); if(lb) lb.classList.remove("show"); }
+["pointerdown","pointermove","pointerup"].forEach(ev=>stage.addEventListener(ev,e=>{ const im=$("#secOv"); if(!im||!im.classList.contains("show")) return; e.stopImmediatePropagation(); if(ev==="pointerdown"){ im.classList.remove("wob"); void im.offsetWidth; im.classList.add("wob"); haptic("light"); } },true));
+function hideSecret(){ closeDlg(); if(secStageX){ const sx=secStageX; secStageX=null; setTimeout(()=>stageSec(sx),450); } if(!INAPP) setTimeout(showAL,1500); const el=$("#secret"); el.classList.remove("show"); setTimeout(()=>{ el.hidden=true; },350); }
 // 図鑑のカード（シェア用の画像）
 function fitText(g,t,x,y,maxW,size,weight,minSize){ let s=size; const F=z=>`${weight} ${z}px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; g.font=F(s); while(s>minSize&&g.measureText(t).width>maxW){ s-=2; g.font=F(s); } g.fillText(t,x,y); }
 function wrapText(g,t,x,y,maxW,size,weight,maxLines){ const F=z=>`${weight} ${z}px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; let s=size, lines;
@@ -1570,7 +1585,7 @@ const DOKU_WORD=["なですぎて、紫になった","……ゲーミング","�
 function unlock(x,opt={}){
   if(!x||!secOpen(x)) return; if(!secSeen.has(x.id)) track("secret");
   if(!x.tint) toApp({t:"secret",id:x.id});
-  if(!secSeen.has(x.id)){ if(!opt.nade) lastN=0; secSeen.add(x.id); if(!INAPP) store.set("sec",[...secSeen]); renderSecList(); setTimeout(()=>{ if(x.img) showSecret(x,x.img); else snapHam(img=>showSecret(x,img),opt.fx); },opt.wait||1700); }
+  if(!secSeen.has(x.id)){ if(!opt.nade) lastN=0; secSeen.add(x.id); if(!INAPP) store.set("sec",[...secSeen]); renderSecList(); setTimeout(()=>{ if(x.img){ secStageX=x; showSecret(x,x.img); } else snapHam(img=>showSecret(x,img),opt.fx); },opt.wait||1700); }
   else if(opt.nade) setTimeout(()=>showPill(x),1400);
 }
 function renderSecList(){ const el=$("#secList"); if(!el) return; const n=SEC_ALL.filter(x=>secSeen.has(x.id)).length; const sm=$("#secSum"); if(sm) sm.textContent=`かくし図鑑 ${n}/${SEC_ALL.length}`; const zn=$("#zkN"); if(zn) zn.textContent=`${n}/${SEC_ALL.length}`;
