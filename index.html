@@ -179,6 +179,70 @@ body{transition:background-color .9s ease}
 .hero .tilt.boing .fl{animation:boing2 .6s}
 @keyframes boing2{30%{transform:scale(1.08,.92) rotate(-4deg)}60%{transform:scale(.95,1.06) rotate(3deg)}}
 .btn.dark:hover{animation:none;transform:translate(-2px,-2px) rotate(-2deg) scale(1.04)}
+
+/* ===== かくしもの ===== */
+.top .tr{display:flex;gap:8px;align-items:center}
+.top small{display:none}
+.wx,.hb{font:inherit;font-weight:900;border:2.5px solid var(--ink);background:var(--paper);border-radius:999px;box-shadow:2px 2px 0 var(--ink);cursor:pointer;color:var(--ink)}
+.wx{width:42px;height:42px;padding:4px;display:grid;place-items:center}
+.wx svg{width:28px;height:28px;display:block}
+.wx:active,.hb:active{transform:translate(2px,2px);box-shadow:none}
+.hb{padding:7px 14px;font-size:13px;position:relative}
+.hb b{color:var(--acc2)}
+.hb.pulse{animation:hbp .6s}
+@keyframes hbp{40%{transform:scale(1.3) rotate(-6deg);background:var(--sun)}}
+.top{position:fixed;background:linear-gradient(var(--bgc,#f7f1e6) 60%,transparent);z-index:55}
+.cl{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;width:var(--s)}
+.cl.ham svg{display:none}
+.cl.ham:after{content:"";display:block;width:100%;aspect-ratio:1;background:url(img/ham_05_cheeks.webp) center/contain no-repeat;animation:boing2 .6s}
+.prog img{pointer-events:auto;cursor:pointer}
+.kin .row span[data-w]{cursor:pointer}
+.pk-wrap{position:relative;display:inline-block}
+.pk{position:absolute;left:100%;bottom:-6px;width:34px;height:34px;border:0;background:none;padding:0;cursor:pointer;transform:translateY(60%);clip-path:inset(0 0 40% 0);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.pk img{width:100%;display:block}
+.pk:hover,.pk.up{transform:translateY(-30%);clip-path:none}
+.hm img{touch-action:none;cursor:grab}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:45;transition:background .6s}
+.fx.rain{background:linear-gradient(rgba(70,100,140,.12),rgba(70,100,140,.12))}
+.fx.fog{background:rgba(255,255,255,.45);backdrop-filter:blur(2px)}
+.fx.cloudy{background:rgba(120,120,130,.12)}
+.fx.sleep{background:rgba(25,20,45,.7)}
+.fx i{position:absolute;top:-20px;width:2px;height:22px;background:linear-gradient(transparent,#5a8fc4);animation:rdrop linear infinite}
+@keyframes rdrop{to{transform:translateY(110vh)}}
+.fx .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 3.2s infinite}
+@keyframes flash{0%,80%,86%,100%{opacity:0}82%,88%{opacity:.85}}
+.fx .z{position:absolute;font-weight:900;color:#fff;font-size:42px;animation:zz 2.6s ease-out forwards}
+@keyframes zz{from{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}to{transform:translate(40px,-200px) scale(1.4);opacity:0}}
+.fx .cd{position:absolute;width:140px;opacity:.9;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+.toast{position:fixed;left:50%;top:50%;z-index:90;transform:translate(-50%,-50%) scale(0);background:var(--paper);border:3px solid var(--ink);border-radius:26px;padding:20px 30px;text-align:center;box-shadow:6px 6px 0 var(--ink);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.toast.on{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}
+.toast small{display:block;font-weight:900;color:var(--acc2);font-size:13px;letter-spacing:.1em}
+.toast b{display:block;font-weight:900;font-size:30px;line-height:1.3;margin:4px 0}
+.toast span{color:var(--sub);font-size:14px}
+.panel{position:fixed;inset:0;z-index:95;background:rgba(40,30,25,.5);display:grid;place-items:center;padding:16px}
+.panel[hidden]{display:none}
+.pin2{background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);max-width:440px;width:100%;max-height:86vh;overflow:auto;padding:22px;position:relative;animation:sayp .4s cubic-bezier(.2,1.6,.4,1)}
+.pin2 h3{margin:0;font-weight:900;font-size:21px}
+.pp{color:var(--sub);font-size:14px;margin:4px 0 12px}
+.x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--ink)}
+#pl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#pl li{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:8px 12px}
+#pl li.got{border:2px solid var(--ink);background:#fff7e8}
+#pl li i{flex:none;width:40px;height:40px;border-radius:12px;background:#efe3d2;display:grid;place-items:center;font-style:normal;font-weight:900;color:#b9a48f;font-size:20px;overflow:hidden}
+#pl li.got i{background:#fff}
+#pl li i img{width:100%;height:100%;object-fit:contain}
+#pl li b{display:block;font-weight:900;font-size:15px}
+#pl li span{display:block;color:var(--sub);font-size:12.5px;line-height:1.5}
+.done{text-align:center;margin-top:16px}
+.done b{font-size:22px;font-weight:900;color:var(--acc2)}
+.done p{color:var(--sub);font-size:14px;margin:4px 0 12px}
+.done .btn{padding:10px 18px;font-size:14px;margin:4px}
+.hamrain{position:fixed;top:-120px;z-index:85;width:90px;pointer-events:none;animation:hr linear forwards}
+@keyframes hr{to{transform:translateY(130vh) rotate(720deg)}}
+.lg.spin img{animation:lgs .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lgs{50%{transform:rotate(360deg) scale(1.4)}100%{transform:rotate(720deg)}}
+body.night{--bgc:#2b2433}
 /* scroll hamster */
 .prog{position:fixed;top:0;left:0;right:0;height:5px;z-index:60;background:rgba(59,48,41,.08)}
 .prog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--sun),var(--acc));width:0}
@@ -260,14 +324,14 @@ h2 .ch:hover{animation:boing .5s;}
 </head>
 <body>
 <div class="prog" aria-hidden="true"><i id="pgi"></i><img id="pgh" src="img/ham_05_cheeks.webp" alt=""></div>
-<div class="top"><a class="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><small>iPhoneアプリ・基本無料</small></div>
+<div class="top"><a class="lg" id="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><div class="tr"><button class="wx" id="wx" type="button" aria-label="お天気をかえる"><span id="wxi"></span></button><button class="hb" id="hb" type="button">かくしもの <b id="hbn">0</b>/8</button></div></div>
 
 <header class="hero" data-bg="#f7f1e6">
 <i class="dd dm" style="left:6%;top:12%;--s:40px;--r:-10deg" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
 <i class="dd dm" style="right:7%;top:10%;--s:58px;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
 <i class="dd " style="left:12%;top:70%;--s:26px;--r:20deg;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z" fill="#3b3029"/><path d="M20 10c-5 10-6 24-3 34" stroke="#f7f1e6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/></svg></i>
 <i class="dd " style="right:12%;top:74%;--s:40px;--dl:-3s" aria-hidden="true"><svg viewBox="0 0 50 46"><path d="M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z" fill="#ef8f86" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/></svg></i>
-<i class="dd " style="left:3%;top:40%;--s:64px;--dl:-1.5s" aria-hidden="true"><svg viewBox="0 0 70 44"><path d="M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z" fill="#fff" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/><circle cx="31" cy="26" r="2" fill="#3b3029"/><circle cx="43" cy="26" r="2" fill="#3b3029"/></svg></i>
+<button class="dd cl" id="cl" type="button" aria-label="くも" style="left:3%;top:40%;--s:64px;--dl:-1.5s"><svg viewBox="0 0 70 44"><path d="M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z" fill="#fff" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/><circle cx="31" cy="26" r="2" fill="#3b3029"/><circle cx="43" cy="26" r="2" fill="#3b3029"/></svg></button>
 <i class="dd " style="right:3%;top:44%;--s:60px;--dl:-2.5s" aria-hidden="true"><svg viewBox="0 0 60 30"><path d="M4 22c8-14 16 6 24-6s16 6 28-8" fill="none" stroke="#e8924a" stroke-width="3.2" stroke-linecap="round"/></svg></i>
 <div class="wrap">
 <h1><div><span style="animation-delay:.05s">きょうの</span><span style="animation-delay:.15s">きもちを、</span></div><div class="l2"><span style="animation-delay:.3s">ハムスターに</span><span style="animation-delay:.45s">話そう。</span></div></h1>
@@ -288,7 +352,7 @@ h2 .ch:hover{animation:boing .5s;}
 <p class="note">iPhoneは無料で。Android・パソコンはブラウザ版でいますぐ。</p>
 <svg class="down" viewBox="0 0 24 24" fill="none" stroke="#3b3029" stroke-width="2.5" stroke-linecap="round"><path d="M12 4v15M5 13l7 7 7-7"/></svg>
 </header>
-<div class="kin" data-sp="1"><div class="row"><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span></div></div>
+<div class="kin" data-sp="1"><div class="row"><span data-w="なでる">なでる</span><span data-w="はなす">はなす</span><span data-w="さがす">さがす</span><span data-w="くらす">くらす</span><span data-w="ほおばる">ほおばる</span><span data-w="ねむる">ねむる</span><span data-w="なでる">なでる</span><span data-w="はなす">はなす</span><span data-w="さがす">さがす</span><span data-w="くらす">くらす</span><span data-w="ほおばる">ほおばる</span><span data-w="ねむる">ねむる</span><span data-w="なでる">なでる</span><span data-w="はなす">はなす</span><span data-w="さがす">さがす</span><span data-w="くらす">くらす</span><span data-w="ほおばる">ほおばる</span><span data-w="ねむる">ねむる</span></div></div>
 
 <section id="nade" data-bg="#fdf0df">
 <div class="wrap">
@@ -390,10 +454,13 @@ h2 .ch:hover{animation:boing .5s;}
 
 
 <footer>
-<p>おあいこ</p>
+<p class="pk-wrap">おあいこ<button class="pk" id="pk" type="button" aria-label="だれかいる"><img src="img/v_pearl.webp" alt=""></button></p>
 <p><a href="#support">サポート</a><a href="privacy.html">プライバシーポリシー</a><a href="#terms">利用規約</a></p>
 </footer>
 
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="toast" id="toast" aria-live="polite"><small>かくしもの はっけん</small><b id="tn"></b><span id="tc"></span></div>
+<div class="panel" id="panel" hidden><div class="pin2"><button class="x" id="px" type="button" aria-label="とじる">×</button><h3>このページの かくしもの</h3><p class="pp" id="pp">ホームページのどこかに、8つかくれています。</p><ol id="pl"></ol><div class="done" id="done" hidden><b>ぜんぶ見つけた！</b><p>アプリのかくし図鑑には、まだまだいます。</p><a class="btn dark" href="https://apps.apple.com/app/id6836835986">アプリでさがす</a> <a class="btn light" href="nade/">ブラウザでさがす</a></div></div></div>
 <div class="bar" id="bar"><img src="icon.png" alt=""><div class="t"><b>おあいこ</b><small>なでて、話して、いっしょに暮らす</small></div><a id="barA" href="https://apps.apple.com/app/id6836835986">入手</a></div>
 
 <script>
@@ -446,7 +513,7 @@ const rain=document.getElementById('rain');
 if(!RM)for(let k=0;k<26;k++){const i=document.createElement('i');i.innerHTML=PS[k%2?0:2];i.style.left=(Math.random()*100)+'%';i.style.width=(12+Math.random()*14)+'px';i.style.animationDuration=(5+Math.random()*6)+'s';i.style.animationDelay=(-Math.random()*10)+'s';i.style.opacity=.75;rain.appendChild(i)}
 
 // セクションごとに背景の色が変わる
-const bgo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.style.backgroundColor=e.target.dataset.bg}),{rootMargin:'-50% 0px -50% 0px'});
+const bgo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.style.backgroundColor=e.target.dataset.bg;document.documentElement.style.setProperty('--bgc',e.target.dataset.bg)}),{rootMargin:'-50% 0px -50% 0px'});
 document.querySelectorAll('[data-bg]').forEach(el=>bgo.observe(el));
 // ハムがしゃべる
 const SAY=['なでて？','きょう、どうだった？','おなかすいた','種、ある？','いっしょにいよ','ねむい……','かくれんぼ、する？'];let si=0;const say=document.getElementById('say');
@@ -463,6 +530,67 @@ if(ds&&lamp){ds.addEventListener('pointermove',e=>{const r=ds.getBoundingClientR
  const lt=t=>{if(wand){tx=.5+Math.sin(t/1300)*.38;ty=.5+Math.sin(t/900)*.32}lx+=(tx-lx)*.12;ly+=(ty-ly)*.12;lamp.style.setProperty('--lx',(lx*100)+'%');lamp.style.setProperty('--ly',(ly*100)+'%');requestAnimationFrame(lt)};if(!RM)requestAnimationFrame(lt);else lamp.remove()}
 // ハムを押すと、ジャンプしてきゅっ
 document.querySelectorAll('.hm').forEach(h=>h.addEventListener('click',()=>{h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');setTimeout(()=>h.classList.remove('jump'),900)}));
+
+// ===== ホームページのかくしもの（8つ） =====
+const HID=[
+ {id:'logo',n:'ロゴれんだハム',h:'いちばん上の、おあいこの文字が気になる',img:'img/ham_05_cheeks.webp'},
+ {id:'wx',n:'お天気ハム',h:'右上の天気を、ぜんぶの天気にしてみる',img:'img/v_campbell.webp'},
+ {id:'cloud',n:'くもハム',h:'最初の画面に、ふわふわしたものがある',img:'img/ham_05_cheeks.webp'},
+ {id:'pan',n:'ぱんぱんハム',h:'いちばん上を走っている子に、種をあげつづける',img:'img/v_djungarian.webp'},
+ {id:'zukan',n:'めくりマスター',h:'かくし図鑑のカードを、ぜんぶめくる',img:'img/v_robo.webp'},
+ {id:'fly',n:'とばされハム',h:'えらぼうのハムを、つかんで投げてみる',img:'img/v_longhair.webp'},
+ {id:'sleep',n:'おやすみハム',h:'流れている文字のなかに、眠たいことばがある',img:'img/ham_p_wave.webp'},
+ {id:'peek',n:'のぞきハム',h:'いちばん下に、だれかいる',img:'img/v_pearl.webp'}];
+let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem('oaiko_hp_hid')||'[]'))}catch(e){}
+const hbn=document.getElementById('hbn'),hb=document.getElementById('hb'),toast=document.getElementById('toast');
+function hbUpd(){hbn.textContent=got.size}hbUpd();
+let tt=0;
+function found(id){if(got.has(id))return;got.add(id);try{localStorage.setItem('oaiko_hp_hid',JSON.stringify([...got]))}catch(e){}hbUpd();
+ const x=HID.find(h=>h.id===id);document.getElementById('tn').textContent=x.n;document.getElementById('tc').textContent=got.size+' / 8';
+ toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1900);
+ burst(innerWidth/2,innerHeight/2,34);hb.classList.remove('pulse');void hb.offsetWidth;hb.classList.add('pulse');
+ if(got.size===8)setTimeout(complete,1500)}
+function complete(){for(let k=0;k<40;k++){const im=document.createElement('img');im.className='hamrain';im.src=HID[k%8].img;im.style.left=(Math.random()*100)+'vw';im.style.width=(50+Math.random()*70)+'px';im.style.animationDuration=(2+Math.random()*2.5)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}setTimeout(openPanel,1800)}
+const panel=document.getElementById('panel');
+function openPanel(){const ol=document.getElementById('pl');ol.innerHTML=HID.map((h,k)=>got.has(h.id)?`<li class="got"><i><img src="${h.img}" alt=""></i><div><b>${h.n}</b><span>見つけた</span></div></li>`:`<li><i>?</i><div><b>？？？</b><span>ヒント：${h.h}</span></div></li>`).join('');document.getElementById('done').hidden=got.size<8;document.getElementById('pp').textContent=got.size<8?`ホームページのどこかに、8つかくれています（いま ${got.size}こ）。`:'8つ、ぜんぶ見つけました。';panel.hidden=false}
+hb.addEventListener('click',e=>{e.stopPropagation();openPanel()});
+document.getElementById('px').addEventListener('click',()=>panel.hidden=true);
+panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true});
+// 1. ロゴを5回
+const lg=document.getElementById('lg');let lc=0,lt0=0;
+lg.addEventListener('click',e=>{e.preventDefault();const n=Date.now();lc=n-lt0<1500?lc+1:1;lt0=n;lg.classList.remove('spin');void lg.offsetWidth;lg.classList.add('spin');if(lc>=5){lc=0;found('logo')}});
+// 2. お天気（アプリと同じ5つの天気）
+const fx=document.getElementById('fx'),wxi=document.getElementById('wxi');
+const WX=[['はれ',"<svg viewBox=\"0 0 60 60\"><g stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6\"/></g><circle cx=\"30\" cy=\"30\" r=\"11\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.6\"/></svg>"],['くもり',"<svg viewBox=\"0 0 70 44\"><path d=\"M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z\" fill=\"#fff\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle cx=\"31\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/><circle cx=\"43\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/></svg>"],['あめ',"<svg viewBox=\"0 0 60 60\"><path d=\"M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z\" fill=\"#dbe7f2\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><g stroke=\"#5a8fc4\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M18 38l-3 8M30 38l-3 8M42 38l-3 8\"/></g></svg>"],['かみなり',"<svg viewBox=\"0 0 60 60\"><path d=\"M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z\" fill=\"#cfd3da\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M30 30l-6 12h7l-4 12 12-16h-7l4-8z\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>"],['きり',"<svg viewBox=\"0 0 60 60\"><g stroke=\"#3b3029\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M8 20h44M14 30h38M8 40h40M18 50h26\"/></g></svg>"]];let wi=0;const seen=new Set([0]);
+function setWx(i){wxi.innerHTML=WX[i][1];fx.className='fx';fx.innerHTML='';
+ if(i===1){fx.classList.add('cloudy');for(let k=0;k<4;k++){const d=document.createElement('div');d.className='cd';d.innerHTML="<svg viewBox=\"0 0 70 44\"><path d=\"M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z\" fill=\"#fff\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle cx=\"31\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/><circle cx=\"43\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/></svg>";d.style.top=(5+k*22)+'vh';d.style.animationDuration=(18+k*6)+'s';d.style.animationDelay=(-k*5)+'s';fx.appendChild(d)}}
+ if(i===2||i===3){fx.classList.add('rain');for(let k=0;k<70;k++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.animationDuration=(.5+Math.random()*.5)+'s';d.style.animationDelay=(-Math.random())+'s';fx.appendChild(d)}}
+ if(i===3){const f=document.createElement('div');f.className='flash';fx.appendChild(f)}
+ if(i===4)fx.classList.add('fog')}
+setWx(0);
+document.getElementById('wx').addEventListener('click',e=>{e.stopPropagation();wi=(wi+1)%5;setWx(wi);seen.add(wi);if(say){say.textContent=['いいてんき！','くもってきた','あめだ……','ぴかっ！','なんにも見えない'][wi]}if(seen.size===5)found('wx')});
+// 3. くもがハムに
+const cl=document.getElementById('cl');cl.addEventListener('click',e=>{e.stopPropagation();cl.classList.toggle('ham');burst(e.clientX,e.clientY,14);found('cloud')});
+// 4. 走る子に種
+let pc=0;pgh.addEventListener('click',e=>{e.stopPropagation();pc++;pgh.style.width=pgh.style.height=(40+pc*4)+'px';burst(e.clientX,e.clientY,6);if(pc>=10){found('pan');setTimeout(()=>{pc=0;pgh.style.width=pgh.style.height='40px'},1200)}});
+// 5. 図鑑をぜんぶめくる
+document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>{if([...document.querySelectorAll('.zk')].every(z=>z.classList.contains('open')))found('zukan')}));
+// 6. ハムを投げる
+document.querySelectorAll('.hm img').forEach(im=>{let sx,sy2,dx=0,dy=0,lx2,ly2,vx=0,vy=0,drag=false;
+ im.addEventListener('pointerdown',e=>{drag=true;sx=lx2=e.clientX;sy2=ly2=e.clientY;im.setPointerCapture(e.pointerId);im.style.animation='none';im.style.transition='none';im.style.cursor='grabbing'});
+ im.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;dy=e.clientY-sy2;vx=e.clientX-lx2;vy=e.clientY-ly2;lx2=e.clientX;ly2=e.clientY;im.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*.3}deg)`});
+ im.addEventListener('pointerup',e=>{if(!drag)return;drag=false;im.style.cursor='';const sp=Math.hypot(vx,vy);
+  if(Math.hypot(dx,dy)>40){const fx2=dx+vx*25,fy2=dy+vy*25;im.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${fx2}px,${fy2}px) rotate(${vx*40}deg)`,offset:.45},{transform:'translate(0,-80px) rotate(720deg)',offset:.8},{transform:'translate(0,0)'}],{duration:1300,easing:'cubic-bezier(.3,.8,.4,1)'}).onfinish=()=>{im.style.transform='';im.style.animation=''};if(sp>12||Math.hypot(dx,dy)>160)found('fly')}else{im.style.transform='';im.style.animation=''}dx=dy=0});
+});
+// 7. ねむる
+document.querySelectorAll('.kin span[data-w]').forEach(sp=>sp.addEventListener('click',e=>{const w=sp.dataset.w;
+ if(w==='ねむる'){fx.className='fx sleep';fx.innerHTML='';for(let k=0;k<7;k++){const z=document.createElement('span');z.className='z';z.textContent='Z';z.style.left=(20+Math.random()*60)+'%';z.style.top=(40+Math.random()*30)+'%';z.style.animationDelay=(k*.3)+'s';fx.appendChild(z)}if(say)say.textContent='すぴー……';setTimeout(()=>setWx(wi),3200);found('sleep')}
+ else if(w==='ほおばる'){sp.animate([{transform:'scale(1)'},{transform:'scale(1.6,1.3)'},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.2,1.6,.4,1)'})}
+ else sp.animate([{transform:'translateY(0)'},{transform:'translateY(-30px) rotate(-8deg)'},{transform:'translateY(0)'}],{duration:600,easing:'cubic-bezier(.2,1.6,.4,1)'})}));
+// 8. のぞきハム
+const pk=document.getElementById('pk');pk.addEventListener('click',e=>{pk.classList.add('up');found('peek')});
+// 夜にきた人へ（おまけ）
+const hr=new Date().getHours();if(hr>=22||hr<5){document.body.classList.add('night');if(say)setTimeout(()=>say.textContent='よふかし、なかま？',800)}
 // 下のバー：最初の画面を過ぎたら出す。iPhone以外はブラウザ版へ
 const bar=document.getElementById('bar');
 addEventListener('scroll',()=>bar.classList.toggle('on',scrollY>innerHeight*.7),{passive:true});
