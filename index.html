@@ -33,7 +33,7 @@ img{max-width:100%}
 /* doodles */
 .dd{position:absolute;display:block;width:var(--s,46px);pointer-events:none;z-index:2;animation:bob 5s ease-in-out infinite;animation-delay:var(--dl,0s)}
 .dd svg{width:100%;height:auto;display:block}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(calc(var(--r,0deg) + 8deg))}}
+@keyframes bob{0%,100%{transform:translate3d(var(--px,0px),var(--py,0px),0) rotate(var(--r,0deg))}50%{transform:translate3d(var(--px,0px),calc(var(--py,0px) - 14px),0) rotate(calc(var(--r,0deg) + 10deg))}}
 /* hero */
 .hero{position:relative;min-height:100svh;padding:96px 0 40px;text-align:center;overflow:hidden}
 .hero h1{margin:0;font-weight:900;font-size:clamp(38px,7.4vw,84px);line-height:1.18;letter-spacing:.02em;position:relative;z-index:4}
@@ -47,20 +47,30 @@ img{max-width:100%}
 .band:before{top:3px}.band:after{bottom:3px}
 .band.b1{top:16%;transform:rotate(-6deg)}
 .band.b2{top:54%;transform:rotate(5deg)}
-.track{display:flex;gap:12px;width:max-content;animation:run 46s linear infinite}
-.b2 .track{animation-direction:reverse;animation-duration:54s}
+.track{display:flex;gap:12px;width:max-content;will-change:transform}
+
 @keyframes run{to{transform:translateX(-50%)}}
 .pol{width:130px;height:130px;border-radius:10px;overflow:hidden;flex:none;background:#000}
 .pol img{width:100%;height:100%;object-fit:cover;display:block}
 .phone{position:relative;width:min(240px,60vw);aspect-ratio:9/19.5;margin:0 auto;border-radius:44px;background:#1f1a17;padding:10px;box-shadow:0 30px 60px -20px rgba(59,48,41,.55),0 0 0 2.5px #3b3029;z-index:3}
 .phone video,.phone img{width:100%;height:100%;object-fit:cover;border-radius:35px;display:block;background:#e9dccb}
 .phone:after{content:"";position:absolute;top:18px;left:50%;width:80px;height:22px;border-radius:20px;background:#1f1a17;transform:translateX(-50%)}
-.hero .phone{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-3deg);animation:float 6s ease-in-out infinite}
+.hero .tilt{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:3;perspective:900px;animation:drop 1.1s .5s cubic-bezier(.2,1.5,.4,1) both}
+.hero .tilt .phone{transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) rotate(-3deg);transition:transform .25s ease-out}
+.hero .tilt .fl{animation:float2 6s ease-in-out infinite}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(4deg)}}
+@keyframes drop{from{opacity:0;transform:translateX(-50%) translateY(-120px) scale(.7)}to{opacity:1;transform:translateX(-50%)}}
+.band{animation:slidein 1s .2s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes slidein{from{opacity:0;margin-left:-40%}to{opacity:1;margin-left:0}}
 @keyframes float{0%,100%{transform:translateX(-50%) rotate(-3deg) translateY(0)}50%{transform:translateX(-50%) rotate(2deg) translateY(-14px)}}
 .stk{position:absolute;z-index:4;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:8px 14px;font-weight:900;font-size:15px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
 .stk.s1{left:calc(50% + 110px);top:12%;transform:rotate(6deg)}
 .stk.s2{right:calc(50% + 112px);top:62%;transform:rotate(-7deg)}
 .stk em{font-style:normal;color:var(--acc)}
+.stk{animation:wig 3.2s ease-in-out infinite}.stk.s2{animation-delay:-1.6s}
+@keyframes wig{0%,100%{rotate:0deg;scale:1}10%{rotate:-6deg;scale:1.08}20%{rotate:5deg}30%{rotate:0deg;scale:1}}
+.btn.dark{animation:jig 4s ease-in-out infinite}
+@keyframes jig{0%,86%,100%{rotate:0deg}89%{rotate:-4deg}92%{rotate:4deg}95%{rotate:-2deg}}
 .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px;position:relative;z-index:4}
 .btn{display:inline-flex;align-items:center;gap:10px;font-weight:900;text-decoration:none;border-radius:999px;padding:14px 26px;font-size:16px;border:2.5px solid var(--ink);transition:transform .15s,box-shadow .15s}
 .btn.dark{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--acc)}
@@ -148,6 +158,47 @@ footer a{margin:0 8px}
 .bar .t b{display:block;font-weight:900}
 .bar .t small{color:var(--sub);font-size:12px}
 .bar a{background:var(--ink);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:10px 18px;white-space:nowrap}
+
+/* scroll hamster */
+.prog{position:fixed;top:0;left:0;right:0;height:5px;z-index:60;background:rgba(59,48,41,.08)}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--sun),var(--acc));width:0}
+.prog img{position:absolute;top:-4px;width:40px;height:40px;margin-left:-20px;left:0;transition:transform .2s;animation:run2 .36s ease-in-out infinite alternate}
+.prog img.rev{transform:scaleX(-1)}
+@keyframes run2{to{translate:0 -5px}}
+/* tap burst */
+.pt{position:fixed;z-index:80;pointer-events:none;width:30px;height:30px;margin:-15px 0 0 -15px}
+.pt svg{width:100%;height:100%}
+/* kinetic text */
+.kin{overflow:hidden;padding:26px 0;border-block:3px solid var(--ink);background:var(--sun);position:relative;z-index:3}
+.kin.k2{background:var(--acc);transform:rotate(-2deg);margin-top:-14px}
+.kin .row{display:flex;width:max-content;font-weight:900;font-size:clamp(40px,7vw,92px);line-height:1;white-space:nowrap;will-change:transform}
+.kin .row span{padding-right:.5em}
+.kin .row span:nth-child(odd){color:var(--ink)}
+.kin .row span:nth-child(even){color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+.kin.k2 .row span:nth-child(odd){color:#fff}
+/* split chars */
+.ch{display:inline-block;opacity:0;transform:translateY(.6em) rotate(12deg) scale(.6)}
+.on .ch{animation:chp .6s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--i)*35ms)}
+@keyframes chp{to{opacity:1;transform:none}}
+h2.rv{opacity:1;transform:none}
+h2 .ch:hover{animation:boing .5s;}
+@keyframes boing{30%{transform:translateY(-.3em) scale(1.2,.85)}60%{transform:translateY(0) scale(.9,1.1)}}
+/* secret extras */
+.zk:not(.open) .zin{animation:zw 6s ease-in-out infinite;animation-delay:var(--zd)}
+@keyframes zw{0%,90%,100%{transform:rotate(0)}92%{transform:rotate(-5deg) scale(1.04)}95%{transform:rotate(5deg) scale(1.04)}98%{transform:rotate(0)}}
+.cnt{text-align:center;margin-top:26px;font-weight:900;color:var(--sun);font-size:clamp(44px,8vw,96px);line-height:1}
+.cnt small{display:block;font-size:15px;color:#cbb8a6;margin-bottom:6px}
+/* seed rain */
+.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.rain i{position:absolute;top:-40px;width:16px;animation:fall linear infinite}
+.rain svg{width:100%;display:block}
+@keyframes fall{to{transform:translateY(900px) rotate(540deg)}}
+.final .wrap{z-index:1}
+/* walking ham */
+.walker{position:absolute;bottom:-6px;left:-120px;width:90px;z-index:2;animation:walk 14s linear infinite}
+.walker img{width:100%;display:block;animation:run2 .3s ease-in-out infinite alternate}
+@keyframes walk{to{left:calc(100% + 120px)}}
+.fc .shot{transition:transform .2s ease-out}
 @media(max-width:820px){
  .nade{grid-template-columns:1fr;gap:0}
  .nade .pin{top:8vh;height:62vh;z-index:1}
@@ -175,6 +226,7 @@ footer a{margin:0 8px}
 </style>
 </head>
 <body>
+<div class="prog" aria-hidden="true"><i id="pgi"></i><img id="pgh" src="img/ham_05_cheeks.webp" alt=""></div>
 <div class="top"><a class="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><small>iPhoneアプリ・基本無料</small></div>
 
 <header class="hero">
@@ -191,7 +243,7 @@ footer a{margin:0 8px}
 <div class="stage">
 <div class="band b1"><div class="track"><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div></div></div>
 <div class="band b2"><div class="track"><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div></div></div>
-<div class="phone"><video src="nade/v/kinkuma/idle.mp4" poster="nade/v/kinkuma/poster.jpg" autoplay muted loop playsinline></video></div>
+<div class="tilt"><div class="fl"><div class="phone"><video src="nade/v/kinkuma/idle.mp4" poster="nade/v/kinkuma/poster.jpg" autoplay muted loop playsinline></video></div></div></div>
 <div class="stk s1">指で、<em>なでられる</em></div>
 <div class="stk s2">かくしハム <em>毎週ふえる</em></div>
 </div>
@@ -202,6 +254,7 @@ footer a{margin:0 8px}
 <p class="note">iPhoneは無料で。Android・パソコンはブラウザ版でいますぐ。</p>
 <svg class="down" viewBox="0 0 24 24" fill="none" stroke="#3b3029" stroke-width="2.5" stroke-linecap="round"><path d="M12 4v15M5 13l7 7 7-7"/></svg>
 </header>
+<div class="kin" data-sp="1"><div class="row"><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span></div></div>
 
 <section id="nade">
 <div class="wrap">
@@ -246,13 +299,15 @@ footer a{margin:0 8px}
 </div>
 </section>
 
+<div class="kin k2" data-sp="-1.3"><div class="row"><span>かくしハム</span><span>毎週ふえる</span><span>どこかにいる</span><span>見つけて</span><span>かくしハム</span><span>毎週ふえる</span><span>どこかにいる</span><span>見つけて</span><span>かくしハム</span><span>毎週ふえる</span><span>どこかにいる</span><span>見つけて</span></div></div>
 <section class="dark-sec" id="secret">
 <div class="wrap">
 <i class="dd " style="left:4%;top:50px;--s:40px" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
 <i class="dd " style="right:6%;top:110px;--s:28px;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
 <h2 class="rv">どこかに、<br><span class="a">かくれてる。</span></h2>
 <p class="lede rv">なで方や時間、あげたものしだいで、ふしぎなハムが出てくる。<br>かくし図鑑は、毎週ふえていきます。</p>
-<div class="zks"><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.61</em></span><span class="zb"><img src="nade/img/sec_hamketsu.jpg" alt="ハムケツ" loading="lazy"><span>ハムケツ</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.58</em></span><span class="zb"><img src="nade/img/sec_niginigi.jpg" alt="にぎりハム" loading="lazy"><span>にぎりハム</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.59</em></span><span class="zb"><img src="nade/img/sec_gunkan.jpg" alt="おハム軍艦将" loading="lazy"><span>おハム軍艦将</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.60</em></span><span class="zb"><img src="nade/img/sec_kurohara.jpg" alt="ウィーンのクロハラ" loading="lazy"><span>ウィーンのクロハラ</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.50</em></span><span class="zb"><img src="nade/img/sec_dopa.jpg" alt="ドパハム" loading="lazy"><span>ドパハム</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.56</em></span><span class="zb"><img src="nade/img/sec_santa.jpg" alt="サンタハム" loading="lazy"><span>サンタハム</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.57</em></span><span class="zb"><img src="nade/img/sec_kotatsu.jpg" alt="こたつハム" loading="lazy"><span>こたつハム</span></span></span></button><button class="zk" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.55</em></span><span class="zb"><img src="nade/img/sec_ichigo.jpg" alt="いちごほおばりハム" loading="lazy"><span>いちごほおばりハム</span></span></span></button></div>
+<div class="cnt rv"><small>かくし図鑑は、いま</small>No.<span id="cnt" data-to="61">0</span><small style="margin-top:6px">まで見つかっています</small></div>
+<div class="zks"><button class="zk" style="--zd:-4.5s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.61</em></span><span class="zb"><img src="nade/img/sec_hamketsu.jpg" alt="ハムケツ" loading="lazy"><span>ハムケツ</span></span></span></button><button class="zk" style="--zd:-1.8s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.58</em></span><span class="zb"><img src="nade/img/sec_niginigi.jpg" alt="にぎりハム" loading="lazy"><span>にぎりハム</span></span></span></button><button class="zk" style="--zd:-2.7s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.59</em></span><span class="zb"><img src="nade/img/sec_gunkan.jpg" alt="おハム軍艦将" loading="lazy"><span>おハム軍艦将</span></span></span></button><button class="zk" style="--zd:-3.6s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.60</em></span><span class="zb"><img src="nade/img/sec_kurohara.jpg" alt="ウィーンのクロハラ" loading="lazy"><span>ウィーンのクロハラ</span></span></span></button><button class="zk" style="--zd:-0.9s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.50</em></span><span class="zb"><img src="nade/img/sec_dopa.jpg" alt="ドパハム" loading="lazy"><span>ドパハム</span></span></span></button><button class="zk" style="--zd:0.0s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.56</em></span><span class="zb"><img src="nade/img/sec_santa.jpg" alt="サンタハム" loading="lazy"><span>サンタハム</span></span></span></button><button class="zk" style="--zd:-0.9s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.57</em></span><span class="zb"><img src="nade/img/sec_kotatsu.jpg" alt="こたつハム" loading="lazy"><span>こたつハム</span></span></span></button><button class="zk" style="--zd:-5.4s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.55</em></span><span class="zb"><img src="nade/img/sec_ichigo.jpg" alt="いちごほおばりハム" loading="lazy"><span>いちごほおばりハム</span></span></span></button></div>
 <p class="hint">カードを押すと、めくれます。出し方は、さがしてみてね。</p>
 </div>
 </section>
@@ -265,6 +320,7 @@ footer a{margin:0 8px}
 <p class="lede rv">種類も、毛色も、からだの大きさも。</p>
 <div class="hms"><figure class="hm" style="--d:0.0s"><img src="img/ham_05_cheeks.webp" alt="" loading="lazy"><figcaption>キンクマ</figcaption></figure><figure class="hm" style="--d:0.35s"><img src="img/v_djungarian.webp" alt="" loading="lazy"><figcaption>ジャンガリアン</figcaption></figure><figure class="hm" style="--d:0.7s"><img src="img/v_robo.webp" alt="" loading="lazy"><figcaption>ロボロフスキー</figcaption></figure><figure class="hm" style="--d:1.0499999999999998s"><img src="img/v_campbell.webp" alt="" loading="lazy"><figcaption>キャンベル</figcaption></figure><figure class="hm" style="--d:1.4s"><img src="img/v_longhair.webp" alt="" loading="lazy"><figcaption>ロングヘアー</figcaption></figure><figure class="hm" style="--d:1.75s"><img src="img/v_pearl.webp" alt="" loading="lazy"><figcaption>パールホワイト</figcaption></figure></div>
 </div>
+<div class="walker" style="animation-duration:18s;animation-delay:-6s"><img src="img/v_djungarian.webp" alt=""></div>
 </section>
 
 <section id="price">
@@ -279,6 +335,8 @@ footer a{margin:0 8px}
 </section>
 
 <section class="final">
+<div class="rain" id="rain"></div>
+<div class="walker"><img src="img/v_robo.webp" alt=""></div>
 <div class="wrap">
 <i class="dd " style="left:18%;top:40px;--s:36px" aria-hidden="true"><svg viewBox="0 0 50 46"><path d="M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z" fill="#ef8f86" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/></svg></i>
 <i class="dd " style="right:20%;top:90px;--s:26px;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 50 46"><path d="M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z" fill="#ef8f86" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/></svg></i>
@@ -314,6 +372,43 @@ const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(+e
 document.querySelectorAll('.st').forEach(el=>so.observe(el));
 // かくし図鑑：押すとめくれる
 document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('open')));
+
+// ===== やりすぎモーション =====
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 見出しを1文字ずつ
+document.querySelectorAll('h2.rv').forEach(h=>{let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(t=>{const sp=document.createElement('span');sp.className='ch';sp.style.setProperty('--i',i++);sp.textContent=t;f.appendChild(sp)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(h)});
+// スクロールの速さ
+let sy=scrollY,vel=0;
+const tracks=[...document.querySelectorAll('.band .track')].map((t,k)=>({t,x:0,dir:k%2?1:-1}));
+const kins=[...document.querySelectorAll('.kin')].map(k=>({r:k.querySelector('.row'),x:0,sp:+k.dataset.sp}));
+const dds=[...document.querySelectorAll('.dd')].map((d,k)=>({d,z:.08+(k%5)*.05}));
+const pgi=document.getElementById('pgi'),pgh=document.getElementById('pgh');
+let mx=0,my=0;
+function tick(){
+  const y=scrollY,dy=y-sy;sy=y;vel+= (dy-vel)*.15;
+  const boost=Math.min(18,Math.abs(vel)*.6);
+  tracks.forEach(o=>{const w=o.t.scrollWidth/2;o.x+=o.dir*(.6+boost);if(o.x<-w)o.x+=w;if(o.x>0)o.x-=w;o.t.style.transform=`translateX(${o.x}px)`});
+  kins.forEach(o=>{const w=o.r.scrollWidth/3;o.x-=o.sp*(1.2+boost*1.4)*(vel<-.5?-1:1);if(o.x<-w)o.x+=w;if(o.x>0)o.x-=w;o.r.style.transform=`translateX(${o.x}px) skewX(${Math.max(-14,Math.min(14,-vel*.5))}deg)`});
+  dds.forEach(o=>{o.d.style.setProperty('--py',(-y*o.z)%400+'px');o.d.style.setProperty('--px',(mx*o.z*120)+'px')});
+  const H=document.documentElement.scrollHeight-innerHeight,p=H>0?y/H:0;pgi.style.width=(p*100)+'%';pgh.style.left=(p*100)+'%';if(Math.abs(dy)>1)pgh.classList.toggle('rev',dy<0);
+  requestAnimationFrame(tick)}
+if(!RM)requestAnimationFrame(tick);
+// スマホの傾き（マウス・指で）
+const tilt=document.querySelector('.hero .tilt .phone');
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(tilt){tilt.style.setProperty('--ty',(mx*24)+'deg');tilt.style.setProperty('--tx',(-my*18)+'deg')}},{passive:true});
+// 画面写真も傾く
+document.querySelectorAll('.fc').forEach(c=>{const im=c.querySelector('.shot');c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;im.style.transform=`perspective(700px) rotateY(${x*22}deg) rotateX(${-y*18}deg) scale(1.05)`});c.addEventListener('pointerleave',()=>im.style.transform='')});
+// どこを押しても、種とハートがはじける
+const PS=["<svg viewBox=\"0 0 40 60\"><path d=\"M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z\" fill=\"#3b3029\"/><path d=\"M20 10c-5 10-6 24-3 34\" stroke=\"#f7f1e6\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"4 5\"/></svg>","<svg viewBox=\"0 0 50 46\"><path d=\"M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z\" fill=\"#ef8f86\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/></svg>","<svg viewBox=\"0 0 50 50\"><path d=\"M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></svg>","<svg viewBox=\"0 0 60 60\"><g fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.2\"><ellipse cx=\"30\" cy=\"12\" rx=\"7\" ry=\"10\"/><ellipse cx=\"30\" cy=\"48\" rx=\"7\" ry=\"10\"/><ellipse cx=\"12\" cy=\"30\" rx=\"10\" ry=\"7\"/><ellipse cx=\"48\" cy=\"30\" rx=\"10\" ry=\"7\"/></g><circle cx=\"30\" cy=\"30\" r=\"9\" fill=\"#6b4226\" stroke=\"#3b3029\" stroke-width=\"2.2\"/></svg>"];
+function burst(x,y,n){if(RM)return;for(let k=0;k<n;k++){const el=document.createElement('i');el.className='pt';el.innerHTML=PS[k%PS.length];el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);const a=Math.random()*Math.PI*2,v=80+Math.random()*140,dx=Math.cos(a)*v,dy=Math.sin(a)*v-120;el.animate([{transform:'translate(0,0) scale(.4) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1.1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.3}px,${dy+260}px) scale(.8) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>el.remove()}}
+addEventListener('pointerdown',e=>burst(e.clientX,e.clientY,10),{passive:true});
+document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('open')){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26)}}));
+// 数字がのびる
+const cn=document.getElementById('cnt');
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(!e.isIntersecting)return;o.disconnect();const to=+cn.dataset.to,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1400);cn.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.5}).observe(cn);
+// 種のふる空
+const rain=document.getElementById('rain');
+if(!RM)for(let k=0;k<26;k++){const i=document.createElement('i');i.innerHTML=PS[k%2?0:2];i.style.left=(Math.random()*100)+'%';i.style.width=(12+Math.random()*14)+'px';i.style.animationDuration=(5+Math.random()*6)+'s';i.style.animationDelay=(-Math.random()*10)+'s';i.style.opacity=.75;rain.appendChild(i)}
 // 下のバー：最初の画面を過ぎたら出す。iPhone以外はブラウザ版へ
 const bar=document.getElementById('bar');
 addEventListener('scroll',()=>bar.classList.toggle('on',scrollY>innerHeight*.7),{passive:true});
