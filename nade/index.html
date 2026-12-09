@@ -1566,6 +1566,7 @@ const SECRET={0:{id:"doku",no:1,name:"毒ハム",desc:"なですぎて、紫に�
               santa:{id:"santa",no:56,from:"2026-12-11",name:"サンタハム",desc:"夜に種をたくさんもらって、くばる側になりたくなった。ふくろの中身は、ぜんぶ種。",tag:"#サンタハム",how:"夜に、種を3こあげたら",hint:"夜おそく（19〜5時）に、プレゼントをあげると",img:"img/sec_santa.jpg"},
               niginigi:{id:"niginigi",no:58,from:"2026-12-01",name:"にぎりハム",desc:"両手でつつまれて、まるくなった。なにを考えているかは、わからない。",tag:"#にぎりハム",how:"2本の指で、そっとつつんだら",hint:"2本の指で、そっとつつんでいると",img:"img/sec_niginigi.jpg"},
               gunkan:{id:"gunkan",no:59,from:"2026-12-01",name:"おハム軍艦将",desc:"お昼に種をもらいすぎて、軍艦巻きにのった。本人は、まじめに任務中。",tag:"#おハム軍艦将",how:"お昼（11〜13時）に、種を3こあげたら",hint:"お昼どき（11〜13時）に、種をあげると",img:"img/sec_gunkan.jpg"},
+              tanken:{id:"tanken",no:62,from:"2026-12-09",name:"ホームページ探検ハム",desc:"ホームページのすみずみまで、さがしまわった。8つ見つけた人にだけ、ついてくる。",tag:"#ホームページ探検ハム",how:"ホームページのかくしもの8つを見つけて、コントローラーで → → ← ← A B",hint:"ホームページ（oaiko-hamu.com）で、かくしものを8つ見つけると…",img:"img/sec_tanken.jpg"},
               hamketsu:{id:"hamketsu",no:61,from:"2026-12-04",name:"ハムケツ",desc:"マグカップの取っ手に、頭から入ってみた。おしりが、ぬけない。本人は、わりと満足そう。",tag:"#ハムケツ",how:"おしりのあたりを、4回つついたら",hint:"おしりのあたりを、何度もつつくと",img:"img/sec_hamketsu.jpg"},
               kurohara:{id:"kurohara",no:60,from:"2026-12-01",name:"ウィーンのクロハラ",desc:"遠い親戚が、遊びにきた。おなかは黒くて、地下には迷路みたいな家がある。お供えの花が好物。",tag:"#クロハラ",how:"おなかを、5回つついたら",hint:"おなかを、何度もつつくと",img:"img/sec_kurohara.jpg"},
               kotatsu:{id:"kotatsu",no:57,from:"2026-12-18",name:"こたつハム",desc:"こたつに入ったら、出られなくなった。みかんは、まだ食べていない。",tag:"#こたつハム",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、← ← からはじまるコマンドを",img:"img/sec_kotatsu.jpg"}};
@@ -1590,7 +1591,7 @@ function renderSecList(){ const el=$("#secList"); if(!el) return; const n=SEC_AL
 function sceneKey(){ return "scene_"+SCENE; }
 // かくしコマンド：コントローラーで「← → A B」と入れると、本物の鏡餅になる
 let padLog=[];
-const PAD_CMDS=["LRAB","BABA"].concat(secOpen(SECRET.kotatsu)?["LLRR"]:[]);
+const PAD_CMDS=["RRLLAB","LRAB","BABA"].concat(secOpen(SECRET.kotatsu)?["LLRR"]:[]);
 // コマンドの見つけ方：①なつくと、ハムがこっそり教えてくれる ②かくしハムを見つけると、つぎのコマンドが少しずつわかる ③コントローラーでまちがえ続けると、最初の1文字を教えてくれる
 const CMD_LIST=[{c:"LRAB",id:"kagami",lv:2},{c:"BABA",id:"yuki",lv:3},{c:"LLRR",id:"kotatsu",lv:4}];
 const ARW={L:"←",R:"→",A:"A",B:"B"}, cmdTxt=c=>[...c].map(k=>ARW[k]).join(" ");
@@ -1621,7 +1622,8 @@ function padPress(k){
   const before=padLog.length-1; let q=padLog.map(x=>x.k).join(""); while(q && !PAD_CMDS.some(c=>c.startsWith(q))) q=q.slice(1); padLog=padLog.slice(padLog.length-q.length);
   if(q.length<=before||!q){ if(++padMiss>=8){ padMiss=0; const x=cmdNext(); if(x){ const k=Math.max(1,Math.min(x.c.length-1,cmdPart[x.c]||0)); $("#padHint").textContent=`ハム：「……${[...x.c].slice(0,k).map(c=>ARW[c]).join(" ")} から、だったかも」`; } } }
   $("#padShow").textContent=padLog.map(x=>({L:"←",R:"→",A:"A",B:"B"})[x.k]).join(" ")||"…";
-  if(q==="LRAB"){ padLog=[]; $("#pad").classList.add("ok"); setTimeout(()=>{ closePad(); goKagami(); },500); }
+  if(q==="RRLLAB"){ padLog=[]; $("#pad").classList.add("ok"); setTimeout(()=>{ closePad(); sayText("……探検、おつかれさま"); haptic("medium"); request("happy"); unlock(SECRET.tanken,{wait:1200}); },500); }
+  else if(q==="LRAB"){ padLog=[]; $("#pad").classList.add("ok"); setTimeout(()=>{ closePad(); goKagami(); },500); }
   else if(q==="LLRR"){ padLog=[]; $("#pad").classList.add("ok"); setTimeout(()=>{ closePad(); sayText("……ここから、出ない"); haptic("medium"); request("happy"); unlock(SECRET.kotatsu,{wait:1200}); },500); }
   else if(q==="BABA"){ padLog=[]; $("#pad").classList.add("ok"); setTimeout(()=>{ closePad(); sayText("……これ、毒かも"); haptic("heavy"); request("startle"); unlock(SECRET.yuki,{wait:1200}); },500); }
 }
@@ -1634,6 +1636,7 @@ async function goKagami(){
   const had=secSeen.has("kagami"); unlock(SECRET.kagami,{wait:2000}); if(!had) renderScenes();
 }
 const secSeen=new Set(INAPP?(Q.get("sec")||"").split(",").filter(Boolean):store.get("sec",[]));
+setTimeout(()=>{ try{ if(!INAPP && !secSeen.has("tanken") && JSON.parse(localStorage.getItem("oaiko_hp_hid")||"[]").length>=8) unlock(SECRET.tanken,{wait:2500}); }catch(e){} },3000);
 let capReq=null, secCur=null;
 let nadeCount=0, lastN=0, gStroke=false; // 1回＝指を置いてから離すまで（タップも1回）
 let awayLong=!INAPP&&AWAY3, aizuLog=[], yawnStrokes=0;
