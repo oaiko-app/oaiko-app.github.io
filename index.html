@@ -92,8 +92,8 @@ h2 .a{color:var(--acc)}
 .nade{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px}
 .nade .pin{position:sticky;top:12vh;height:76vh;display:flex;align-items:center;justify-content:center}
 .nade .phone{width:min(300px,70vw)}
-.nade .phone video{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);opacity:0;transition:opacity .5s}
-.nade .phone video.on{opacity:1}
+.pin .phone video{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);opacity:0;transition:opacity .5s}
+.pin .phone video.on{opacity:1}
 .steps .st{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
 .num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:18px}
 .st h3{font-weight:900;font-size:clamp(26px,3.4vw,38px);line-height:1.35;margin:12px 0 10px}
@@ -159,6 +159,26 @@ footer a{margin:0 8px}
 .bar .t small{color:var(--sub);font-size:12px}
 .bar a{background:var(--ink);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:10px 18px;white-space:nowrap}
 
+
+body{transition:background-color .9s ease}
+.dm{}
+.say{position:absolute;z-index:5;left:calc(50% - 150px);top:-6px;background:#fff;border:2.5px solid var(--ink);border-radius:18px 18px 18px 4px;padding:6px 14px;font-weight:900;font-size:15px;box-shadow:3px 3px 0 var(--ink);animation:sayp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sayp{from{transform:scale(.3) translateY(20px);opacity:0}}
+.mph{display:none}
+.lamp{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle 170px at var(--lx,50%) var(--ly,50%),rgba(255,236,170,.16) 0,rgba(255,236,170,.06) 60%,rgba(20,14,10,.4) 100%);mix-blend-mode:normal;border-radius:44px}
+.dark-sec .wrap{position:static}
+.dark-sec{position:relative}
+.dark-sec .zks,.dark-sec h2,.dark-sec .lede,.dark-sec .cnt,.dark-sec .hint{position:relative}
+.zk{position:relative}.zk.open{z-index:4}
+.hm{position:relative;cursor:pointer}
+.kyu{position:absolute;left:50%;top:-6px;transform:translateX(-50%) scale(0);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:0 8px;font-size:13px;color:var(--ink);transition:transform .25s cubic-bezier(.2,1.6,.4,1);z-index:2}
+.hm.jump .kyu{transform:translateX(-50%) scale(1)}
+.hm.jump img{animation:bigjump .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bigjump{30%{transform:translateY(-60px) rotate(-12deg) scale(1.1)}60%{transform:translateY(0) scale(1.15,.85)}80%{transform:scale(.95,1.05)}}
+.hero .tilt{cursor:pointer}
+.hero .tilt.boing .fl{animation:boing2 .6s}
+@keyframes boing2{30%{transform:scale(1.08,.92) rotate(-4deg)}60%{transform:scale(.95,1.06) rotate(3deg)}}
+.btn.dark:hover{animation:none;transform:translate(-2px,-2px) rotate(-2deg) scale(1.04)}
 /* scroll hamster */
 .prog{position:fixed;top:0;left:0;right:0;height:5px;z-index:60;background:rgba(59,48,41,.08)}
 .prog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--sun),var(--acc));width:0}
@@ -170,7 +190,7 @@ footer a{margin:0 8px}
 .pt svg{width:100%;height:100%}
 /* kinetic text */
 .kin{overflow:hidden;padding:26px 0;border-block:3px solid var(--ink);background:var(--sun);position:relative;z-index:3}
-.kin.k2{background:var(--acc);transform:rotate(-2deg);margin-top:-14px}
+.kin.k2{background:var(--acc);margin:0 0 24px}
 .kin .row{display:flex;width:max-content;font-weight:900;font-size:clamp(40px,7vw,92px);line-height:1;white-space:nowrap;will-change:transform}
 .kin .row span{padding-right:.5em}
 .kin .row span:nth-child(odd){color:var(--ink)}
@@ -199,14 +219,27 @@ h2 .ch:hover{animation:boing .5s;}
 .walker img{width:100%;display:block;animation:run2 .3s ease-in-out infinite alternate}
 @keyframes walk{to{left:calc(100% + 120px)}}
 .fc .shot{transition:transform .2s ease-out}
-@media(max-width:820px){
+ @media(max-width:820px){
+ .dd{width:calc(var(--s,46px)*.62);opacity:.8}
+ .dm{display:none}
+ .hero h1{font-size:clamp(26px,8vw,34px)!important;line-height:1.3}
+ .hero .tag{font-size:13px;padding:5px 12px}
+ .say{left:4%;top:-4px;font-size:13px}
+ .nade .pin{display:none}
+ .steps{margin-top:30px}
+ .steps .st{min-height:0;padding:0 0 40px;justify-content:flex-start}
+ .mph{display:block;margin:0 auto 16px}
+ .mph .phone{width:min(230px,60vw)}
+ .mph video{width:100%;height:100%;object-fit:cover;border-radius:35px;display:block}
+ .st .box{box-shadow:4px 4px 0 var(--ink)}
+ .mini{grid-template-columns:1fr}
+ .feat .shot{width:min(220px,60vw)}
+ .lamp{border-radius:32px}
+ .dark-sec{border-radius:32px;margin:0 8px}
+
  .nade{grid-template-columns:1fr;gap:0}
- .nade .pin{top:8vh;height:62vh;z-index:1}
- .steps{position:relative;z-index:2;margin-top:-30vh}
- .steps .st{min-height:72vh;justify-content:flex-end;padding-bottom:6vh}
  .st .box{background:rgba(255,253,248,.95);border:2.5px solid var(--ink);border-radius:22px;padding:18px;box-shadow:4px 4px 0 var(--ink)}
  .feat{grid-template-columns:1fr;gap:50px}
- .mini{grid-template-columns:1fr 1fr}
  .zks{grid-template-columns:repeat(2,1fr)}
  .plans{grid-template-columns:1fr}
  .stk.s1{left:auto;right:4%;top:6%}
@@ -229,9 +262,9 @@ h2 .ch:hover{animation:boing .5s;}
 <div class="prog" aria-hidden="true"><i id="pgi"></i><img id="pgh" src="img/ham_05_cheeks.webp" alt=""></div>
 <div class="top"><a class="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><small>iPhoneアプリ・基本無料</small></div>
 
-<header class="hero">
-<i class="dd " style="left:6%;top:12%;--s:40px;--r:-10deg" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
-<i class="dd " style="right:7%;top:10%;--s:58px;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
+<header class="hero" data-bg="#f7f1e6">
+<i class="dd dm" style="left:6%;top:12%;--s:40px;--r:-10deg" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
+<i class="dd dm" style="right:7%;top:10%;--s:58px;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
 <i class="dd " style="left:12%;top:70%;--s:26px;--r:20deg;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z" fill="#3b3029"/><path d="M20 10c-5 10-6 24-3 34" stroke="#f7f1e6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/></svg></i>
 <i class="dd " style="right:12%;top:74%;--s:40px;--dl:-3s" aria-hidden="true"><svg viewBox="0 0 50 46"><path d="M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z" fill="#ef8f86" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/></svg></i>
 <i class="dd " style="left:3%;top:40%;--s:64px;--dl:-1.5s" aria-hidden="true"><svg viewBox="0 0 70 44"><path d="M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z" fill="#fff" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/><circle cx="31" cy="26" r="2" fill="#3b3029"/><circle cx="43" cy="26" r="2" fill="#3b3029"/></svg></i>
@@ -244,6 +277,7 @@ h2 .ch:hover{animation:boing .5s;}
 <div class="band b1"><div class="track"><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div></div></div>
 <div class="band b2"><div class="track"><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_squeeze.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_yuki.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_ichigo.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kotatsu.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_santa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_dopa.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_kurohara.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_gunkan.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_niginigi.jpg" alt="" loading="lazy"></div><div class="pol"><img src="nade/img/sec_hamketsu.jpg" alt="" loading="lazy"></div></div></div>
 <div class="tilt"><div class="fl"><div class="phone"><video src="nade/v/kinkuma/idle.mp4" poster="nade/v/kinkuma/poster.jpg" autoplay muted loop playsinline></video></div></div></div>
+<div class="say" id="say">なでて？</div>
 <div class="stk s1">指で、<em>なでられる</em></div>
 <div class="stk s2">かくしハム <em>毎週ふえる</em></div>
 </div>
@@ -256,7 +290,7 @@ h2 .ch:hover{animation:boing .5s;}
 </header>
 <div class="kin" data-sp="1"><div class="row"><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span><span>なでる</span><span>はなす</span><span>さがす</span><span>くらす</span><span>ほおばる</span><span>ねむる</span></div></div>
 
-<section id="nade">
+<section id="nade" data-bg="#fdf0df">
 <div class="wrap">
 <i class="dd " style="left:2%;top:40px;--s:44px;--r:-14deg" aria-hidden="true"><svg viewBox="0 0 50 50"><g fill="#e8924a" stroke="#3b3029" stroke-width="2.2"><ellipse cx="25" cy="32" rx="11" ry="9"/><circle cx="11" cy="20" r="5"/><circle cx="20" cy="12" r="5"/><circle cx="31" cy="12" r="5"/><circle cx="40" cy="20" r="5"/></g></svg></i>
 <i class="dd " style="right:3%;top:20px;--s:54px;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 60 60"><g fill="#f5c044" stroke="#3b3029" stroke-width="2.2"><ellipse cx="30" cy="12" rx="7" ry="10"/><ellipse cx="30" cy="48" rx="7" ry="10"/><ellipse cx="12" cy="30" rx="10" ry="7"/><ellipse cx="48" cy="30" rx="10" ry="7"/></g><circle cx="30" cy="30" r="9" fill="#6b4226" stroke="#3b3029" stroke-width="2.2"/></svg></i>
@@ -270,16 +304,16 @@ h2 .ch:hover{animation:boing .5s;}
 <video data-i="3" src="nade/v/kinkuma/scene_palm.mp4" muted loop playsinline preload="none"></video>
 </div></div>
 <div class="steps">
-<div class="st" data-i="0"><div class="box"><span class="num">1</span><h3>あたまをなでると、<br>うっとり。</h3><p>毛なみが指についてくる。おなかや足をさわると、ちょっといやがります。</p><span class="pill">ほんもの級のさわり心地</span></div></div>
-<div class="st" data-i="1"><div class="box"><span class="num">2</span><h3>ひまわりの種を、<br>あげてみる。</h3><p>両手でかかえて、ほおぶくろにしまう。食べる早さも、その子しだい。</p></div></div>
-<div class="st" data-i="2"><div class="box"><span class="num">3</span><h3>指を近づけると、<br>くんくん。</h3><p>においをかいで、たしかめにくる。なれてくると、自分から寄ってきます。</p></div></div>
-<div class="st" data-i="3"><div class="box"><span class="num">4</span><h3>手のひらに、<br>のせてみる。</h3><p>ひざの上、手のひら、野菜のそば。場面を変えて、いっしょに過ごせます。</p><span class="pill">ブラウザでも、すぐ遊べる</span></div></div>
+<div class="st" data-i="0"><div class="mph"><div class="phone"><video data-src="nade/v/kinkuma/happy.mp4" muted loop playsinline preload="none" poster="nade/v/kinkuma/poster.jpg"></video></div></div><div class="box"><span class="num">1</span><h3>あたまをなでると、<br>うっとり。</h3><p>毛なみが指についてくる。おなかや足をさわると、ちょっといやがります。</p><span class="pill">ほんもの級のさわり心地</span></div></div>
+<div class="st" data-i="1"><div class="mph"><div class="phone"><video data-src="nade/v/kinkuma/eat.mp4" muted loop playsinline preload="none" poster="nade/v/kinkuma/poster.jpg"></video></div></div><div class="box"><span class="num">2</span><h3>ひまわりの種を、<br>あげてみる。</h3><p>両手でかかえて、ほおぶくろにしまう。食べる早さも、その子しだい。</p></div></div>
+<div class="st" data-i="2"><div class="mph"><div class="phone"><video data-src="nade/v/kinkuma/finger_sniff.mp4" muted loop playsinline preload="none" poster="nade/v/kinkuma/poster.jpg"></video></div></div><div class="box"><span class="num">3</span><h3>指を近づけると、<br>くんくん。</h3><p>においをかいで、たしかめにくる。なれてくると、自分から寄ってきます。</p></div></div>
+<div class="st" data-i="3"><div class="mph"><div class="phone"><video data-src="nade/v/kinkuma/scene_palm.mp4" muted loop playsinline preload="none" poster="nade/v/kinkuma/poster.jpg"></video></div></div><div class="box"><span class="num">4</span><h3>手のひらに、<br>のせてみる。</h3><p>ひざの上、手のひら、野菜のそば。場面を変えて、いっしょに過ごせます。</p><span class="pill">ブラウザでも、すぐ遊べる</span></div></div>
 </div>
 </div>
 </div>
 </section>
 
-<section id="app">
+<section id="app" data-bg="#eaf2e6">
 <div class="wrap">
 <i class="dd " style="left:4%;top:60px;--s:58px" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z" fill="#dbe7f2" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/><g stroke="#5a8fc4" stroke-width="3" stroke-linecap="round"><path d="M18 38l-3 8M30 38l-3 8M42 38l-3 8"/></g></svg></i>
 <i class="dd " style="right:5%;top:30px;--s:50px;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
@@ -300,7 +334,7 @@ h2 .ch:hover{animation:boing .5s;}
 </section>
 
 <div class="kin k2" data-sp="-1.3"><div class="row"><span>かくしハム</span><span>毎週ふえる</span><span>どこかにいる</span><span>見つけて</span><span>かくしハム</span><span>毎週ふえる</span><span>どこかにいる</span><span>見つけて</span><span>かくしハム</span><span>毎週ふえる</span><span>どこかにいる</span><span>見つけて</span></div></div>
-<section class="dark-sec" id="secret">
+<section class="dark-sec" id="secret" data-bg="#f3e6d6">
 <div class="wrap">
 <i class="dd " style="left:4%;top:50px;--s:40px" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
 <i class="dd " style="right:6%;top:110px;--s:28px;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
@@ -308,22 +342,23 @@ h2 .ch:hover{animation:boing .5s;}
 <p class="lede rv">なで方や時間、あげたものしだいで、ふしぎなハムが出てくる。<br>かくし図鑑は、毎週ふえていきます。</p>
 <div class="cnt rv"><small>かくし図鑑は、いま</small>No.<span id="cnt" data-to="61">0</span><small style="margin-top:6px">まで見つかっています</small></div>
 <div class="zks"><button class="zk" style="--zd:-4.5s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.61</em></span><span class="zb"><img src="nade/img/sec_hamketsu.jpg" alt="ハムケツ" loading="lazy"><span>ハムケツ</span></span></span></button><button class="zk" style="--zd:-1.8s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.58</em></span><span class="zb"><img src="nade/img/sec_niginigi.jpg" alt="にぎりハム" loading="lazy"><span>にぎりハム</span></span></span></button><button class="zk" style="--zd:-2.7s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.59</em></span><span class="zb"><img src="nade/img/sec_gunkan.jpg" alt="おハム軍艦将" loading="lazy"><span>おハム軍艦将</span></span></span></button><button class="zk" style="--zd:-3.6s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.60</em></span><span class="zb"><img src="nade/img/sec_kurohara.jpg" alt="ウィーンのクロハラ" loading="lazy"><span>ウィーンのクロハラ</span></span></span></button><button class="zk" style="--zd:-0.9s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.50</em></span><span class="zb"><img src="nade/img/sec_dopa.jpg" alt="ドパハム" loading="lazy"><span>ドパハム</span></span></span></button><button class="zk" style="--zd:0.0s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.56</em></span><span class="zb"><img src="nade/img/sec_santa.jpg" alt="サンタハム" loading="lazy"><span>サンタハム</span></span></span></button><button class="zk" style="--zd:-0.9s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.57</em></span><span class="zb"><img src="nade/img/sec_kotatsu.jpg" alt="こたつハム" loading="lazy"><span>こたつハム</span></span></span></button><button class="zk" style="--zd:-5.4s" type="button" aria-label="かくしハムをめくる"><span class="zin"><span class="zf"><b>?</b><em>No.55</em></span><span class="zb"><img src="nade/img/sec_ichigo.jpg" alt="いちごほおばりハム" loading="lazy"><span>いちごほおばりハム</span></span></span></button></div>
+<div class="lamp" id="lamp" aria-hidden="true"></div>
 <p class="hint">カードを押すと、めくれます。出し方は、さがしてみてね。</p>
 </div>
 </section>
 
-<section id="hams">
+<section id="hams" data-bg="#fde9e4">
 <div class="wrap">
 <i class="dd " style="left:8%;top:70px;--s:24px;--r:-20deg" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z" fill="#3b3029"/><path d="M20 10c-5 10-6 24-3 34" stroke="#f7f1e6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/></svg></i>
 <i class="dd " style="right:10%;top:120px;--s:20px;--r:30deg;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z" fill="#3b3029"/><path d="M20 10c-5 10-6 24-3 34" stroke="#f7f1e6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/></svg></i>
 <h2 class="rv">いっしょに暮らす子を、<br><span class="a">えらぼう。</span></h2>
 <p class="lede rv">種類も、毛色も、からだの大きさも。</p>
-<div class="hms"><figure class="hm" style="--d:0.0s"><img src="img/ham_05_cheeks.webp" alt="" loading="lazy"><figcaption>キンクマ</figcaption></figure><figure class="hm" style="--d:0.35s"><img src="img/v_djungarian.webp" alt="" loading="lazy"><figcaption>ジャンガリアン</figcaption></figure><figure class="hm" style="--d:0.7s"><img src="img/v_robo.webp" alt="" loading="lazy"><figcaption>ロボロフスキー</figcaption></figure><figure class="hm" style="--d:1.0499999999999998s"><img src="img/v_campbell.webp" alt="" loading="lazy"><figcaption>キャンベル</figcaption></figure><figure class="hm" style="--d:1.4s"><img src="img/v_longhair.webp" alt="" loading="lazy"><figcaption>ロングヘアー</figcaption></figure><figure class="hm" style="--d:1.75s"><img src="img/v_pearl.webp" alt="" loading="lazy"><figcaption>パールホワイト</figcaption></figure></div>
+<div class="hms"><figure class="hm" style="--d:0.0s"><b class="kyu">きゅっ</b><img src="img/ham_05_cheeks.webp" alt="" loading="lazy"><figcaption>キンクマ</figcaption></figure><figure class="hm" style="--d:0.35s"><b class="kyu">きゅっ</b><img src="img/v_djungarian.webp" alt="" loading="lazy"><figcaption>ジャンガリアン</figcaption></figure><figure class="hm" style="--d:0.7s"><b class="kyu">きゅっ</b><img src="img/v_robo.webp" alt="" loading="lazy"><figcaption>ロボロフスキー</figcaption></figure><figure class="hm" style="--d:1.0499999999999998s"><b class="kyu">きゅっ</b><img src="img/v_campbell.webp" alt="" loading="lazy"><figcaption>キャンベル</figcaption></figure><figure class="hm" style="--d:1.4s"><b class="kyu">きゅっ</b><img src="img/v_longhair.webp" alt="" loading="lazy"><figcaption>ロングヘアー</figcaption></figure><figure class="hm" style="--d:1.75s"><b class="kyu">きゅっ</b><img src="img/v_pearl.webp" alt="" loading="lazy"><figcaption>パールホワイト</figcaption></figure></div>
 </div>
 <div class="walker" style="animation-duration:18s;animation-delay:-6s"><img src="img/v_djungarian.webp" alt=""></div>
 </section>
 
-<section id="price">
+<section id="price" data-bg="#f7f1e6">
 <div class="wrap" style="max-width:860px">
 <h2 class="rv">料金</h2>
 <div class="plans">
@@ -334,7 +369,7 @@ h2 .ch:hover{animation:boing .5s;}
 </div>
 </section>
 
-<section class="final">
+<section class="final" data-bg="#fff1cf">
 <div class="rain" id="rain"></div>
 <div class="walker"><img src="img/v_robo.webp" alt=""></div>
 <div class="wrap">
@@ -389,19 +424,19 @@ function tick(){
   const boost=Math.min(18,Math.abs(vel)*.6);
   tracks.forEach(o=>{const w=o.t.scrollWidth/2;o.x+=o.dir*(.6+boost);if(o.x<-w)o.x+=w;if(o.x>0)o.x-=w;o.t.style.transform=`translateX(${o.x}px)`});
   kins.forEach(o=>{const w=o.r.scrollWidth/3;o.x-=o.sp*(1.2+boost*1.4)*(vel<-.5?-1:1);if(o.x<-w)o.x+=w;if(o.x>0)o.x-=w;o.r.style.transform=`translateX(${o.x}px) skewX(${Math.max(-14,Math.min(14,-vel*.5))}deg)`});
-  dds.forEach(o=>{o.d.style.setProperty('--py',(-y*o.z)%400+'px');o.d.style.setProperty('--px',(mx*o.z*120)+'px')});
+  dds.forEach(o=>{const r=o.d.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const c=(r.top+r.height/2-innerHeight/2)/innerHeight;o.d.style.setProperty('--py',Math.max(-60,Math.min(60,-c*o.z*260))+'px');o.d.style.setProperty('--px',(mx*o.z*80)+'px')});
   const H=document.documentElement.scrollHeight-innerHeight,p=H>0?y/H:0;pgi.style.width=(p*100)+'%';pgh.style.left=(p*100)+'%';if(Math.abs(dy)>1)pgh.classList.toggle('rev',dy<0);
   requestAnimationFrame(tick)}
 if(!RM)requestAnimationFrame(tick);
 // スマホの傾き（マウス・指で）
 const tilt=document.querySelector('.hero .tilt .phone');
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(tilt){tilt.style.setProperty('--ty',(mx*24)+'deg');tilt.style.setProperty('--tx',(-my*18)+'deg')}},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(tilt){tilt.style.setProperty('--ty',(mx*24)+'deg');tilt.style.setProperty('--tx',(-my*18)+'deg')}},{passive:true});
 // 画面写真も傾く
-document.querySelectorAll('.fc').forEach(c=>{const im=c.querySelector('.shot');c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;im.style.transform=`perspective(700px) rotateY(${x*22}deg) rotateX(${-y*18}deg) scale(1.05)`});c.addEventListener('pointerleave',()=>im.style.transform='')});
+document.querySelectorAll('.fc').forEach(c=>{const im=c.querySelector('.shot');c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;im.style.transform=`perspective(700px) rotateY(${x*22}deg) rotateX(${-y*18}deg) scale(1.05)`});c.addEventListener('pointerleave',()=>im.style.transform='')});
 // どこを押しても、種とハートがはじける
 const PS=["<svg viewBox=\"0 0 40 60\"><path d=\"M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z\" fill=\"#3b3029\"/><path d=\"M20 10c-5 10-6 24-3 34\" stroke=\"#f7f1e6\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"4 5\"/></svg>","<svg viewBox=\"0 0 50 46\"><path d=\"M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z\" fill=\"#ef8f86\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/></svg>","<svg viewBox=\"0 0 50 50\"><path d=\"M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></svg>","<svg viewBox=\"0 0 60 60\"><g fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.2\"><ellipse cx=\"30\" cy=\"12\" rx=\"7\" ry=\"10\"/><ellipse cx=\"30\" cy=\"48\" rx=\"7\" ry=\"10\"/><ellipse cx=\"12\" cy=\"30\" rx=\"10\" ry=\"7\"/><ellipse cx=\"48\" cy=\"30\" rx=\"10\" ry=\"7\"/></g><circle cx=\"30\" cy=\"30\" r=\"9\" fill=\"#6b4226\" stroke=\"#3b3029\" stroke-width=\"2.2\"/></svg>"];
 function burst(x,y,n){if(RM)return;for(let k=0;k<n;k++){const el=document.createElement('i');el.className='pt';el.innerHTML=PS[k%PS.length];el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);const a=Math.random()*Math.PI*2,v=80+Math.random()*140,dx=Math.cos(a)*v,dy=Math.sin(a)*v-120;el.animate([{transform:'translate(0,0) scale(.4) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1.1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.3}px,${dy+260}px) scale(.8) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>el.remove()}}
-addEventListener('pointerdown',e=>burst(e.clientX,e.clientY,10),{passive:true});
+addEventListener('click',e=>burst(e.clientX,e.clientY,12));
 document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('open')){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26)}}));
 // 数字がのびる
 const cn=document.getElementById('cnt');
@@ -409,6 +444,25 @@ new IntersectionObserver((es,o)=>es.forEach(e=>{if(!e.isIntersecting)return;o.di
 // 種のふる空
 const rain=document.getElementById('rain');
 if(!RM)for(let k=0;k<26;k++){const i=document.createElement('i');i.innerHTML=PS[k%2?0:2];i.style.left=(Math.random()*100)+'%';i.style.width=(12+Math.random()*14)+'px';i.style.animationDuration=(5+Math.random()*6)+'s';i.style.animationDelay=(-Math.random()*10)+'s';i.style.opacity=.75;rain.appendChild(i)}
+
+// セクションごとに背景の色が変わる
+const bgo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.style.backgroundColor=e.target.dataset.bg}),{rootMargin:'-50% 0px -50% 0px'});
+document.querySelectorAll('[data-bg]').forEach(el=>bgo.observe(el));
+// ハムがしゃべる
+const SAY=['なでて？','きょう、どうだった？','おなかすいた','種、ある？','いっしょにいよ','ねむい……','かくれんぼ、する？'];let si=0;const say=document.getElementById('say');
+if(say)setInterval(()=>{si=(si+1)%SAY.length;say.textContent=SAY[si];say.style.animation='none';void say.offsetWidth;say.style.animation=''},2600);
+// スマホのハムを押すと、ぽよん＆うっとり
+const tl=document.querySelector('.hero .tilt'),hv=tl&&tl.querySelector('video');
+if(tl)tl.addEventListener('click',()=>{tl.classList.remove('boing');void tl.offsetWidth;tl.classList.add('boing');if(say){say.textContent='きゅー！';}if(hv&&!hv.dataset.h){hv.dataset.h=1;hv.src='nade/v/kinkuma/happy.mp4';hv.play().catch(()=>{});setTimeout(()=>{hv.src='nade/v/kinkuma/idle.mp4';hv.play().catch(()=>{});delete hv.dataset.h},5000)}});
+// スマホ用：手順ごとの動画を、見えたら再生
+const mv=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.4});
+document.querySelectorAll('.mph video').forEach(v=>mv.observe(v));
+// かくし図鑑：懐中電灯でさがす
+const ds=document.getElementById('secret'),lamp=document.getElementById('lamp');let lx=.5,ly=.5,tx=.5,ty=.5,wand=true,wt=0;
+if(ds&&lamp){ds.addEventListener('pointermove',e=>{const r=ds.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;wand=false;clearTimeout(wt);wt=setTimeout(()=>wand=true,2500)});
+ const lt=t=>{if(wand){tx=.5+Math.sin(t/1300)*.38;ty=.5+Math.sin(t/900)*.32}lx+=(tx-lx)*.12;ly+=(ty-ly)*.12;lamp.style.setProperty('--lx',(lx*100)+'%');lamp.style.setProperty('--ly',(ly*100)+'%');requestAnimationFrame(lt)};if(!RM)requestAnimationFrame(lt);else lamp.remove()}
+// ハムを押すと、ジャンプしてきゅっ
+document.querySelectorAll('.hm').forEach(h=>h.addEventListener('click',()=>{h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');setTimeout(()=>h.classList.remove('jump'),900)}));
 // 下のバー：最初の画面を過ぎたら出す。iPhone以外はブラウザ版へ
 const bar=document.getElementById('bar');
 addEventListener('scroll',()=>bar.classList.toggle('on',scrollY>innerHeight*.7),{passive:true});
