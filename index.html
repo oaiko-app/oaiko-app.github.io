@@ -243,6 +243,10 @@ body{transition:background-color .9s ease}
 .done{text-align:center;margin-top:16px}
 .done b{font-size:22px;font-weight:900;color:var(--acc2)}
 .done p{color:var(--sub);font-size:14px;margin:4px 0 12px}
+.code{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}
+.code i{font-style:normal;width:42px;height:42px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:12px;background:var(--sun);font-weight:900;font-size:20px;box-shadow:2px 2px 0 var(--ink)}
+.cdn{font-size:13px!important;text-align:left;line-height:1.7}
+.cdn b{color:var(--ink)}
 .done .btn{padding:10px 18px;font-size:14px;margin:4px}
 .hamrain{position:fixed;top:-120px;z-index:85;width:90px;pointer-events:none;animation:hr linear forwards}
 @keyframes hr{to{transform:translateY(130vh) rotate(720deg)}}
@@ -466,7 +470,7 @@ h2 .ch:hover{animation:boing .5s;}
 
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" aria-live="polite"><img id="ti" src="" alt=""><small>かくしもの はっけん</small><b id="tn"></b><span id="tc"></span></div>
-<div class="panel" id="panel" hidden><div class="pin2"><button class="x" id="px" type="button" aria-label="とじる">×</button><h3>このページの かくしもの</h3><p class="pp" id="pp">ホームページのどこかに、8つかくれています。</p><ol id="pl"></ol><div class="done" id="done" hidden><b>ぜんぶ見つけた！</b><p>アプリのかくし図鑑には、まだまだいます。</p><a class="btn dark" href="https://apps.apple.com/app/id6836835986">アプリでさがす</a> <a class="btn light" href="nade/">ブラウザでさがす</a></div></div></div>
+<div class="panel" id="panel" hidden><div class="pin2"><button class="x" id="px" type="button" aria-label="とじる">×</button><h3>このページの かくしもの</h3><p class="pp" id="pp">ホームページのどこかに、8つかくれています。</p><ol id="pl"></ol><div class="done" id="done" hidden><b>ぜんぶ見つけた！</b><p>ごほうびの あいことば</p><div class="code"><i>→</i><i>→</i><i>←</i><i>←</i><i>A</i><i>B</i></div><p class="cdn">なでる画面の右上にあるコントローラーで、この順に押すと、ここでしか会えない<b>「ホームページ探検ハム」</b>がかくし図鑑に入ります。アプリのなでる画面でも使えます（いまの子はそのまま）。</p><a class="btn dark" href="nade/">なでる画面で入れる</a> <a class="btn light" href="https://apps.apple.com/app/id6836835986">アプリで入れる</a></div></div></div>
 <div class="bar" id="bar"><img src="icon.png" alt=""><div class="t"><b>おあいこ</b><small>なでて、話して、いっしょに暮らす</small></div><a id="barA" href="https://apps.apple.com/app/id6836835986">入手</a></div>
 
 <script>
@@ -558,7 +562,7 @@ function found(id){if(got.has(id))return;got.add(id);try{localStorage.setItem('o
  if(got.size===8)setTimeout(complete,1500)}
 function complete(){for(let k=0;k<40;k++){const im=document.createElement('img');im.className='hamrain';im.src=HID[k%8].img;im.style.left=(Math.random()*100)+'vw';im.style.width=(50+Math.random()*70)+'px';im.style.animationDuration=(2+Math.random()*2.5)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}setTimeout(openPanel,1800)}
 const panel=document.getElementById('panel');
-function openPanel(){const ol=document.getElementById('pl');ol.innerHTML=HID.map((h,k)=>got.has(h.id)?`<li class="got"><i><img src="${h.img}" alt=""></i><div><b>${h.n}</b><span>見つけた</span></div></li>`:`<li><i>?</i><div><b>？？？</b><span>ヒント：${h.h}</span></div></li>`).join('');document.getElementById('done').hidden=got.size<8;document.getElementById('pp').textContent=got.size<8?`ホームページのどこかに、8つかくれています（いま ${got.size}こ）。`:'8つ、ぜんぶ見つけました。';panel.hidden=false}
+function openPanel(){const ol=document.getElementById('pl');ol.innerHTML=HID.map((h,k)=>got.has(h.id)?`<li class="got"><i><img src="${h.img}" alt=""></i><div><b>${h.n}</b><span>見つけた</span></div></li>`:`<li><i>?</i><div><b>？？？</b><span>ヒント：${h.h}</span></div></li>`).join('');document.getElementById('done').hidden=got.size<8;document.getElementById('pp').textContent=got.size<8?`ホームページのどこかに、8つかくれています（いま ${got.size}こ）。8つそろうと、ごほうびの あいことば が出ます。`:'8つ、ぜんぶ見つけました。';panel.hidden=false}
 hb.addEventListener('click',e=>{e.stopPropagation();openPanel()});
 document.getElementById('px').addEventListener('click',()=>panel.hidden=true);
 panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true});
