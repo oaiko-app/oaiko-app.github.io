@@ -156,6 +156,8 @@
   #mk .tabs{display:flex;gap:6px;position:sticky;top:-14px;background:#fffdf9;padding:6px 0 4px;z-index:2}
   #mk .tabs button{flex:1;min-height:42px;border-radius:12px;border:1px solid #e3d3c3;background:#fff;font:inherit;font-weight:800;color:#8a7262}
   #mk .tabs button[aria-selected="true"]{background:#3b2a20;color:#fff;border-color:#3b2a20}
+  #mk .tabs button{white-space:nowrap;padding:0 6px}  #mk .tabs .mkX{flex:none;padding:0 12px;color:#3b2a20}
+  html.galonly #app>*:not(#mk),html.galonly #stage>*{visibility:hidden} html.galonly #mk{background:#f4ece2;backdrop-filter:none;-webkit-backdrop-filter:none} html.galonly,html.galonly body,html.galonly #app,html.galonly #stage{background:#f4ece2!important}
   #mkPrevWrap{position:relative;border-radius:16px;overflow:hidden;background:#fbf5ec;cursor:crosshair}
   #mkPrev{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
   #mkTip{position:absolute;left:8px;bottom:8px;font-size:11px;background:rgba(255,253,249,.9);border-radius:999px;padding:3px 9px;color:#8a7262;pointer-events:none}
@@ -335,6 +337,7 @@
 </style>
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://oaiko-hamu.com/nade/">
+<script>if(/[?&]gal=1(&|$)/.test(location.search)&&/[?&]app=1(&|$)/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("galonly")</script>
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px sans-serif;color:#3b2a20;background:#fbf5ec">このページは JavaScript をオンにすると、ハムスターをなでられます。</p></noscript>
@@ -432,7 +435,7 @@
     <button id="mvClose">あとで</button></div><div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
   </div></div>
   <div id="mk" hidden role="dialog" aria-modal="true" aria-label="うちの子カード"><div class="scard">
-    <div class="tabs" role="tablist"><button role="tab" id="tabMk" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>つくる</button><button role="tab" id="tabGal" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>みんなのハム</button></div>
+    <div class="tabs" role="tablist"><button role="tab" id="tabMk" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>つくる</button><button role="tab" id="tabGal" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>みんなのハム</button><button type="button" class="mkX" id="mkX">とじる</button></div>
     <div id="mkPane">
       <div id="mkPrevWrap"><img id="mkPrev" alt="うちの子カードの見本"></div>
       <div class="mkrow" id="mkSt" hidden></div>
@@ -1985,10 +1988,10 @@ function mkMsg(t){ $("#mkMsg").textContent=t||""; }
 function openMk(tab){ if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; mk.n=life.name||""; $("#mkN").value=mk.n; $("#mkL").value=mk.l; mk.pos=null; mk.postId=null; mkMsg("");
   $("#mk").hidden=false; mkChips(); setTab(tab||"mk"); openDlg($("#mk"),$("#mkBtnTop"),closeMk);
   $("#mkPrev").removeAttribute("src"); snapCard(sn=>{ mk.snap=sn; mkRender(); }); }
-function closeMk(){ closeDlg(); $("#mk").hidden=true; if(GAL_ONLY){ GAL_ONLY=false; save(); toApp({t:"close"}); } }
+function closeMk(){ closeDlg(); $("#mk").hidden=true; document.documentElement.classList.remove("galonly"); if(GAL_ONLY){ GAL_ONLY=false; save(); toApp({t:"close"}); } }
 function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",String(!g)); $("#tabGal").setAttribute("aria-selected",String(g)); $("#mkPane").hidden=g; $("#galPane").hidden=!g; $("#mk").classList.toggle("galmode",g); if(g){ track("gal_open"); renderTheme(); galLoad(true); setTimeout(()=>$("#tabGal").focus({preventScroll:true}),80); } }
 $("#tabMk").onclick=()=>{ closeMk(); openEd(); }; $("#tabGal").onclick=()=>setTab("gal"); $("#galMake").onclick=()=>{ closeMk(); openEd(); };
-$("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); $("#mkClose").onclick=closeMk;
+$("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); $("#mkClose").onclick=closeMk; $("#mkX").onclick=closeMk;
 // うちの子カード v2（エディタ）。はじめて開くときだけ読みこむ
 let edLoading=null;
 function loadEd(){ if(window.OAIKO_ED&&window.OAIKO_ED.open) return Promise.resolve(); if(edLoading) return edLoading;
@@ -2126,7 +2129,7 @@ $("#galGrid").addEventListener("click",async e=>{ const lk=e.target.closest("[da
     if(k===1){ galHide.add(id); toast("この投稿は表示しません"); }
     if(k===2){ galBlock.add(a); store.set("galBlock",[...galBlock].slice(-300)); $("#galGrid").querySelectorAll(".gi").forEach(x=>{ if(x.dataset.a===a) x.remove(); }); toast("この人の投稿は、表示しません"); }
     store.set("galHide",[...galHide].slice(-500)); if(it) it.remove(); $("#galEmpty").hidden=!!$("#galGrid").children.length; } });
-if(Q.get("g")||Q.get("gal")==="1") setTimeout(()=>openMk("gal"),1500);
+if(Q.get("g")||Q.get("gal")==="1") setTimeout(()=>openMk("gal"),GAL_ONLY?0:1500); // アプリの「みんなのハム」からは、なでる画面を見せずにすぐ開く
 // 自分の投稿に、いいねがついたら知らせる（前に見たときからふえた分）
 setTimeout(async()=>{ const ids=store.get("mkPosts",[]); if(!ids.length) return; try{ const d=await (await fetch(`${GAL_URL}/list?ids=${ids.join(",")}`)).json(); const seen=store.get("myLk",{})||{}; let add=0, tot=0; (d.items||[]).forEach(x=>{ tot+=x.lk||0; add+=Math.max(0,(x.lk||0)-(seen[x.id]||0)); seen[x.id]=x.lk||0; }); store.set("myLk",seen); if(add>0&&!INAPP){ toast(`みんなのハムで、あなたのカードに いいねが ${add} つきました`); } }catch(e){} },2500);
 window.__nade={get state(){return state},zoneAt,get bond(){return life.bond},geo:()=>({HC,HF,HR,HB,B:life.body,r:box.getBoundingClientRect()})};
