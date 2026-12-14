@@ -528,7 +528,10 @@ const APP_OWN=(()=>{ let a=(Q.get("own")||"").split(",").filter(Boolean); if(INA
 const APP_WEAR_ITEM=INAPP?(APP_MAP[Q.get("wear")]||""):"";
 function freshLife(){const n=Date.now();return{bond:12,fed:n-8*H,cleaned:n-10*H,visit:n,pets:0,timeMode:"real"};}
 let life=store.get("life",null)||freshLife();
-if(INAPP){ const an=(Q.get("n")||"").trim().slice(0,8); if(an) life.name=an; } // アプリの中では、アプリでつけた名前を使う
+if(INAPP){ const an=(Q.get("n")||"").trim().slice(0,8); if(an) life.name=an; } // アプリの中では、アプリでつけた名前を使う（新しいアプリは、URLではなく下の "who" で渡す）
+let APP_USER=INAPP?(Q.get("u")||"").slice(0,8):"";
+if(INAPP) addEventListener("message",e=>{ if(e.source!==window.parent) return; const m=e.data; if(!m||m.src!=="app"||m.t!=="who") return;
+  const an=typeof m.n==="string"?m.n.trim().slice(0,8):""; if(an) life.name=an; if(typeof m.u==="string") APP_USER=m.u.slice(0,8); });
 const AWAY3=Date.now()-life.visit>3*24*H;
 const clampN=(v,a,b,d)=>{ v=parseFloat(v); return isFinite(v)?Math.max(a,Math.min(b,v)):d; };
 life.body=life.body||{s:1,c:1};
@@ -2008,7 +2011,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
   ED.snap=done=>snapCard(sn=>done(sn&&sn.url));
   ED.toApp=()=>setTimeout(()=>$("#applink").onclick(new Event("click")),120);
   ED.track=track; ED.theme=curTheme; ED._th=!!curTheme(); if(gal.joinTh){ gal.joinTh=false; ED._th=true; }
-  ED.user=()=>(INAPP&&Q.get("u"))?Q.get("u").slice(0,8):store.get("galUser",""); ED.setUser=v=>store.set("galUser",v);
+  ED.user=()=>(INAPP&&APP_USER)?APP_USER:store.get("galUser",""); ED.setUser=v=>store.set("galUser",v);
   ED.appOwn=()=>APP_OWN; ED.appWear=APP_WEAR_ITEM; ED.inApp=INAPP;
   ED.share=async(png,postId)=>{ const nm=life.name||"うちの子"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):(att?SITE:await shareUrl(png,`うちの子「${nm}」のカード`)); const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
