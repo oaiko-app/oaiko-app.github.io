@@ -175,6 +175,8 @@
   #app.inapp #top,#app.inapp #applink{display:none!important}
   #bodySheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:8;background:rgba(255,248,239,.96);border-radius:20px;padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;font-size:14px}
   #bodySheet.open{display:block}
+  .bodyTitle{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+  #postBtn{min-height:44px;background:#205448;color:white;border:0;border-radius:13px;font:inherit;font-size:15px;font-weight:bold;padding:6px 12px;margin-bottom:10px}
   #bodySheet h3{margin:0 0 10px;font-size:15px}
   #bodySheet label{display:block;font-weight:700;margin-top:8px}
   #bodySheet input[type=text]{width:100%;margin-top:6px;border:1.5px solid #e3d3c3;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
@@ -421,7 +423,9 @@
   </div>
   <div id="zk" hidden role="dialog" aria-modal="true" aria-label="かくし図鑑"><div class="zkh"><h2>かくし図鑑</h2><button type="button" id="zkX" aria-label="とじる">×</button></div><p class="zks" id="zkS"></p><div class="zkg" id="zkG"></div></div>
   <div id="bodySheet" role="dialog" aria-modal="true" aria-label="この子のこと">
-    <h3>この子のこと</h3>
+    <div class="bodyTitle"><h3>この子のこと</h3>
+      <button hidden type="button" id="postBtn" aria-label="この子にお手紙を届けてもらう">お届け便を作る</button>
+    </div>
     <label for="bN">名前 <span id="bNcount">0/8文字</span></label>
     <input type="text" id="bN" placeholder="ちゃむ" autocomplete="off" aria-describedby="bNcount">
     <label for="bS">大きさ</label>
@@ -1850,6 +1854,13 @@ function liftStage(){ const st=$("#stage"); st.style.transformOrigin="0 0";
   st.style.transform=`translate(${tx}px,${ty}px) scale(${kk})`; }
 function closeBody(){ if(life.name && life.name!==openBody._n) setTimeout(showAL,1800); $("#bodySheet").classList.remove("open"); app.classList.remove("sheetopen"); $("#stage").style.transform=""; closeDlg(); save(); toApp({t:"body",s:life.body.s,c:life.body.c}); }
 $("#bodyBtn").onclick=()=>{ $("#bN").value=life.name||""; nameCount(); openBody(); };
+if(!INAPP){
+ $("#postBtn").hidden=false;
+ $("#postBtn").onclick=()=>{
+  const kind=SPECIES.some(([id])=>id===sp)?sp:"kinkuma";
+  location.assign(new URL("post/?from="+kind,location.origin+"/nade/").href)
+ }
+}
 $("#bMove").onclick=()=>{ closeBody(); setTimeout(()=>$("#applink").onclick(new Event("click")),60); };
 const SEG=(typeof Intl!=="undefined"&&Intl.Segmenter)?new Intl.Segmenter("ja",{granularity:"grapheme"}):null;
 const graph=t=>SEG?[...SEG.segment(t)].map(x=>x.segment):[...t];
