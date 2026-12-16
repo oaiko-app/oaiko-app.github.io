@@ -212,6 +212,7 @@ function build(){
     <button class="edbtn" id="edShare">${IC.share}共有する</button>
     <p class="ednote">ここから下は、だれでも見られる「みんなのハム」への掲載です</p><p class="edmsg" id="edMsg" role="status"></p><label class="edth" id="edThL" hidden><input type="checkbox" id="edTh"><span></span></label>
     <label class="edown"><span>載せるときの名前（なくてもOK。空なら「匿名」）</span><input type="text" id="edPU" maxlength="8" placeholder="空のままなら匿名" autocomplete="off"></label>
+    <button class="edbtn" id="edCheck" hidden>掲載結果を確認する</button>
     <button class="edbtn" id="edPost">${IC.post}「みんなのハム」に載せる</button>
     <p class="ednote edlike">載せると、みんなから「いいね」が届きます</p>
     <p class="ednote" id="edPostNote">載せると、カードの絵・名前が、だれでも見られるページに公開されます。本名・住所・SNSのIDなどは入れないでください。1日10回まで。</p>
@@ -399,20 +400,39 @@ function exportCanvas(w){ const c=document.createElement("canvas"); c.width=W();
   if(w&&w!==W()){ const d=document.createElement("canvas"); d.width=w; d.height=Math.round(w*H()/W()); d.getContext("2d").drawImage(c,0,0,d.width,d.height); return d; } return c; }
 function watermark(c){ const g=c.getContext("2d"), k=c.width/1080; g.save(); g.font=`700 ${26*k}px "Zen Maru Gothic", sans-serif`; g.textAlign="right"; g.textBaseline="bottom"; g.fillStyle="rgba(255,255,255,.85)"; g.shadowColor="rgba(0,0,0,.35)"; g.shadowBlur=6*k; g.fillText("#おあいこ  oaiko-hamu.com/nade",c.width-24*k,c.height-20*k); g.restore(); return c; }
 let outPng=null, postedId=null;
-const published=new Map();
+// 版ごとに受付番号と結果だけを残す。名前・画像・編集データは受付に入れない。
+let finishSeq=0;
+async function receiptKey(){
+  const data=new TextEncoder().encode(JSON.stringify(S));
+  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",data));
+  return "oaiko_card_receipt_"+Array.from(hash,x=>x.toString(16).padStart(2,"0")).join("");
+}
+function receiptFor(key){
+  return JSON.parse(localStorage.getItem(key)||"null");
+}
+function beginReceipt(key,rid){
+  try{
+    if(!rid)rid=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+    localStorage.setItem(key,JSON.stringify({rid}));
+    return rid;
+  }catch(e){return null;}
+}
 function postedButton(button,id){
   button.disabled=false;
   button.lastChild.textContent="投稿を見る";
   button.onclick=()=>ED.view(id);
   $("#edPU").disabled=$("#edTh").disabled=true;
 }
-function finish(){
+async function finish(){
   ED.track&&ED.track("card_done");
   // 開いている間だけ保持。初回と再完成をローカル検査で区別し、新しい計測は送らない。
   if(ED._sess){ ED._sess.done=true; ED._sess.finishes=(ED._sess.finishes||0)+1; }
    const th=ED.theme&&ED.theme(), tl=$("#edThL"); tl.hidden=!th; if(th){ $("#edTh").checked=!!ED._th; tl.querySelector("span").textContent=`今週のお題「${th.name}」に参加する（${th.tag}）`; $("#edTh").onchange=()=>{ ED._th=$("#edTh").checked; }; }
-  sel=null; draw(); const c=watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; const version=snapshot();
-  postedId=published.get(version)||null;
+  sel=null; draw(); const c=watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; const seq=++finishSeq;
+  let key,record;
+  try{key=await receiptKey();record=receiptFor(key);}catch(e){key=null;}
+  if(seq!==finishSeq||root.hidden)return;
+  postedId=record?.id||null;
   $("#edMsg").textContent=postedId?"このカードは掲載済みです":"";
   $("#edPU").disabled=$("#edTh").disabled=false;
   const zoom=$("#edZoom");zoom.setAttribute("aria-pressed","false");
@@ -422,14 +442,66 @@ function finish(){
   const ph=usesPhoto(); $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"写真には、人の顔・名札・住所や窓の外の景色など、身元がわかるものが写っていないか確かめてね。写真は載せる前に自動で確認します。":"")+"載せると、カードの絵が、だれでも見られるページに公開されます。本名・住所・SNSのIDなどは入れないでください。1日10回まで。";
   $("#edPU").value=""; $("#edDoneSheet").hidden=false; for(const el of root.children)el.inert=el!==$("#edDoneSheet"); const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } zoom.parentNode.scrollTop=0; zoom.focus({preventScroll:true}); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="「みんなのハム」に載せる";
   $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="共有する"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
-  $("#edPost").onclick=async()=>{ if(!ED.post) return; const bt=$("#edPost"); bt.disabled=true; bt.lastChild.textContent="載せています…"; const j=watermark(exportCanvas(540)).toDataURL("image/jpeg",.84);
-    const uv=($("#edPU").value||"").trim().slice(0,8), tx=texts(), th=!!(ED._th&&ED.theme&&ED.theme()); $("#edBack").disabled=true;
-    let r;
-    try{r=await ED.post(j, tx, usesPhoto(), uv, {th, preview:outPng});}
-    catch(e){r={unknown:true,msg:"掲載結果を確認できませんでした。みんなのハムを確認してください"};}
-    finally{$("#edBack").disabled=false;}
-    if(r&&r.id){ published.set(version,r.id); postedId=r.id; $("#edMsg").textContent="載せました！ 載せたことを、SNSでもシェアできます"; postedButton(bt,r.id); const sh=$("#edShare"); sh.lastChild.textContent="載せたことをシェア"; sh.classList.add("pulse"); setTimeout(()=>sh.focus(),50); } else { $("#edMsg").textContent=r&&r.msg||"うまく載せられませんでした"; bt.disabled=!!r?.unknown; bt.lastChild.textContent=r?.unknown?"掲載結果を確認してね":"「みんなのハム」に載せる"; } };
-  if(postedId)postedButton($("#edPost"),postedId);
+  const bt=$("#edPost"),check=$("#edCheck"),msg=$("#edMsg");
+  check.hidden=true;
+  const busy=on=>{ $("#edBack").disabled=on;check.disabled=on;bt.disabled=on; };
+  function success(id){
+    postedId=id;
+    try{localStorage.setItem(key,JSON.stringify({id}));}catch(e){}
+    check.hidden=true;postedButton(bt,id);msg.textContent="このカードは掲載済みです";
+    bt.focus();
+  }
+  function pending(){
+    bt.disabled=true;bt.lastChild.textContent="掲載結果を確認してね";
+    check.hidden=false;
+    msg.textContent="掲載結果が分かりません。まず、このカードが載ったか確認してね。";
+  }
+  check.onclick=async()=>{
+    busy(true);
+    try{
+      const result=await ED.receipt(record.rid);
+      if(seq!==finishSeq)return;
+      if(result.id){success(result.id);return;}
+      if(result.found!==false)throw Error();
+      check.hidden=true;
+      bt.lastChild.textContent="確認してもう一度載せる";
+      msg.textContent="まだ掲載を確認できません。同じ受付番号でやり直せます。";
+    }catch(e){
+      msg.textContent="結果を確認できませんでした。少し待ってもう一度確認してね。";
+    }finally{
+      if(seq===finishSeq){busy(false);bt.disabled=!check.hidden;if(check.hidden)bt.focus();}
+    }
+  };
+  bt.onclick=async()=>{
+    if(!ED.post||bt.disabled)return;
+    busy(true);bt.lastChild.textContent="載せています…";
+    let r,started=false;
+    try{
+      const j=watermark(exportCanvas(540)).toDataURL("image/jpeg",.84);
+      const uv=($("#edPU").value||"").trim().slice(0,8), th=!!(ED._th&&ED.theme&&ED.theme());
+      r=await ED.post(j,texts(),usesPhoto(),uv,{th,preview:outPng,begin(){
+        if(seq!==finishSeq||!key)return null;
+        const prior=receiptFor(key);
+        if(prior?.id||prior?.rid!==record?.rid){record=prior;return null;}
+        const rid=beginReceipt(key,record?.rid);
+        if(rid){started=true;record={rid};}
+        return rid;
+      }});
+    }catch(e){r={unknown:started,msg:"画像を準備できませんでした"};}
+    if(seq!==finishSeq)return;
+    busy(false);
+    if(r?.id||record?.id){success(r?.id||record.id);return;}
+    if(started&&!r?.unknown){
+      try{localStorage.removeItem(key);}catch(e){}
+      record=null;
+    }
+    if(record?.rid){pending();check.focus();return;}
+    msg.textContent=r?.msg||"うまく載せられませんでした";
+    bt.lastChild.textContent="「みんなのハム」に載せる";bt.focus();
+  };
+  if(postedId)postedButton(bt,postedId);
+  else if(record?.rid)pending();
+  else if(!key){bt.disabled=true;msg.textContent="保存領域が使えないため掲載できません。画像の保存はできます。";}
   $("#edApp").onclick=()=>{ ED.close(); ED.toApp&&ED.toApp(); }; }
 function texts(){ return S.layers.filter(l=>l.type==="text").map(l=>l.text).join(" ").slice(0,60); }
 // ---------- 開く・閉じる ----------
@@ -445,7 +517,7 @@ ED.open=async(opt={})=>{ if(!root) build(); opener=opt.opener||document.activeEl
   setTimeout(()=>{ const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
   root.querySelector(".eddraft")?.remove(); if(restored||hist.length>1) draftBar();
   tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); loadFonts().then(draw); setTimeout(fit,60); };
-ED.close=()=>{ if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
+ED.close=()=>{ finishSeq++; if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
 ED.reset=()=>{ S=null; localStorage.removeItem("oaiko_ed"); };
 ED._state=()=>S;
 })();

@@ -2014,7 +2014,7 @@ function loadEd(){
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.js?v=15";
+    const sc=document.createElement("script");sc.src="card.js?v=16";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2053,12 +2053,31 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
     if(confirm("この端末では直接共有できません。Xの投稿画面を開きますか？ 画像は先に保存して添付してください。")) openOut("https://x.com/intent/post?text="+encodeURIComponent(full)); };
+  ED.receipt=async rid=>{
+    const r=await fetch(GAL_URL+"/receipt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({a:GAL_UID,rid})});
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(data.id)rememberPost(data.id);
+    return data;
+  };
+  function rememberPost(id){
+    const ids=store.get("mkPosts",[]);
+    if(ids.includes(id))return;
+    store.set("mkPosts",ids.concat(id).slice(-20));toApp({t:"posted",id});
+  }
   ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:life.name||"うちの子",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
     if(!await confirmPost()) return {msg:"載せるのをやめました"};
     if(!await confirmPostItem(P,o.preview||jpg)) return {msg:"載せるのをやめました。カードはそのままです"};
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"写真を使ったカードの投稿は、いま準備中です。もう少し待ってね"}; }catch(e){ return {msg:"通信できませんでした"}; } }
-    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
-      if(r.ok&&d.id){ track("post"); if(P.th) track("theme_join"); store.set("mkPosts",(store.get("mkPosts",[])).concat(d.id).slice(-20)); toApp({t:"posted",id:d.id}); haptic("medium"); return {id:d.id}; }
+    // 確認の取消や写真機能の事前確認では受付を作らない。
+    const rid=o.begin();
+    if(!rid)return {msg:"下書きの保存領域を確認できません。画像を保存してから、もう一度お試しください"};
+    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,rid,u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.id){
+        if(!d.existing){track("post");if(P.th)track("theme_join");}
+        rememberPost(d.id);haptic("medium");return {id:d.id};
+      }
+      if(!d.error||r.status>=500)return {unknown:true};
       return {msg:d.error==="photo"?"写真に、人の顔や住所などがわかるものが写っているかもしれません。別の写真で試してね":d.error==="ng"?"カードの文字に、載せられない言葉が入っているみたい":d.error==="limit"?"今日はもう10回載せました。また明日":"うまく載せられませんでした。少したってから試してね"}; }catch(e){ return {unknown:true,msg:"掲載結果が分かりません。再送する前にみんなのハムを確認してください"}; } };
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
   ED.open({opener:$("#mkBtnTop")}); const cv=$("#cardCover"); if(cv) setTimeout(()=>cv.remove(),250); }
@@ -2092,19 +2111,38 @@ function pickDlg(msg,opts){ return new Promise(res=>{ const w=document.createEle
   const done=v=>{ w.remove(); removeEventListener("keydown",kd,true); res(v); }; const kd=e=>{ if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); done(-1); } };
   w.querySelectorAll("button").forEach(b=>b.onclick=()=>done(+b.dataset.i)); w.addEventListener("pointerdown",e=>e.stopPropagation());
   addEventListener("keydown",kd,true); document.body.appendChild(w); w.querySelector("button").focus(); }); }
+// 公開確認の間は背面を読み上げ・キーボードの両方から外す。
+function showQuestion(w,res){
+  const back=document.activeElement;
+  const behind=[...document.body.children].filter(el=>!el.inert && el.tagName!=="SCRIPT");
+  const no=w.querySelector(".no"),yes=w.querySelector(".yes");
+  function done(value){
+    removeEventListener("keydown",key,true); w.remove();
+    behind.forEach(el=>el.inert=false);
+    if(back?.isConnected) back.focus({preventScroll:true});
+    res(value);
+  }
+  function key(e){
+    if(e.key!=="Escape" && e.key!=="Tab")return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(e.key==="Escape")done(false);
+    else (document.activeElement===no?yes:no).focus();
+  }
+  no.onclick=()=>done(false);yes.onclick=()=>done(true);
+  w.addEventListener("pointerdown",e=>e.stopPropagation());
+  document.body.appendChild(w);no.focus();
+  behind.forEach(el=>el.inert=true);
+  addEventListener("keydown",key,true);
+}
 function askDlg(msg,okLabel){ return new Promise(res=>{ const w=document.createElement("div"); w.className="ask"; w.setAttribute("role","alertdialog"); w.setAttribute("aria-modal","true");
   w.innerHTML=`<div class="askc"><p></p><div class="askb"><button type="button" class="no">やめる</button><button type="button" class="yes"></button></div></div>`; w.querySelector("p").textContent=msg; w.querySelector(".yes").textContent=okLabel||"OK";
-  const done=v=>{ w.remove(); removeEventListener("keydown",kd,true); res(v); }; const kd=e=>{ if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); done(false); } };
-  w.querySelector(".no").onclick=()=>done(false); w.querySelector(".yes").onclick=()=>done(true); w.addEventListener("pointerdown",e=>e.stopPropagation());
-  addEventListener("keydown",kd,true); document.body.appendChild(w); w.querySelector(".yes").focus(); }); }
+  showQuestion(w,res); }); }
 // 載せる直前に、この1枚で「だれでも見られるもの」をそのまま見せる。ここで確かめた値だけを送る
 function confirmPostItem(P,img){ return new Promise(res=>{ const w=document.createElement("div"); w.className="ask"; w.setAttribute("role","alertdialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","pcT");
   const th=P.th?(curTheme()||{}):null;
   w.innerHTML=`<div class="askc pcf"><p id="pcT"><b>この内容で、だれでも見られるページに載せます</b></p><img class="pcimg" alt="載せるカード"><dl class="pcdl"><dt>ハムの名前</dt><dd id="pcN"></dd><dt>載せる人の名前</dt><dd id="pcU"></dd>${P.l?`<dt>カードの文字</dt><dd id="pcL"></dd>`:""}<dt>お題</dt><dd id="pcTh"></dd></dl><div class="askb"><button type="button" class="no">やめる</button><button type="button" class="yes">この内容で載せる</button></div></div>`;
   w.querySelector(".pcimg").src=img; w.querySelector("#pcN").textContent=P.n; w.querySelector("#pcU").textContent=P.u||"匿名"; if(P.l) w.querySelector("#pcL").textContent=P.l; w.querySelector("#pcTh").textContent=th?`「${th.name||""}」に参加する`:"参加しない";
-  const done=v=>{ w.remove(); removeEventListener("keydown",kd,true); res(v); }; const kd=e=>{ if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); done(false); } };
-  w.querySelector(".no").onclick=()=>done(false); w.querySelector(".yes").onclick=()=>done(true); w.addEventListener("pointerdown",e=>e.stopPropagation());
-  addEventListener("keydown",kd,true); document.body.appendChild(w); w.querySelector(".no").focus(); }); }
+  showQuestion(w,res); }); }
 async function confirmPost(){ if(store.get("galOk2",0)) return true; const ok=await askDlg("「みんなのハム」のやくそく\n\n・カードの絵・名前・ひとことは、だれでも見られるページに公開されます\n・本名・住所・学校・SNSのID・人の顔など、身元がわかるものは載せない\n・悪口・不快な内容・宣伝は載せない（見つけたら削除します）\n・ほかの人の写真や絵を勝手に使わない\n\nやくそくを守って載せますか？","守って載せる"); if(ok) store.set("galOk2",1); return ok; }
 $("#mkApp").onclick=()=>{ closeMk(); setTimeout(()=>$("#applink").onclick(new Event("click")),80); };
 // SNSで出る絵（1200×630）：カードを真ん中に、うしろはぼかし

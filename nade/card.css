@@ -123,3 +123,5 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 #edDoneSheet #edMsg:empty{display:none}
 #ed .edtabs button{font-size:14px}
 #ed .edtabs{padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
+
+#ed .edbtn[hidden]{display:none}
