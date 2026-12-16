@@ -402,8 +402,8 @@ function watermark(c){ const g=c.getContext("2d"), k=c.width/1080; g.save(); g.f
 let outPng=null, postedId=null;
 // 版ごとに受付番号と結果だけを残す。名前・画像・編集データは受付に入れない。
 let finishSeq=0;
-async function receiptKey(){
-  const data=new TextEncoder().encode(JSON.stringify(S));
+async function receiptKey(poster){
+  const data=new TextEncoder().encode(poster?"poster-v1:"+poster:JSON.stringify(S));
   const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",data));
   return "oaiko_card_receipt_"+Array.from(hash,x=>x.toString(16).padStart(2,"0")).join("");
 }
@@ -423,14 +423,15 @@ function postedButton(button,id){
   button.onclick=()=>ED.view(id);
   $("#edPU").disabled=$("#edTh").disabled=true;
 }
-async function finish(){
+async function finish(poster){
+  if(!(poster instanceof HTMLCanvasElement))poster=null;
   ED.track&&ED.track("card_done");
   // 開いている間だけ保持。初回と再完成をローカル検査で区別し、新しい計測は送らない。
   if(ED._sess){ ED._sess.done=true; ED._sess.finishes=(ED._sess.finishes||0)+1; }
    const th=ED.theme&&ED.theme(), tl=$("#edThL"); tl.hidden=!th; if(th){ $("#edTh").checked=!!ED._th; tl.querySelector("span").textContent=`今週のお題「${th.name}」に参加する（${th.tag}）`; $("#edTh").onchange=()=>{ ED._th=$("#edTh").checked; }; }
-  sel=null; draw(); const c=watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; const seq=++finishSeq;
+  sel=null; if(!poster)draw(); const c=poster||watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; const seq=++finishSeq;
   let key,record;
-  try{key=await receiptKey();record=receiptFor(key);}catch(e){key=null;}
+  try{key=await receiptKey(poster?outPng:null);record=receiptFor(key);}catch(e){key=null;}
   if(seq!==finishSeq||root.hidden)return;
   postedId=record?.id||null;
   $("#edMsg").textContent=postedId?"このカードは掲載済みです":"";
@@ -439,7 +440,7 @@ async function finish(){
   zoom.onclick=()=>zoom.setAttribute("aria-pressed",String(zoom.getAttribute("aria-pressed")!=="true"));
   $("#edSave").textContent=ED.inApp?"画像を保存（共有シートを開く）":"画像を保存";
   $("#edSave").onclick=()=>ED.saveImage(outPng);
-  const ph=usesPhoto(); $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"写真には、人の顔・名札・住所や窓の外の景色など、身元がわかるものが写っていないか確かめてね。写真は載せる前に自動で確認します。":"")+"載せると、カードの絵が、だれでも見られるページに公開されます。本名・住所・SNSのIDなどは入れないでください。1日10回まで。";
+  const ph=!!poster||usesPhoto(); $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"写真には、人の顔・名札・住所や窓の外の景色など、身元がわかるものが写っていないか確かめてね。写真は載せる前に自動で確認します。":"")+"載せると、カードの絵が、だれでも見られるページに公開されます。本名・住所・SNSのIDなどは入れないでください。1日10回まで。";
   $("#edPU").value=""; $("#edDoneSheet").hidden=false; for(const el of root.children)el.inert=el!==$("#edDoneSheet"); const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } zoom.parentNode.scrollTop=0; zoom.focus({preventScroll:true}); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="「みんなのハム」に載せる";
   $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="共有する"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
   const bt=$("#edPost"),check=$("#edCheck"),msg=$("#edMsg");
@@ -477,9 +478,11 @@ async function finish(){
     busy(true);bt.lastChild.textContent="載せています…";
     let r,started=false;
     try{
-      const j=watermark(exportCanvas(540)).toDataURL("image/jpeg",.84);
+      const small=poster?document.createElement("canvas"):watermark(exportCanvas(540));
+      if(poster){small.width=540;small.height=Math.round(540*poster.height/poster.width);small.getContext("2d").drawImage(poster,0,0,small.width,small.height)}
+      const j=small.toDataURL("image/jpeg",.84);
       const uv=($("#edPU").value||"").trim().slice(0,8), th=!!(ED._th&&ED.theme&&ED.theme());
-      r=await ED.post(j,texts(),usesPhoto(),uv,{th,preview:outPng,begin(){
+      r=await ED.post(j,poster?"":texts(),ph,uv,{anonymous:!!poster,th,preview:outPng,begin(){
         if(seq!==finishSeq||!key)return null;
         const prior=receiptFor(key);
         if(prior?.id||prior?.rid!==record?.rid){record=prior;return null;}
@@ -510,6 +513,16 @@ const noGest=e=>{ if(root&&!root.hidden) e.preventDefault(); };
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,noGest,{passive:false}));
 let opener=null, inerted=[];
 function setInert(on){ if(on){ inerted=[...document.body.children].filter(x=>x!==root&&x.tagName!=="SCRIPT"&&!x.inert); inerted.forEach(x=>x.inert=true); } else { inerted.forEach(x=>x.inert=false); inerted=[]; } }
+// 同梱版で仕上げた画像を、下書きの読込・書換えをせず共通の掲載確認に渡す。
+ED.preview=async img=>{
+ if(!root)build();
+ S=blank();opener=document.activeElement;root.hidden=false;setInert(true);
+ document.documentElement.classList.add("edopen");
+ const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+ canvas.getContext("2d").drawImage(img,0,0);
+ $("#edBack").textContent="アプリにもどる";$("#edBack").onclick=()=>ED.close();
+ await finish(canvas)
+};
 ED.open=async(opt={})=>{ if(!root) build(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}
   ED._sess={edits:0,done:false};
   let restored=false; if(!S){ S=load()||null; restored=!!S; if(!S){ S=blank(); TPLS[1].f(S); S.tpl=1; } hist=[snapshot()]; fut=[]; }

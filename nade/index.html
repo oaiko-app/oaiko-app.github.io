@@ -13,6 +13,43 @@
   #sCmd .keys i.q{background:transparent;box-shadow:inset 0 0 0 1.5px #d9c8b6;color:#b8a592}
   #sCmd .cd{font-size:11.5px;line-height:1.6;color:#6b5140;margin:0}
   #sCmd button{display:block;width:100%;margin-top:8px;border:1.5px solid #3b2a20;border-radius:12px;min-height:40px;background:#fff;color:#3b2a20;font:inherit;font-size:13px;font-weight:700}
+#move .scard{transform:none;display:block;padding:16px 16px 0;color:#432d23;max-width:424px;line-height:1.55;overflow-wrap:anywhere;scroll-padding-bottom:155px}
+#move p{margin:6px 0;font-size:15px}
+#move h2{font-size:22px;margin:2px auto 10px}
+#move #mvKind,#move .mvFine{color:#715849;font-size:14px}
+#move #mvKind{font-weight:700}
+#move .mvScene{display:flex;gap:14px;align-items:center;text-align:left;min-height:152px}
+#move .mvScene>div+div{flex:1;min-width:0}
+#move #mvFrame{width:43%;padding:6px 6px 10px;background:white;transform:rotate(-4deg);box-shadow:0 3px 9px #60432926;border-radius:4px}
+#move #mvFrame img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#move #mvFrame b{display:block;text-align:center;font-size:14px;padding-top:5px}
+#move #mvFrame.book{background:#24584e;color:white;border-left:6px solid #153e37;border-radius:4px 14px 14px 4px;box-shadow:0 4px #e4cba2,0 6px #714734}
+#move #mvFrame.book img{border-radius:50% 50% 4px 4px}
+#move #mvTabs{display:flex;gap:4px;margin:12px 0}
+#move #mvTabs button{padding:0 5px;flex:1;color:#68442e;background:#f6ebdc;font-size:14px}
+#move #mvTabs button[aria-pressed=true],#move #mvCopy,#move #mvStore.primary{background:#285d53;color:white}
+#move #mvKeep,#move .mvNote{background:#f8efe2;border-radius:12px;padding:10px;text-align:left}
+#move .mvfoot{position:sticky;bottom:0;margin:0;padding:8px 0 max(4px,env(safe-area-inset-bottom));gap:0;border-top:1px solid #eee2d4}
+#move .mvfoot>*{min-height:44px;text-align:center;display:block;font:inherit;font-weight:700;border-radius:14px;padding:10px 4px}
+#move #mvStore{color:#26584e}
+#move #mvClose{color:#715849}
+#move #mvCode{font-size:16px;width:100%;padding:12px 6px;background:white;border:1px solid #956749;border-radius:12px;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+#move #mvQR:not([hidden]){display:block}
+#move [hidden]{display:none!important}
+#move #mvReady button{width:100%;margin:5px auto;color:#65402e;background:#f5e7d7}
+#move #mvQRc{max-width:100%;height:auto}
+#applink #alX{width:44px;height:44px}
+#applink #alGo small{font-size:14px;color:#634530}
+#applink #alT{font-size:16px}
+#move #mvFrame.spread{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#move #mvFrame.spread #mvPhoto,#move #mvFrame.spread b{grid-column:1/-1}
+#move #mvFrame.spread #mvPhoto{aspect-ratio:1.58}
+#move #mvFrame:not(.spread) .mvPair{display:none}
+#move #mvStore.primary{color:#fff}
+#move #mvQR p{font-size:14px;color:#5c4537}
+#move .legal{padding-bottom:14px}
+#move .legal a{font-size:14px}
+@media(max-height:465px){#move .mvfoot{position:static}}
 </style>
 <meta name="apple-itunes-app" content="app-id=6836835986">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -372,7 +409,7 @@
   <div id="say" role="status" aria-live="polite"></div>
   <button id="petBtn" class="sronly">やさしくなでる（頭）</button>
   <div id="wearNote">なでるときは、服をぬいでるよ</div>
-  <div id="applink"><a id="alGo" href="#"><span id="alT">この子を、アプリでつづける →</span><small>自分をいたわる習慣づくりアプリ「おあいこ」。名前・からだ・図鑑をそのまま引き継げます</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
+  <div id="applink"><a id="alGo" href="#"><span id="alT">この子と、明日もいっしょに →</span><small>おへやでの暮らしと、写真だよりを見てみる</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
   <div id="glow"></div>
   <div id="hint"><span id="hintMain">指で、ゆっくりなでてみて</span><br><span style="font-size:12px;font-weight:400">毛なみが指についてくる。頭がすき、足はいや</span></div>
   <button id="close">‹ もどる</button>
@@ -426,17 +463,31 @@
     <button id="sClose">とじる</button>
   </div></div>
   <div id="move" hidden role="dialog" aria-modal="true" aria-label="アプリでつづける"><div class="scard">
-    <p class="smuted">アプリ「おあいこ」でつづける</p>
-    <p class="slv" style="font-size:22px"><span style="display:block;word-break:break-all"><span id="mvName"></span>を、</span>つれていく<small>名前・種類・からだ・見つけたかくし図鑑を、アプリに引き継げます（無料）。アプリでは、アプリの中のハムとして暮らします。カードのきせかえ・背景・色は引き継がれません。</small></p>
-    <div class="mvwhat">アプリでは…<br>・自分にやさしくできた日は、この子の暮らしも育つ<br>・きせかえ・おでかけ・お部屋づくり<br>・かくし図鑑は全53種。ここでは見つからない子も</div>
-    <ol class="mvsteps"><li>下のボタンで「ひきつぎコード」をコピー</li><li>おあいこの最初の「どの子？」で「ウェブで会った子をつれてくる」に貼りつけ</li></ol>
-    <p style="margin:6px 0;font-size:12px;background:#fff1dc;border-radius:10px;padding:8px 10px;text-align:left"><b>すでにおあいこを使っている人へ</b><br>ハムの「名前を変える」から貼りつけます。<b>いまいる子の名前・種類・からだは、この子に置き換わります</b>（記録や種はそのまま）。</p>
-    <input id="mvCode" readonly aria-label="ひきつぎコード" style="display:none;width:100%;font:12px ui-monospace,monospace;padding:8px;border:1px solid #e3d3c3;border-radius:10px;margin:4px 0;background:#fff">
-    <p id="mvDev" style="display:none;margin:4px 0;font-size:12px;color:#8a7262"></p>
-    <div id="mvQR"><canvas id="mvQRc" aria-label="iPhoneで読み取るQRコード" role="img"></canvas><p>iPhoneのカメラで読み取ると、このコードのままiPhoneで開けます</p></div>
-    <a id="mvStore" href="https://apps.apple.com/jp/app/id6836835986" style="display:none;text-align:center;background:#3d4470;color:#fff;border-radius:14px;padding:12px;text-decoration:none;font-weight:700;margin:6px 0">App Storeでおあいこをひらく</a>
-    <div class="mvfoot"><button id="mvCopy">ひきつぎコードをコピー</button>
-    <button id="mvClose">あとで</button></div><div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
+    <div id="mvIntro">
+      <p id="mvKind"></p><h2><span id="mvName"></span>と、明日も。</h2>
+      <div class="mvScene" aria-live="polite">
+        <div id="mvFrame"><img id="mvPhoto" alt=""><b id="mvStamp"></b></div>
+        <div><b id="mvHeading"></b><p id="mvDesc"></p></div>
+      </div>
+      <div id="mvTabs" aria-label="アプリの暮らしの見本" role="group"><button>おへや</button><button>写真だより</button><button>30日の本</button></div>
+      <p class="mvFine">アプリでの暮らしの見本です。天気をつける日は、とびとびで大丈夫。</p>
+      <p id="mvKeep"></p>
+      <p class="mvFine">カードの服や背景、文字は移りません。すでに遊んでいる人は、今の子の名前・種類・からだが置き換わります。記録と種は残ります。</p>
+    </div>
+    <div id="mvReady" hidden>
+      <h2 id="mvStatus" role="status"></h2>
+      <p id="mvGuide"></p>
+      <input id="mvCode" readonly aria-label="ひきつぎコード" autocomplete="off">
+      <p class="mvFine">名前が入っています。コードやQRは自分用に保管してください。</p>
+      <div id="mvQR" hidden><canvas id="mvQRc" aria-label="iPhoneで読み取るQRコード" role="img"></canvas><p>iPhoneのカメラで読み取り、開いたページでコードをコピーしてください。</p></div>
+      <div class="mvNote"><b>初めての人</b><p>アプリの最初の「どの子？」で「ウェブで会った子をつれてくる」を押し、貼りつけます。</p>
+      <b>すでに遊んでいる人</b><p>「名前を変える」から貼りつけます。今の子の名前・種類・からだが置き換わります。記録と種は残ります。</p></div>
+      <button id="mvAgain">もう一度コピー</button><button id="mvBack">見本に戻る</button>
+    </div>
+    <div class="mvfoot"><button id="mvCopy">引き継ぎコードをコピー</button>
+    <a id="mvStore" href="https://apps.apple.com/jp/app/id6836835986" rel="noreferrer">App Storeで見る</a>
+    <button id="mvClose">ここで遊びつづける</button></div>
+<div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
   </div></div>
   <div id="mk" hidden role="dialog" aria-modal="true" aria-label="うちの子カード"><div class="scard">
     <div class="tabs" role="tablist"><button role="tab" id="tabMk" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>つくる</button><button role="tab" id="tabGal" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>みんなのハム</button><button type="button" class="mkX" id="mkX">とじる</button></div>
@@ -1805,27 +1856,83 @@ const graph=t=>SEG?[...SEG.segment(t)].map(x=>x.segment):[...t];
 function nameCount(){ const n=graph($("#bN").value).length, el=$("#bNcount"); el.textContent=n>=8?"8文字まで":`${n}/8文字`; el.classList.toggle("max",n>=8); }
 $("#bN").addEventListener("compositionend",e=>$("#bN").oninput(e));
 $("#bN").oninput=e=>{ if(e.isComposing) return; const g=graph(e.target.value); if(g.length>8){ e.target.value=g.slice(0,8).join(""); } life.name=e.target.value.trim(); save(); nameCount(); nameChanged(); if(/^(はむぷたー|ハムプター|はむぷた|hampter)$/i.test(life.name)) unlock(SECRET.hampter,{wait:900}); };
-function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.contains("show")) $("#alT").textContent=`${NM()}を、アプリでつづける →`; if(!$("#move").hidden) $("#mvName").textContent=NM(); } 
+function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.contains("show")) $("#alT").textContent=`${NM()}と、明日もいっしょに →`; if(!$("#move").hidden) $("#mvName").textContent=NM(); }
 // アプリへの引き継ぎ：ひきつぎコード（サーバーなし。中身は名前・種類・からだ・なつき・図鑑だけ）
 function moveCode(){
-  if(HASHCODE) return HASHCODE;
+  if(fromQR()) return HASHCODE;
   const d={v:1,sp,n:life.name||"",s:+life.body.s.toFixed(2),c:+life.body.c.toFixed(2),b:Math.round(life.bond),p:life.pets||0,sec:[...secSeen]};
   const bytes=new TextEncoder().encode(JSON.stringify(d)); let bin=""; bytes.forEach(x=>bin+=String.fromCharCode(x));
   return "OAIKO-"+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
-$("#applink").onclick=e=>{ e.preventDefault(); track("applink"); if(!$("#pad").hidden) closePad(); $("#mvName").textContent=NM(); $("#move").hidden=false; $("#move").querySelector(".scard").scrollTop=0; openDlg($("#move"),$("#applink"),()=>$("#mvClose").onclick());
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(!ios){ $("#mvDev").style.display="block"; $("#mvDev").textContent="おあいこはiPhoneのアプリです。コードをコピーしたら、iPhoneで App Store の「おあいこ」を入れて貼りつけてください（コードはこの画面でいつでも見られます）。"; } };
-$("#mvClose").onclick=()=>{ $("#move").hidden=true; closeDlg(); };
+let mvRun=0;
+function fromQR(){
+ if(!HASHCODE||HASHCODE.length>4096)return null;
+ try{
+  const raw=atob(HASHCODE.slice(6).replace(/-/g,"+").replace(/_/g,"/"));
+  const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
+  return data.v===1&&okSp(data.sp)&&typeof data.n==="string"?data:null
+ }catch{return null}
+}
+function showJourney(){
+ const qr=fromQR(),kind=qr?.sp||sp,who=qr?(qr.n.slice(0,32)||"この子"):NM();
+ $("#mvKind").textContent=(SPECIES.find(x=>x[0]===kind)?.[1]||"ハムスター")+"　／　iPhone版 おあいこ";
+ $("#mvName").textContent=who;
+ const found=(qr?Array.isArray(qr.sec)?qr.sec:[]:[...secSeen]).filter(id=>["doku","doku_game","kagami"].includes(id));
+ $("#mvKeep").textContent=(qr?"このコードで":"無料で")+"引き継げるもの　名前・種類・からだ"+(found.length?"・かくし図鑑 "+new Set(found).size+"種":"");
+ const pets=Number(qr?qr.p:life.pets)||0;
+ const labels=[
+ ["おかえり","夕方は、お出迎え。",pets>0?"なでた手に、今度はこの子から。夕方、奥からとことこ駆け寄ってきます。":"奥からとことこ。床を押すと、そこまで歩いてきます。"],
+ ["ごろーん","わが家の写真だより","初めてのしぐさが写真に。好きな4枚までを並べて、友だちにも送れます。"],
+ ["ふたりの本","一冊、とどく日。","心の天気を30日ぶん残すと、この子が手紙の入った本を運んできます。"]
+ ];
+ const tabs=[...$("#mvTabs").children];
+ function scene(i){
+  const [stamp,title,line]=labels[i];
+  $("#mvPhoto").src="keepsake/"+(okSp(kind)?kind:"kinkuma")+i+".webp";
+  $("#mvPhoto").alt=who+"のアプリでの姿の見本";
+  const frame=$("#mvFrame");
+  frame.classList.toggle("book",i===2);frame.classList.toggle("spread",i===1);
+  frame.querySelectorAll(".mvPair").forEach(img=>img.remove());
+  if(i===1)for(const k of [0,2]){
+   const img=new Image();img.className="mvPair";img.alt="";img.src="keepsake/"+(okSp(kind)?kind:"kinkuma")+k+".webp";frame.insertBefore(img,$("#mvStamp"))
+  }
+  $("#mvStamp").textContent=stamp;$("#mvHeading").textContent=title;$("#mvDesc").textContent=line;
+  tabs.forEach((b,j)=>b.setAttribute("aria-pressed",i===j))
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>scene(i));scene(0);
+ $("#mvReady").hidden=true;$("#mvIntro").hidden=false;$("#mvQR").hidden=true;
+ $("#mvCopy").hidden=false;$("#mvCopy").disabled=false;$("#mvAgain").disabled=false;
+ $("#mvCode").value="";$("#mvStore").textContent="App Storeで見る";$("#mvStore").classList.remove("primary");
+ $("#mvCopy").textContent=qr?"iPhoneでコードをコピー":"引き継ぎコードをコピー";
+ $("#move").querySelector(".scard").scrollTop=0;
+}
+$("#applink").onclick=e=>{
+ e.preventDefault();if(INAPP)return;
+ track("applink");if(!$("#pad").hidden)closePad();
+ mvRun++;$("#move").hidden=false;showJourney();openDlg($("#move"),$("#alGo"),()=>$("#mvClose").click())
+};
+$("#mvClose").onclick=()=>{mvRun++;$("#move").hidden=true;$("#mvCode").value="";closeDlg()};
+$("#mvBack").onclick=()=>{mvRun++;showJourney();$("#mvCopy").focus({preventScroll:true})};
 $("#move").addEventListener("pointerdown",e=>e.stopPropagation());
-$("#mvCopy").onclick=async()=>{ track("handoff");
-  const code=moveCode(); let ok=false;
-  try{ await navigator.clipboard.writeText(code); ok=true; }catch(e){}
-  if(!ok){ try{ const t=document.createElement("textarea"); t.value=code; document.body.appendChild(t); t.select(); ok=document.execCommand("copy"); t.remove(); }catch(e){} }
-  $("#mvCode").value=code; $("#mvCode").style.display="block";
-  $("#mvCopy").textContent=ok?"✓ コピーしました（もう一度コピー）":"コピーできませんでした。上のコードを長押しでコピー";
-  $("#mvStore").style.display="block";
-  if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){ try{ drawQR($("#mvQRc"),"https://oaiko-hamu.com/nade/#m="+code); $("#mvQR").style.display="block"; }catch(e){} }
+$("#mvCode").onclick=()=>$("#mvCode").select();
+$("#mvAgain").onclick=$("#mvCopy").onclick=async()=>{
+ const code=moveCode(),run=++mvRun;let ok=false;
+ $("#mvCopy").disabled=$("#mvAgain").disabled=true;
+ try{await navigator.clipboard.writeText(code);ok=true}catch{}
+ if(run!==mvRun)return;
+ $("#mvCopy").hidden=true;$("#mvAgain").disabled=false;$("#mvReady").hidden=false;$("#mvIntro").hidden=true;
+ const box=$("#mvCode");box.value=code;
+ if(!ok){try{box.focus();box.select();ok=document.execCommand("copy")}catch{}}
+ if(ok)track("handoff",1);
+ $("#mvStatus").textContent=ok?"コピーできました":"コードを長押ししてコピー";
+ $("#mvGuide").textContent=ok?"アプリをひらいて、コードを貼りつけてください。":"コピーできなかったので、下のコードを全部選んでください。";
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(!ios&&!fromQR()){
+  try{drawQR($("#mvQRc"),"https://oaiko-hamu.com/nade/#m="+code);$("#mvQR").hidden=false}catch{}
+ }
+ $("#mvStore").textContent="App Storeでおあいこをひらく";$("#mvStore").classList.add("primary");
+ $("#move").querySelector(".scard").scrollTop=0;
+ if(ok)$("#mvStore").focus({preventScroll:true});else{box.focus({preventScroll:true});box.select()}
 };
 $("#bS").oninput=e=>{ life.body.s=e.target.value/100; liftStage(); };
 $("#bC").oninput=e=>{ life.body.c=e.target.value/100; liftStage(); };
@@ -1909,11 +2016,11 @@ if(!INAPP) SPECIES.forEach(([id,name])=>{ const b=document.createElement("button
 // Androidでは、アプリの案内のかわりに「準備中・このページはそのまま使える」と出す
 if(ANDROID && !INAPP){ const a=$("#applink"); $("#alT").textContent="Androidアプリは準備中です"; const sm=a.querySelector("small"); if(sm) sm.textContent="このブラウザ版は、そのままずっと無料で使えます"; a.onclick=e=>{ e.preventDefault(); location.href="https://oaiko-hamu.com/"; }; }
 $("#petBtn").onclick=()=>{ touched=true; if(asleep()){ sayText("……すやすや（ねてる）"); return; } onStroke({dx:80,dy:0,t:performance.now(),z:{head:90}},600); if(gStroke){ gStroke=false; nadeCount++; countNade(); } FUR.down=false; };
-function countNade(){ track("nade",1); life.nade=(life.nade||0)+1; save(); secOnNade(); cmdBond(); if(!sound&&!INAPP&&!store.get("sndTip",false)&&life.nade>=2){ store.set("sndTip",true); const t=$("#sndTip"); t.classList.add("show"); try{ const a=t.getBoundingClientRect(), b=$("#snd").getBoundingClientRect(); t.style.setProperty("--ax",Math.max(10,Math.min(a.width-22,a.right-(b.left+b.width/2)-6))+"px"); }catch(e){} setTimeout(()=>t.classList.remove("show"),5000); } if(life.nade===8) setTimeout(showAL,2000); }
-function showAL(){ if(!$("#pad").hidden||INAPP||$("#applink").classList.contains("show")) return; if(Date.now()-(store.get("alX",0)||0)<3*864e5) return; if(!ANDROID) $("#alT").textContent=`${NM()}を、アプリでつづける →`; $("#applink").classList.add("show"); app.classList.add("alshow"); }
+function countNade(){ track("nade",1); life.nade=(life.nade||0)+1; save(); secOnNade(); cmdBond(); if(!sound&&!INAPP&&!store.get("sndTip",false)&&life.nade>=2){ store.set("sndTip",true); const t=$("#sndTip"); t.classList.add("show"); try{ const a=t.getBoundingClientRect(), b=$("#snd").getBoundingClientRect(); t.style.setProperty("--ax",Math.max(10,Math.min(a.width-22,a.right-(b.left+b.width/2)-6))+"px"); }catch(e){} setTimeout(()=>t.classList.remove("show"),5000); } if(life.nade===8) setTimeout(()=>{if(!DLG&&!document.hidden)showAL()},2000); }
+function showAL(){ if(!$("#pad").hidden||INAPP||$("#applink").classList.contains("show")) return; if(Date.now()-(store.get("alX",0)||0)<3*864e5) return; if(!ANDROID) $("#alT").textContent=`${NM()}と、明日もいっしょに →`; $("#applink").classList.add("show"); app.classList.add("alshow"); }
 if($("#alX")) $("#alX").onclick=e=>{ e.preventDefault(); e.stopPropagation(); $("#applink").classList.remove("show"); app.classList.remove("alshow"); store.set("alX",Date.now()); };
 $("#applink").addEventListener("pointerdown",e=>e.stopPropagation());
-if(!INAPP) setTimeout(showAL,45000);
+if(!INAPP) setTimeout(()=>{if(touched&&!DLG&&!document.hidden)showAL()},45000);
 // アプリのホームの姿でカードをつくる：アプリから絵を受けとって、ハムの先頭に入れる
 // アプリから「カードをつくる」で来たとき：なでる画面は見せずに、カードの画面だけ出す。とじたらアプリへもどる
 const CARD_ONLY=INAPP&&Q.get("card")==="1";
@@ -1922,7 +2029,24 @@ let APP_HAM=null; const APPH=INAPP&&Q.get("apph")==="1";
 if(INAPP) addEventListener("message",e=>{ if(e.source!==window.parent) return; const m=e.data; if(!m||m.src!=="app"||m.t!=="appham"||APP_HAM) return;
   if(typeof m.img!=="string"||!/^data:image\/(png|webp);base64,/.test(m.img)||m.img.length>3e6) return;
   APP_HAM={id:"apphome",sp:"app",src:m.img,name:"アプリのこの子",ey:typeof m.ey==="number"?m.ey:.3,asp:typeof m.asp==="number"?m.asp:null}; ED_ASSETS.ham.unshift(APP_HAM); });
-if(Q.get("card")==="1") setTimeout(()=>{ if($("#loading").classList.contains("hide")) openEdW(); else { const iv=setInterval(()=>{ if($("#loading").classList.contains("hide")){ clearInterval(iv); openEdW(); } },400); } },600);
+const PRINT_ONLY=CARD_ONLY&&Q.get("poster")==="1";
+let finishedPoster=null;
+if(PRINT_ONLY){
+ let begun=false;
+ addEventListener("message",async e=>{
+  if(begun||parent===window||e.source!==parent||e.data?.src!=="app"||e.data.t!=="poster")return;
+  const url=e.data.img;
+  if(typeof url!=="string"||url.length>8000000||!url.startsWith("data:image/png;base64,"))return;
+  begun=true;
+  try{
+   const im=new Image();im.src=url;await im.decode();
+   if(im.naturalWidth<480||im.naturalWidth>1200||im.naturalHeight>1920||im.naturalHeight<480)throw Error();
+   finishedPoster=im;await openEd()
+  }catch{toApp({t:"close"})}
+ });
+ toApp({t:"posterReady"})
+}
+if(!PRINT_ONLY&&Q.get("card")==="1") setTimeout(()=>{ if($("#loading").classList.contains("hide")) openEdW(); else { const iv=setInterval(()=>{ if($("#loading").classList.contains("hide")){ clearInterval(iv); openEdW(); } },400); } },600);
 function openEdW(){ if(!APPH||APP_HAM) return openEd(); let n=0; const iv=setInterval(()=>{ if(APP_HAM||++n>12){ clearInterval(iv); openEd(); } },250); }
 if(INAPP && Q.get("wear")){ setTimeout(()=>$("#wearNote").classList.add("show"),1200); setTimeout(()=>$("#wearNote").classList.remove("show"),5200); }
 // テスト用の設定は #test のときだけ出す
@@ -1940,7 +2064,7 @@ const HASHCODE=(/^#m=(OAIKO-[A-Za-z0-9_-]+)$/.exec(location.hash)||[])[1]||null;
 const startScene=SCENES.some(([i])=>i!=="room"&&i!=="kagami"&&i===Q.get("scene"))?Q.get("scene"):null;
 const startSp=startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
 fetch("v/meta.json").then(r=>r.json()).then(m=>{META=m;}).catch(()=>{}); // 切り替えのタイミング用。読み終わるのを待たずにハムを出す
-(()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{ const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP) setTimeout(()=>{ $("#applink").onclick(new Event("click")); $("#mvCode").value=HASHCODE; $("#mvCode").style.display="block"; $("#mvStore").style.display="block"; $("#mvCopy").textContent="ひきつぎコードをコピー（PCで作ったコード）"; },1200); })();
+(()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{ const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP&&!ANDROID)setTimeout(()=>{if(fromQR())$("#applink").onclick(new Event("click"));else toast("コードが読めません。元の端末で作り直してください")},1200); })();
 renderSecList();
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t={card:()=>secCur&&secretCard(secCur.x,secCur.img),req:s=>request(s),sleep:()=>{manualSleep=true;app.classList.add("sleeping")},wake:()=>{manualSleep=false;app.classList.remove("sleeping")},sec:()=>{secSeen.clear();goDoku(0)},doku:k=>goDoku(k),unl:id=>unlock(SECRET[id]),seen:()=>[...secSeen],foc:id=>focusables(document.getElementById(id)),graph:t=>graph(t),al:()=>{store.set("alX",0);showAL()},sp:()=>sp,ev:f=>eval("("+f+")")()};
 
@@ -2014,7 +2138,7 @@ function loadEd(){
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.js?v=16";
+    const sc=document.createElement("script");sc.src="card.js?v=17";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2048,7 +2172,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
     const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
   };
-  ED.share=async(png,postId)=>{ const nm=life.name||"うちの子"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE; const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
+  ED.share=async(png,postId)=>{ const nm=PRINT_ONLY?"うちの子":life.name||"うちの子"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE; const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
@@ -2065,7 +2189,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     if(ids.includes(id))return;
     store.set("mkPosts",ids.concat(id).slice(-20));toApp({t:"posted",id});
   }
-  ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:life.name||"うちの子",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
+  ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:o.anonymous?"うちの子":life.name||"うちの子",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
     if(!await confirmPost()) return {msg:"載せるのをやめました"};
     if(!await confirmPostItem(P,o.preview||jpg)) return {msg:"載せるのをやめました。カードはそのままです"};
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"写真を使ったカードの投稿は、いま準備中です。もう少し待ってね"}; }catch(e){ return {msg:"通信できませんでした"}; } }
@@ -2080,7 +2204,10 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
       if(!d.error||r.status>=500)return {unknown:true};
       return {msg:d.error==="photo"?"写真に、人の顔や住所などがわかるものが写っているかもしれません。別の写真で試してね":d.error==="ng"?"カードの文字に、載せられない言葉が入っているみたい":d.error==="limit"?"今日はもう10回載せました。また明日":"うまく載せられませんでした。少したってから試してね"}; }catch(e){ return {unknown:true,msg:"掲載結果が分かりません。再送する前にみんなのハムを確認してください"}; } };
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
-  ED.open({opener:$("#mkBtnTop")}); const cv=$("#cardCover"); if(cv) setTimeout(()=>cv.remove(),250); }
+  if(PRINT_ONLY){
+    if(!finishedPoster||!ED.preview){toApp({t:"close"});return}
+    await ED.preview(finishedPoster);toApp({t:"posterShown"})
+  }else ED.open({opener:$("#mkBtnTop")}); const cv=$("#cardCover"); if(cv) setTimeout(()=>cv.remove(),250); }
 $("#mk").addEventListener("pointerdown",e=>e.stopPropagation());
 $("#mkN").addEventListener("compositionend",e=>$("#mkN").oninput(e));
 $("#mkN").oninput=e=>{ if(e.isComposing) return; const v=graph(e.target.value).slice(0,8).join(""); if(v!==e.target.value) e.target.value=v; mk.n=v.trim(); life.name=mk.n; save(); nameCount(); nameChanged(); $("#bN").value=mk.n; if(/^(はむぷたー|ハムプター|はむぷた|hampter)$/i.test(mk.n)) unlock(SECRET.hampter,{wait:900}); clearTimeout(mkRender._t); mkRender._t=setTimeout(mkRender,250); };
