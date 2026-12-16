@@ -510,7 +510,13 @@ const CH=(()=>{ try{ const v=(Q.get("src")||"").toLowerCase(); if(/^(tt|ig|th|x|
     const u=new URL(location.href); u.searchParams.delete("src"); history.replaceState(history.state,"",u.pathname+u.search+u.hash); return v; }
   const o=JSON.parse(localStorage.getItem("oaiko_ch")||"null"); return o&&Date.now()-o.t<30*864e5?o.v:""; }catch(e){ return ""; } })();
 // 1日に来た人数（個人はわからない集計だけ）：その日はじめて開いたときに dau、この端末ではじめてなら nu も1回だけ送る
-(function(){ try{ const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), last=localStorage.getItem("oaiko_dau"); if(last===d) return;
+(function(){ try{ if(Q.get("app")==="1"&&Q.has("nd")){ // アプリの中：1日1回かはアプリが決めて渡す。人数はほかの回数と分けてすぐ送り、サーバーが「保存した」と答えたらアプリに知らせる（アプリはそこでその日を記録する）
+    const nd=Q.get("nd")==="1", nn=Q.get("nn")==="1", id=Q.get("ni")||"", d=Q.get("nk")||""; if(!nd&&!nn) return; const e=[]; if(nd) e.push("dau"); if(nn) e.push("nu");
+    if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    const go=n=>fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:JSON.stringify({e,src:"app",id,d}),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null)
+      .then(j=>{ if(j&&j.saved){ if(window.parent!==window) try{ parent.postMessage({src:"nade",t:"counted",d,nu:nn},"*"); }catch(_){} } else if(n<2) setTimeout(()=>go(n+1),3000); });
+    go(0); return; }
+  const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), last=localStorage.getItem("oaiko_dau"); if(last===d) return;
   const had=last!==null || Object.keys(localStorage).some(k=>k.startsWith("oaiko_")&&k!=="oaiko_ch"); localStorage.setItem("oaiko_dau",d); EVQ.push("dau"); if(!had) EVQ.push("nu"); }catch(e){} })();
 function flushEv(){ if(!EVQ.length||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { EVQ.length=0; return; } const b=JSON.stringify({e:EVQ.splice(0),src:Q.get("app")==="1"?"app":"web",ch:CH});
   try{ if(navigator.sendBeacon) navigator.sendBeacon("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",b); else fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:b,keepalive:true}); }catch(e){} }
