@@ -2006,37 +2006,60 @@ function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",
 $("#tabMk").onclick=()=>{ closeMk(); openEd(); }; $("#tabGal").onclick=()=>setTab("gal"); $("#galMake").onclick=()=>{ closeMk(); openEd(); };
 $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); $("#mkClose").onclick=closeMk; $("#mkX").onclick=closeMk;
 // うちの子カード v2（エディタ）。はじめて開くときだけ読みこむ
-let edLoading=null;
-function loadEd(){ if(window.OAIKO_ED&&window.OAIKO_ED.open) return Promise.resolve(); if(edLoading) return edLoading;
-  edLoading=new Promise((res,rej)=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="card.css?v=14"; document.head.appendChild(l);
-    const sc=document.createElement("script"); sc.src="card.js?v=14"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); return edLoading; }
+let edLoading=null,edCSS=null;
+function loadEd(){
+  if(!edCSS) edCSS=new Promise((res,rej)=>{
+    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=15";
+    l.onload=res;l.onerror=()=>{edCSS=null;l.remove();rej(Error())};document.head.appendChild(l);
+  });
+  if(!edLoading) edLoading=new Promise((res,rej)=>{
+    if(window.OAIKO_ED?.open){res();return}
+    const sc=document.createElement("script");sc.src="card.js?v=15";
+    sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
+    sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
+  }).catch(e=>{edLoading=null;throw e});
+  return Promise.all([edCSS,edLoading]);
+}
 async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
-  try{ await loadEd(); }catch(e){ bt.disabled=false; return; } bt.disabled=false; const ED=window.OAIKO_ED;
+  try{ await loadEd(); }catch(e){
+    bt.disabled=false;
+    $("#cardCover")?.remove();
+    const box=document.createElement("div");
+    box.style.cssText="position:fixed;inset:0;z-index:10000;background:#302822;color:white;display:grid;align-content:center;gap:16px;padding:24px";
+    box.innerHTML='<p role="alert">カードを読みこめませんでした</p><button class="btn">もう一度</button><button class="btn">部屋にもどる</button>';
+    document.body.appendChild(box);
+    box.children[1].onclick=()=>{box.remove();openEd()};
+    box.children[2].onclick=()=>{box.remove();if(CARD_ONLY)toApp({t:"close"});else bt.focus()};
+    box.children[1].focus(); return;
+  } bt.disabled=false; const ED=window.OAIKO_ED;
   ED.setAssets(ED_ASSETS);
   ED.name=()=>life.name||"うちの子";
   ED.secrets=()=>{ const saved=store.get("secimg",{})||{}, TP={doku:{h:95,s:150,b:95},doku_game:{h:160,s:220,b:105},doku_aka:{h:25,s:200,b:95},doku_mido:{h:-90,s:140,b:92},doku_yami:{h:100,s:60,b:45}};
     return SEC_ALL.map(x=>{ const got=secSeen.has(x.id); if(x.img) return {id:x.id,no:x.no,name:x.name,got,kind:"img",src:x.img}; if(TP[x.id]) return {id:x.id,no:x.no,name:x.name,got,kind:"tint",tint:TP[x.id]}; return {id:x.id,no:x.no,name:x.name,got,kind:"snap",src:saved[x.id]||null}; }); };
   ED.curHam=()=>(APP_HAM&&ED_ASSETS.ham.includes(APP_HAM))?APP_HAM:(ED_ASSETS.ham.find(h=>h.sp===sp&&!h.pose)||ED_ASSETS.ham[0]);
-  if(APP_HAM&&!APP_HAM.used){ APP_HAM.used=1; ED.reset(); }
   ED.snap=done=>snapCard(sn=>done(sn&&sn.url));
   ED.toApp=()=>setTimeout(()=>$("#applink").onclick(new Event("click")),120);
-  ED.track=track; ED.theme=curTheme; ED._th=!!curTheme(); if(gal.joinTh){ gal.joinTh=false; ED._th=true; }
+  ED.track=track; ED.theme=curTheme; ED._th=false; if(gal.joinTh){ gal.joinTh=false; ED._th=true; }
   // 公開名は、カードを載せるたびに本人がその場で書いたものだけ（アプリの呼び名・前に使った名前は使わない）
   ED.user=()=>""; ED.setUser=()=>{};
   ED.appOwn=()=>APP_OWN; ED.appWear=APP_WEAR_ITEM; ED.inApp=INAPP;
-  ED.share=async(png,postId)=>{ const nm=life.name||"うちの子"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):(att?SITE:await shareUrl(png,`うちの子「${nm}」のカード`)); const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
+  ED.view=id=>openOut(SITE+"?g="+encodeURIComponent(id));
+  ED.saveImage=png=>{
+    if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
+    const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
+  };
+  ED.share=async(png,postId)=>{ const nm=life.name||"うちの子"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE; const text=postId?`「みんなのハム」に、うちの子「${nm}」を載せたよ\nみんなの子も見てみて #おあいこ #みんなのハム${ED._th&&th?" "+th.tag:""}`:`うちの子「${nm}」のカードをつくった\nあなたのハムもつくってみて #おあいこ #うちのハム`, full=`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
-    const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
-    openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url)); };
+    if(confirm("この端末では直接共有できません。Xの投稿画面を開きますか？ 画像は先に保存して添付してください。")) openOut("https://x.com/intent/post?text="+encodeURIComponent(full)); };
   ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:life.name||"うちの子",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
     if(!await confirmPost()) return {msg:"載せるのをやめました"};
     if(!await confirmPostItem(P,o.preview||jpg)) return {msg:"載せるのをやめました。カードはそのままです"};
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"写真を使ったカードの投稿は、いま準備中です。もう少し待ってね"}; }catch(e){ return {msg:"通信できませんでした"}; } }
     try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){ track("post"); if(P.th) track("theme_join"); store.set("mkPosts",(store.get("mkPosts",[])).concat(d.id).slice(-20)); toApp({t:"posted",id:d.id}); haptic("medium"); return {id:d.id}; }
-      return {msg:d.error==="photo"?"写真に、人の顔や住所などがわかるものが写っているかもしれません。別の写真で試してね":d.error==="ng"?"カードの文字に、載せられない言葉が入っているみたい":d.error==="limit"?"今日はもう10回載せました。また明日":"うまく載せられませんでした。少したってから試してね"}; }catch(e){ return {msg:"通信できませんでした"}; } };
+      return {msg:d.error==="photo"?"写真に、人の顔や住所などがわかるものが写っているかもしれません。別の写真で試してね":d.error==="ng"?"カードの文字に、載せられない言葉が入っているみたい":d.error==="limit"?"今日はもう10回載せました。また明日":"うまく載せられませんでした。少したってから試してね"}; }catch(e){ return {unknown:true,msg:"掲載結果が分かりません。再送する前にみんなのハムを確認してください"}; } };
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
   ED.open({opener:$("#mkBtnTop")}); const cv=$("#cardCover"); if(cv) setTimeout(()=>cv.remove(),250); }
 $("#mk").addEventListener("pointerdown",e=>e.stopPropagation());

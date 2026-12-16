@@ -78,7 +78,17 @@ function parseS(t){ return JSON.parse(t,(k,v)=>typeof v==="string"&&v.startsWith
 function commit(){ if(ED._sess&&!ED._sess.edits++){ ED.track&&ED.track("card_edit"); const d=$("#edDone"); if(d){ d.classList.add("pulse"); setTimeout(()=>d.classList.remove("pulse"),6000); } } hist.push(snapshot()); if(hist.length>60) hist.shift(); fut=[]; save(); updBtns(); }
 function undo(){ if(hist.length<2) return; fut.push(hist.pop()); S=parseS(hist[hist.length-1]); sel=null; refresh(); save(); }
 function redo(){ if(!fut.length) return; const s=fut.pop(); hist.push(s); S=parseS(s); sel=null; refresh(); save(); }
-function save(){ try{ const t=JSON.stringify(S); if(t.length<3.5e6) localStorage.setItem("oaiko_ed",t); else localStorage.removeItem("oaiko_ed"); }catch(e){ try{ localStorage.removeItem("oaiko_ed"); }catch(_){} } }
+let draftFailed=false;
+function save(){
+  try{
+    const t=JSON.stringify(S);
+    if(t.length>=3.5e6) throw Error();
+    localStorage.setItem("oaiko_ed",t);
+    draftFailed=false;
+  }catch(e){draftFailed=true;}
+  const warn=$("#edWarning");
+  if(warn) warn.hidden=!draftFailed;
+}
 function load(){ try{ const t=localStorage.getItem("oaiko_ed"); if(t) return JSON.parse(t); }catch(e){} return null; }
 function usesPhoto(){ return S.bg.t==="photo" || S.layers.some(l=>l.type==="photo"); }
 // ---------- 描画 ----------
@@ -191,33 +201,40 @@ ED.addText=(o={})=>{ add(Object.assign({type:"text",text:"テキスト",font:"Ze
 let root;
 function build(){
   root=document.createElement("div"); root.id="ed"; root.setAttribute("role","dialog"); root.setAttribute("aria-modal","true"); root.setAttribute("aria-label","うちの子カードをつくる");
-  root.innerHTML=`<div class="edtop"><button class="ib" id="edX" aria-label="とじる">${IC.close}</button><span class="edt" id="edTitle" tabindex="-1">うちの子カード</span><button class="ib" id="edZ" aria-label="最初からにする">${IC.reset}</button><button class="ib" id="edU" aria-label="もとに戻す">${IC.undo}</button><button class="ib" id="edR" aria-label="やり直す">${IC.redo}</button><button class="edgo" id="edDone">完成</button></div>
+  root.innerHTML=`<div id="edWarning" role="alert" hidden>下書きが保存できません。完成から画像を保存できます。<button class="edgo" id="edRetry">再試行</button></div><div class="edtop"><button class="ib" id="edX" aria-label="とじる">${IC.close}</button><span class="edt" id="edTitle" tabindex="-1">うちの子カード</span><button class="ib" id="edZ" aria-label="最初からにする">${IC.reset}</button><button class="ib" id="edU" aria-label="もとに戻す">${IC.undo}</button><button class="ib" id="edR" aria-label="やり直す">${IC.redo}</button><button class="edgo" id="edDone">完成</button></div>
   <div class="edstage" id="edStage"><div class="edwrap" id="edWrap"><canvas id="edC"></canvas><canvas id="edO"></canvas></div></div>
   <div class="edsel" id="edSel" hidden></div>
   <div class="edpanel" id="edPanel"></div>
   <nav class="edtabs" id="edTabs" role="tablist" aria-label="編集の道具">${[["tpl","テンプレ"],["ham","ハム"],["item","きせかえ"],["bg","背景"],["text","文字"],["pen","ペン"],["fx","仕上げ"]].map(([k,n])=>`<button data-t="${k}" role="tab" aria-selected="false" aria-pressed="false">${IC[k]}<span>${n}</span></button>`).join("")}</nav>
-  <div class="edsheet" id="edDoneSheet" hidden><div class="edsc"><img id="edOut" alt="できあがったカード"><p class="edmsg" id="edMsg" role="status"></p><label class="edth" id="edThL" hidden><input type="checkbox" id="edTh"><span></span></label>
+  <div class="edsheet" id="edDoneSheet" role="dialog" aria-modal="true" aria-label="完成したカード" hidden><div class="edsc"><button id="edZoom" aria-label="カードを拡大・縮小" aria-pressed="false"><img id="edOut" alt="できあがったカード"></button>
+    <button class="edbtn main" id="edSave">画像を保存</button>
+    <button class="edbtn ghost" id="edBack">編集にもどる</button>
+    <button class="edbtn" id="edShare">${IC.share}共有する</button>
+    <p class="ednote">ここから下は、だれでも見られる「みんなのハム」への掲載です</p><p class="edmsg" id="edMsg" role="status"></p><label class="edth" id="edThL" hidden><input type="checkbox" id="edTh"><span></span></label>
     <label class="edown"><span>載せるときの名前（なくてもOK。空なら「匿名」）</span><input type="text" id="edPU" maxlength="8" placeholder="空のままなら匿名" autocomplete="off"></label>
-    <button class="edbtn main" id="edPost">${IC.post}「みんなのハム」に載せる</button>
+    <button class="edbtn" id="edPost">${IC.post}「みんなのハム」に載せる</button>
     <p class="ednote edlike">載せると、みんなから「いいね」が届きます</p>
     <p class="ednote" id="edPostNote">載せると、カードの絵・名前が、だれでも見られるページに公開されます。本名・住所・SNSのIDなどは入れないでください。1日10回まで。</p>
-    <button class="edbtn" id="edShare">${IC.share}画像を保存・シェア</button>
+
     <button class="edbtn app" id="edApp">${IC.app}この子と、アプリで暮らす</button>
     <p class="ednote">アプリに引き継ぐのは、名前・種類・からだ・見つけたかくし図鑑です。カードのきせかえ・背景・色・文字は、アプリのハムにはそのまま反映されません。</p>
-    <button class="edbtn ghost" id="edBack">編集にもどる</button></div></div>
+    </div></div>
   <div class="edte" id="edTE" hidden><div class="edtec"><div class="edtel"><textarea id="edTA" rows="2" maxlength="80" aria-label="カードの文字" placeholder="ここに文字を入れる"></textarea><button class="edgo" id="edTEok">できた</button></div><div class="edrow" id="edTF"></div><div class="edrow" id="edTC"></div><label class="edsl">大きさ<input type="range" id="edTS" min="24" max="300"></label></div></div>
   <input type="file" accept="image/*" id="edFile" hidden>`;
   document.body.appendChild(root);
   cv=$("#edC"); ctx=cv.getContext("2d"); ov=$("#edO"); octx=ov.getContext("2d"); stageEl=$("#edStage");
   cv.addEventListener("pointerdown",onDown); cv.addEventListener("pointermove",onMove); ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,onUp));
   root.addEventListener("pointerdown",e=>e.stopPropagation()); root.addEventListener("wheel",e=>{ const L=selL(); if(!L) return; e.preventDefault(); gest={size0:L.size,w0:L.w||.5}; scaleL(L,e.deltaY<0?1.06:.94); gest=null; draw(); clearTimeout(root._w); root._w=setTimeout(commit,300); },{passive:false});
-  $("#edX").onclick=async()=>{ const ss=ED._sess; if(ss&&ss.edits&&!ss.done){ const ok=await edAsk("つくったカードを、完成させる？\n（とじても、下書きは残ります）","完成させる"); if(ok){ finish(); return; } ED.track&&ED.track("card_exit"); } ED.close(); }; $("#edZ").onclick=()=>{ const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); S=s; sel=null; tool="ham"; penOn=false; commit(); refresh(); toast("最初からにしました。左の矢印で、前の状態に戻せます"); }; $("#edU").onclick=undo; $("#edR").onclick=redo; $("#edDone").onclick=finish; $("#edBack").onclick=()=>{ $("#edDoneSheet").hidden=true; $("#edDone").focus(); };
+  $("#edRetry").onclick=save;
+  $("#edX").onclick=async()=>{
+    if(draftFailed){ if(!await edAsk("未保存の変更は失われます。先に完成から画像を保存できます。","保存せず閉じる"))return; ED.close();return; }
+     const ss=ED._sess; if(ss&&ss.edits&&!ss.done){ const ok=await edAsk("つくったカードを、完成させる？\n（とじても、下書きは残ります）","完成させる"); if(ok){ finish(); return; } ED.track&&ED.track("card_exit"); } ED.close(); }; $("#edZ").onclick=()=>{ const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); S=s; sel=null; tool="ham"; penOn=false; commit(); refresh(); toast("最初からにしました。左の矢印で、前の状態に戻せます"); }; $("#edU").onclick=undo; $("#edR").onclick=redo; $("#edDone").onclick=finish; $("#edBack").onclick=()=>{ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; $("#edDone").focus(); };
   $("#edTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ tool=b.dataset.t; penOn=tool==="pen"; if(penOn) sel=null; if(tool==="ham"&&!(selL()&&/ham|photo|snap/.test(selL().type))){ const h=[...S.layers].reverse().find(l=>l.type==="ham"||l.type==="photo"||l.type==="snap"); if(h) sel=h.id; } panel(); draw(); });
   $("#edFile").onchange=onFile;
   $("#edTabs").addEventListener("keydown",e=>{ if(!/^Arrow(Left|Right)$/.test(e.key)) return; const bs=[...$("#edTabs").querySelectorAll("button")], i=bs.indexOf(document.activeElement); if(i<0) return; e.preventDefault(); const n=bs[(i+(e.key==="ArrowLeft"?-1:1)+bs.length)%bs.length]; n.click(); n.focus(); });
   addEventListener("resize",fit); addEventListener("keydown",e=>{ if(!root||root.hidden) return;
-    if(e.key==="Escape"){ const ask=root.querySelector(".edask"); if(ask) return; if(!$("#edTE").hidden){ $("#edTEok").click(); e.preventDefault(); return; } if(!$("#edDoneSheet").hidden){ $("#edBack").click(); e.preventDefault(); return; } e.preventDefault(); ED.close(); return; }
-    if(e.key==="Tab"){ const L=[...root.querySelectorAll('button,input,textarea,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null&&!x.closest("[hidden]")); const top=[root.querySelector(".edask"),$("#edDoneSheet").hidden?null:$("#edDoneSheet"),$("#edTE").hidden?null:$("#edTE")].find(Boolean); const scope=top?L.filter(x=>top.contains(x)):L; if(scope.length){ const i=scope.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); scope[scope.length-1].focus(); } else if(!e.shiftKey&&(i===-1||i===scope.length-1)){ e.preventDefault(); scope[0].focus(); } } } if((e.key==="Delete"||e.key==="Backspace")&&sel&&document.activeElement===document.body){ delSel(); } if((e.metaKey||e.ctrlKey)&&e.key==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); } });
+    if(e.key==="Escape"){ const ask=root.querySelector(".edask"); if(ask) return; if(!$("#edTE").hidden){ $("#edTEok").click(); e.preventDefault(); return; } if(!$("#edDoneSheet").hidden){ if(document.querySelector(".ask"))return; $("#edBack").click(); e.preventDefault(); return; } e.preventDefault(); $("#edX").click(); return; }
+    if(!$("#edDoneSheet").hidden&&e.key!=="Tab")return; if(document.querySelector(".ask"))return; if(e.key==="Tab"){ const L=[...root.querySelectorAll('button,input,textarea,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null&&!x.closest("[hidden]")); const top=[root.querySelector(".edask"),$("#edDoneSheet").hidden?null:$("#edDoneSheet"),$("#edTE").hidden?null:$("#edTE")].find(Boolean); const scope=top?L.filter(x=>top.contains(x)):L; if(scope.length){ const i=scope.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); scope[scope.length-1].focus(); } else if(!e.shiftKey&&(i===-1||i===scope.length-1)){ e.preventDefault(); scope[0].focus(); } } } if((e.key==="Delete"||e.key==="Backspace")&&sel&&document.activeElement===document.body){ delSel(); } if((e.metaKey||e.ctrlKey)&&e.key==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); } });
 }
 function fit(){ if(!root||root.hidden) return; const r=stageEl.getBoundingClientRect(); const ar=W()/H(); let w=r.width-24, h=w/ar; if(h>r.height-16){ h=r.height-16; w=h*ar; } const wr=$("#edWrap"); wr.style.width=w+"px"; wr.style.height=h+"px";
   const dpr=Math.min(2,devicePixelRatio||1); cv.width=W(); cv.height=H(); ov.width=Math.round((w+44)*dpr); ov.height=Math.round((h+44)*dpr); ov._d=dpr; draw(); }
@@ -239,7 +256,7 @@ function panel(){ const p=$("#edPanel"); $("#edTabs").querySelectorAll("button")
   else if(tool==="pen") p.innerHTML=`<p class="edhint">カードの上を指でなぞると描けます</p><div class="edrow">${COLORS.map(c=>`<button class="sw" data-pc="${c}" style="background:${c}" aria-pressed="${penCol===c&&!penEraser}" aria-label="${c}"></button>`).join("")}<button class="chp" id="edEr" aria-pressed="${penEraser}">${IC.eraser}消しゴム</button></div><label class="edsl">太さ<input type="range" id="edPw" min="3" max="60" value="${penW}"></label>`;
   else if(tool==="fx") p.innerHTML=`<p class="edlbl">フィルター</p><div class="edrow">${chips(FILTERS,S.filter,"fl")}</div><p class="edlbl">枠</p><div class="edrow">${chips(FRAMES,S.frame,"fr")}</div>`;
   p.querySelectorAll(".edrow").forEach(r=>{ if(r.querySelector('[role="radio"]')) r.setAttribute("role","radiogroup"); });
-  if(tool==="tpl") p.insertAdjacentHTML("beforeend",`<p class="edhint">作りかけは、このブラウザに自動で保存されます</p>`);
+  if(tool==="tpl") p.insertAdjacentHTML("beforeend",`<p class="edhint">下書きはこの端末の保存領域に残ります。大切なカードは画像でも保存してね</p>`);
   bindPanel(p); requestAnimationFrame(fit); }
 function secRow(){ const L=ED.secrets?ED.secrets():[]; if(!L.length) return ""; const n=L.filter(x=>x.got).length;
   return `<p class="edlbl">見つけたかくしハム（${n}/${L.length}）</p><div class="edrow grid">${L.map((x,i)=>{ const ok=x.got&&(x.kind!=="snap"||x.src);
@@ -357,8 +374,8 @@ async function cutBg(L){ if(!L||(L.type!=="photo"&&L.type!=="snap")) return;
   const oldW=L.w, [ow]=layerSize(L); L.orig=src; L.src=t.toDataURL("image/png"); L.cut=true; L.round=0; L.border=""; L.w=Math.min(1,oldW*t.width/im.width);
   img(L.src); setTimeout(()=>{ keepIn(L); commit(); panel(); draw(); },60); ED.track&&ED.track("cut"); toast("背景を消しました。もとに戻すボタンで戻せます"); }
 function draftBar(){ const b=document.createElement("div"); b.className="eddraft"; b.innerHTML=`<span>前につくった下書きを開いています</span><button class="chp" data-d="keep">つづける</button><button class="chp" data-d="new">いまの子で新しく</button>`;
-  b.querySelector('[data-d="keep"]').onclick=()=>b.remove(); b.querySelector('[data-d="new"]').onclick=()=>{ b.remove(); const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); s.tpl=0; S=s; sel=null; commit(); refresh(); };
-  root.insertBefore(b,$("#edStage")); setTimeout(()=>{ if(b.isConnected) b.remove(); },12000); }
+  b.querySelector('[data-d="keep"]').onclick=()=>b.remove(); b.querySelector('[data-d="new"]').onclick=async()=>{ if(!await edAsk("今の下書きを置きかえて、いまの子で新しく作る？","置きかえる"))return; b.remove(); const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); s.tpl=0; S=s; sel=null; commit(); refresh(); };
+  root.insertBefore(b,$("#edStage")); }
 function toast(t){ const el=document.createElement("div"); el.className="edtoast"; el.textContent=t; root.appendChild(el); setTimeout(()=>el.remove(),3600); }
 // ---------- テンプレート ----------
 const H0=()=>HAMS[0]||{src:""};
@@ -382,13 +399,37 @@ function exportCanvas(w){ const c=document.createElement("canvas"); c.width=W();
   if(w&&w!==W()){ const d=document.createElement("canvas"); d.width=w; d.height=Math.round(w*H()/W()); d.getContext("2d").drawImage(c,0,0,d.width,d.height); return d; } return c; }
 function watermark(c){ const g=c.getContext("2d"), k=c.width/1080; g.save(); g.font=`700 ${26*k}px "Zen Maru Gothic", sans-serif`; g.textAlign="right"; g.textBaseline="bottom"; g.fillStyle="rgba(255,255,255,.85)"; g.shadowColor="rgba(0,0,0,.35)"; g.shadowBlur=6*k; g.fillText("#おあいこ  oaiko-hamu.com/nade",c.width-24*k,c.height-20*k); g.restore(); return c; }
 let outPng=null, postedId=null;
-function finish(){ ED.track&&ED.track("card_done"); if(ED._sess) ED._sess.done=true; const th=ED.theme&&ED.theme(), tl=$("#edThL"); tl.hidden=!th; if(th){ $("#edTh").checked=!!ED._th; tl.querySelector("span").textContent=`今週のお題「${th.name}」に参加する（${th.tag}）`; $("#edTh").onchange=()=>{ ED._th=$("#edTh").checked; }; }
-  sel=null; draw(); const c=watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; postedId=null; $("#edMsg").textContent="";
+const published=new Map();
+function postedButton(button,id){
+  button.disabled=false;
+  button.lastChild.textContent="投稿を見る";
+  button.onclick=()=>ED.view(id);
+  $("#edPU").disabled=$("#edTh").disabled=true;
+}
+function finish(){
+  ED.track&&ED.track("card_done");
+  // 開いている間だけ保持。初回と再完成をローカル検査で区別し、新しい計測は送らない。
+  if(ED._sess){ ED._sess.done=true; ED._sess.finishes=(ED._sess.finishes||0)+1; }
+   const th=ED.theme&&ED.theme(), tl=$("#edThL"); tl.hidden=!th; if(th){ $("#edTh").checked=!!ED._th; tl.querySelector("span").textContent=`今週のお題「${th.name}」に参加する（${th.tag}）`; $("#edTh").onchange=()=>{ ED._th=$("#edTh").checked; }; }
+  sel=null; draw(); const c=watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; const version=snapshot();
+  postedId=published.get(version)||null;
+  $("#edMsg").textContent=postedId?"このカードは掲載済みです":"";
+  $("#edPU").disabled=$("#edTh").disabled=false;
+  const zoom=$("#edZoom");zoom.setAttribute("aria-pressed","false");
+  zoom.onclick=()=>zoom.setAttribute("aria-pressed",String(zoom.getAttribute("aria-pressed")!=="true"));
+  $("#edSave").textContent=ED.inApp?"画像を保存（共有シートを開く）":"画像を保存";
+  $("#edSave").onclick=()=>ED.saveImage(outPng);
   const ph=usesPhoto(); $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"写真には、人の顔・名札・住所や窓の外の景色など、身元がわかるものが写っていないか確かめてね。写真は載せる前に自動で確認します。":"")+"載せると、カードの絵が、だれでも見られるページに公開されます。本名・住所・SNSのIDなどは入れないでください。1日10回まで。";
-  $("#edPU").value=""; $("#edDoneSheet").hidden=false; const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } setTimeout(()=>$("#edPost").focus(),40); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="「みんなのハム」に載せる";
-  $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="画像を保存・シェア"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
+  $("#edPU").value=""; $("#edDoneSheet").hidden=false; for(const el of root.children)el.inert=el!==$("#edDoneSheet"); const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } zoom.parentNode.scrollTop=0; zoom.focus({preventScroll:true}); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="「みんなのハム」に載せる";
+  $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="共有する"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
   $("#edPost").onclick=async()=>{ if(!ED.post) return; const bt=$("#edPost"); bt.disabled=true; bt.lastChild.textContent="載せています…"; const j=watermark(exportCanvas(540)).toDataURL("image/jpeg",.84);
-    const uv=($("#edPU").value||"").trim().slice(0,8), tx=texts(), th=!!(ED._th&&ED.theme&&ED.theme()); const r=await ED.post(j, tx, usesPhoto(), uv, {th, preview:outPng}); if(r&&r.id){ postedId=r.id; $("#edMsg").textContent="載せました！ 載せたことを、SNSでもシェアできます"; bt.lastChild.textContent="載せました"; const sh=$("#edShare"); sh.lastChild.textContent="載せたことをシェア"; sh.classList.add("pulse"); setTimeout(()=>sh.focus(),50); } else { $("#edMsg").textContent=r&&r.msg||"うまく載せられませんでした"; bt.disabled=false; bt.lastChild.textContent="「みんなのハム」に載せる"; } };
+    const uv=($("#edPU").value||"").trim().slice(0,8), tx=texts(), th=!!(ED._th&&ED.theme&&ED.theme()); $("#edBack").disabled=true;
+    let r;
+    try{r=await ED.post(j, tx, usesPhoto(), uv, {th, preview:outPng});}
+    catch(e){r={unknown:true,msg:"掲載結果を確認できませんでした。みんなのハムを確認してください"};}
+    finally{$("#edBack").disabled=false;}
+    if(r&&r.id){ published.set(version,r.id); postedId=r.id; $("#edMsg").textContent="載せました！ 載せたことを、SNSでもシェアできます"; postedButton(bt,r.id); const sh=$("#edShare"); sh.lastChild.textContent="載せたことをシェア"; sh.classList.add("pulse"); setTimeout(()=>sh.focus(),50); } else { $("#edMsg").textContent=r&&r.msg||"うまく載せられませんでした"; bt.disabled=!!r?.unknown; bt.lastChild.textContent=r?.unknown?"掲載結果を確認してね":"「みんなのハム」に載せる"; } };
+  if(postedId)postedButton($("#edPost"),postedId);
   $("#edApp").onclick=()=>{ ED.close(); ED.toApp&&ED.toApp(); }; }
 function texts(){ return S.layers.filter(l=>l.type==="text").map(l=>l.text).join(" ").slice(0,60); }
 // ---------- 開く・閉じる ----------
@@ -402,9 +443,9 @@ ED.open=async(opt={})=>{ if(!root) build(); opener=opt.opener||document.activeEl
   let restored=false; if(!S){ S=load()||null; restored=!!S; if(!S){ S=blank(); TPLS[1].f(S); S.tpl=1; } hist=[snapshot()]; fut=[]; }
   if(!restored&&ED.appWear&&!ED._wearDone){ ED._wearDone=1; const it=ITEMS.find(h=>h.id===ED.appWear); if(it) setTimeout(()=>{ const h=S.layers.find(l=>l.type==="ham"); if(h) sel=h.id; ED.addItem(it); sel=null; draw(); toast(`アプリで着ている「${it.name}」をのせました`); },400); }
   setTimeout(()=>{ const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
-  if(restored&&ED.curHam){ const cur=ED.curHam(), hs=S.layers.filter(l=>l.type==="ham"); if(hs.length&&!hs.some(l=>String(l.src).split("?")[0]===String(cur.src).split("?")[0])) draftBar(); }
+  root.querySelector(".eddraft")?.remove(); if(restored||hist.length>1) draftBar();
   tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); loadFonts().then(draw); setTimeout(fit,60); };
-ED.close=()=>{ if(root){ root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
+ED.close=()=>{ if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
 ED.reset=()=>{ S=null; localStorage.removeItem("oaiko_ed"); };
 ED._state=()=>S;
 })();
