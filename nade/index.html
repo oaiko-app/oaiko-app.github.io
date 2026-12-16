@@ -2034,7 +2034,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     if(!await confirmPost()) return {msg:"載せるのをやめました"};
     if(!await confirmPostItem(P,o.preview||jpg)) return {msg:"載せるのをやめました。カードはそのままです"};
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"写真を使ったカードの投稿は、いま準備中です。もう少し待ってね"}; }catch(e){ return {msg:"通信できませんでした"}; } }
-    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,u:P.u,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
+    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){ track("post"); if(P.th) track("theme_join"); store.set("mkPosts",(store.get("mkPosts",[])).concat(d.id).slice(-20)); toApp({t:"posted",id:d.id}); haptic("medium"); return {id:d.id}; }
       return {msg:d.error==="photo"?"写真に、人の顔や住所などがわかるものが写っているかもしれません。別の写真で試してね":d.error==="ng"?"カードの文字に、載せられない言葉が入っているみたい":d.error==="limit"?"今日はもう10回載せました。また明日":"うまく載せられませんでした。少したってから試してね"}; }catch(e){ return {msg:"通信できませんでした"}; } };
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
