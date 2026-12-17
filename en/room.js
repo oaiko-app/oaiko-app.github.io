@@ -179,7 +179,7 @@ function act(action,x,y){
   sleep=false;play('look');$('say').textContent='A little stretch… hello again!';controls();return;
  }
  sleep=action==='rest';
- record(action);controls();
+ record(action);measure(action);controls();
  if(action==='pet'){
   strokes++;
   if(active!=='happy'||paused)play('happy');
@@ -266,19 +266,21 @@ function wishLabel(){
  $('wish').lastChild.textContent=data.wish?'My app preference':'Preview the app';
 }
 function preference(){
- sheet('Oaiko in English','<p>The full app is currently in Japanese. Would you like an English version with daily check-ins and a journal?</p><p>Your choice stays in this browser. It won’t reach the developers or sign you up for updates.</p><button id="vote">'+(data.wish?'Remove my answer':'Yes, I’d use it')+'</button><button class="soft" id="later">Back to the room</button>');
+ sheet('Oaiko in English','<p>The full app is currently in Japanese. Would you like an English version with daily check-ins and a journal?</p><p>This preference is local. Sending a vote is a separate choice.</p><button id="vote">'+(data.wish?'Remove my answer':'Yes, I’d use it')+'</button><button class="soft" id="later">Back to the room</button>');
+ sendInterest();
  $('later').onclick=()=>dialog.close();
  $('vote').onclick=()=>{
   data.wish=!data.wish;wishLabel();persist();
   sheet(data.wish?'Preference noted.':'Answer removed.',canSave?'<p>You can change your answer here anytime.</p>':'<p>This answer lasts only while this page is open.</p>');
+  if(data.wish)sendInterest();
  };
 };
 $('about').onclick=()=>{
- sheet('About Oaiko','<p>Oaiko (oh-eye-koh) is about taking care of each other. When you take a sip, your hamster takes one too. Resting counts.</p><p>This English preview keeps your choice, recent moments, motion setting and trial activity on this device only. No account, ads or analytics requests.</p><p><a href="mailto:support@oaiko-hamu.com">support@oaiko-hamu.com</a></p><button class="soft" id="clear">Clear this visit history</button>');
+ sheet('About Oaiko','<p>Oaiko (oh-eye-koh) is about taking care of each other. When you take a sip, your hamster takes one too. Resting counts.</p><p>This English preview keeps your choice, recent moments, motion setting and trial activity on this device only. No account or ads. Optional shared counts are separate.</p><p><a href="mailto:support@oaiko-hamu.com">support@oaiko-hamu.com</a></p><button class="soft" id="clear">Clear this visit history</button>');
  $('clear').onclick=()=>{
   sheet('Start over?','<p>This removes all your friends’ memories, preferences and app interest from this browser.</p><button id="erase">Clear everything</button><button id="cancel" class="soft">Keep my days</button>');
   $('cancel').onclick=()=>dialog.close();
-  $('erase').onclick=()=>{try{localStorage.removeItem(key);location.reload()}catch{sheet('Storage unavailable','<p>Close this page to end your visit.</p>')}};
+  $('erase').onclick=()=>{try{localStorage.removeItem(metricKey);localStorage.removeItem(key);location.reload()}catch{sheet('Storage unavailable','<p>Close this page to end your visit.</p>')}};
  };
 };
 
@@ -350,3 +352,71 @@ $('wish').onclick=()=>{
  };
 };
 wishLabel();enter();
+
+
+// 英語の部屋だけ。各項目ごとに別の乱数を作り、同じ操作の再送だけをまとめる。
+const onlineRoom=location.origin==='https://oaiko-hamu.com'&&location.pathname.startsWith('/en/');
+const metricKey='oaiko.en.metrics.1';
+const jstDay=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+function readMetrics(){
+ try{return JSON.parse(localStorage.getItem(metricKey))||{}}catch{return {}}
+}
+function writeMetrics(m){
+ try{localStorage.setItem(metricKey,JSON.stringify(m));return true}catch{return false}
+}
+const pending=new Set();
+async function countEvent(event){
+ if(!onlineRoom||!canSave||pending.has(event))return false;
+ const m=readMetrics(),d=jstDay();
+ if(event!=='wish'&&!m.joined)return false;
+ if(m[event]?.sent)return true;
+ if(m[event]?.d!==d)m[event]={d,id:crypto.randomUUID().replaceAll('-','')};
+ if(!writeMetrics(m))return false;
+ const {id}=m[event];
+ pending.add(event);
+ try{
+  const r=await fetch('https://oaiko-ai.yukiya1013.workers.dev/gal/en',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:JSON.stringify({event,d,id})});
+  if(!r.ok||!(await r.json()).saved)return false;
+  const current=readMetrics();
+  if(current[event]?.id===id){current[event].sent=true;writeMetrics(current)}
+  return true;
+ }catch{return false}finally{pending.delete(event)}
+}
+function measure(action){
+ if(!onlineRoom)return;
+ const m=readMetrics(),d=jstDay();
+ if(!m.joined)return;
+ const age=(Date.parse(d)-Date.parse(m.joined))/86400000;
+ if(age===0){
+  void countEvent('start');
+  if(action)void countEvent(action);
+ }else if(action&&(age===1||age===7))void countEvent('return'+age);
+}
+$('counts').hidden=!onlineRoom;
+$('counts').onclick=()=>{
+ const enabled=!!readMetrics().joined;
+ sheet('Help improve Oaiko','<p>Optional. Share counts of joining, first-day activities and coming back on days 1 and 7 (Japan time). No mood answers, photos or names.</p><p>Cloudflare processes the connection. Each count uses a separate random receipt, kept for 30 days. Totals are public. Turn this off anytime to stop future counts.</p><button id="allow">'+(enabled?'Stop sharing counts':'Share counts')+'</button><button class="soft" id="leave">Back to the room</button>');
+ $('leave').onclick=()=>dialog.close();
+ $('allow').onclick=()=>{
+  const m=readMetrics();
+  if(!writeMetrics(enabled?{wish:m.wish}:{...m,joined:jstDay()})){sheet('Storage unavailable','<p>Counts are off.</p>');return}
+  if(!enabled)measure();
+  dialog.close();
+ };
+};
+function sendInterest(){
+ if(!onlineRoom)return;
+ const done=!!readMetrics().wish?.sent;
+ const btn=document.createElement('button');
+ btn.id='sendWish';btn.disabled=done;
+ btn.textContent=done?'Vote already sent':'Send one vote';
+ $('content').insertAdjacentHTML('beforeend','<p>Optional. Send one vote for an English app. Cloudflare processes the request. A random receipt expires after 30 days. The public total cannot be undone. No email or activity sharing required.</p>');
+ $('content').append(btn);
+ btn.onclick=async()=>{
+  btn.disabled=true;
+  const ok=await countEvent('wish');
+  btn.textContent=ok?'Vote sent. Thank you!':'Not sent. Try again';
+  btn.disabled=ok;
+ };
+}
+measure();
