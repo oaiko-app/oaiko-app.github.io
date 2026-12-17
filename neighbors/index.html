@@ -20,6 +20,7 @@ dialog{width:min(94%,490px)}dialog::backdrop{background:#24181088}dialog h2{marg
 #tools{margin-top:12px}#tools button{flex:1;padding:8px 3px}
 @media(max-width:780px){main{max-width:550px;padding-top:10px}.grid{grid-template-columns:1fr;gap:12px}aside{padding:14px}header b{font-size:18px}#album{grid-template-columns:repeat(2,1fr)}#scene{top:8px;left:8px;right:8px}#say,#snap{padding:7px 9px}nav img{height:44px}#bio{min-height:auto}button,select{padding:7px 9px}#room{border-radius:20px}}
 #clip,#moment{width:100%;margin-top:8px}#moment{background:#fff4da}#film,video{width:100%;max-height:56vh;object-fit:contain;border-radius:14px}button:disabled{opacity:.55}#routine{margin-top:12px}.stories{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.stories button{flex:1;white-space:nowrap;padding:9px 4px;background:#fff4de}
+#album:not(:has(button)){display:block}
 [hidden]{display:none!important}header .row{flex-wrap:nowrap}#tools button,.stories button{white-space:normal}button,a,select{overflow-wrap:anywhere}#scene{pointer-events:none}#snap{pointer-events:auto}
 </style>
 <main><header><a href="/nade/">‹ なでる</a><div class="row"><select id="light" aria-label="時間帯"><option>昼</option><option>夕方</option><option>夜</option><option>今の時間</option></select><button id="pause">一時停止</button></div></header>
@@ -146,7 +147,11 @@ const actors=names.map((name,i)=>{
 });
 function start(type,i,spontaneous=false,preferred=null){
  if(!ready)return;
- if(!spontaneous){select(i);pause(false)}
+ if(!spontaneous){
+  select(i);pause(false);
+  const room=$('room'),r=room.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight)room.scrollIntoView({block:'center',behavior:'instant'})
+ }
  if(type==='pet'&&scene?.type==='pet'&&scene.i===i&&time-scene.at<5){scene.stroke=time;return}
  const others=[0,1,2].filter(k=>k!==i);
  others.sort((a,b)=>priority(b)-priority(a));
@@ -351,7 +356,7 @@ function favoritePair(a,b){
  return favorites[type]?{lead:+lead,type,guest:+lead===a?b:a}:null
 }
 function routine(){
- const list=names.map((name,i)=>favorite(i)?name+'は'+favorites[favorite(i)]+'がお気に入り。':'').join(' ');
+ const list=names.map((name,i)=>favorite(i)?name+'は'+favorites[favorite(i)]+'がお気に入り。':'').join(' ').trim();
  $('routine').textContent=list||'同じ子と好きな遊びを2回楽しむと、次は自分から始めることも。'
 }
 function learn(s){
