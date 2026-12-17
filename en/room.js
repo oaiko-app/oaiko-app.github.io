@@ -82,7 +82,7 @@ function controls(){
 const poses={idle:'02_sit',look:'20_kashige',happy:'25_doze',eat:'04_eat',sleep:'03_sleep',sleeploop:'03_sleep',sip:'24_drink',groom:'20_kashige'};
 function showPose(k){
  $('pose').src=path(poses[k]+'.webp');
- $('bottle').hidden=k!=='sip';
+ $('bottle').hidden=k!=='sip'||data.breed!=='kinkuma';
  $('still').hidden=false;
 }
 function stop(){
@@ -134,7 +134,19 @@ function play(k){
  timer=setTimeout(()=>{if(ticket===serial&&cur!==v){v.onplaying=null;still()}},4500);
  v.play().catch(e=>{if(e.name!=='AbortError'&&ticket===serial)still()});
 }
+let pats=[],patAt=-Infinity;
+function addPat(dir){
+ const now=performance.now(),gap=now-patAt;
+ if(gap>5000)pats=[];
+ pats.push(dir+(pats.length?(gap<470?0:gap<870?3:6):0));
+ if(pats.length>4){pats.shift();pats[0]%=3}
+ patAt=now;
+ $('pat').textContent='Send these pats';
+}
+$('pat').hidden=location.protocol==='file:';
+$('pat').onclick=()=>location.assign('/touch/#draft-en-'+data.breed+'-'+pats.join(''));
 function enter(switched=false){
+ pats=[];patAt=-Infinity;$('pat').textContent='Send a little pat';
  stop();lastAction=null;sleep=false;currentDay=day();
  const name=who(),today=data.history[currentDay]?.[data.breed];
  const past=Object.keys(data.history).filter(d=>d<currentDay&&data.history[d]?.[data.breed]).sort().at(-1);
@@ -167,7 +179,7 @@ function heart(x,y){
  $('float').append(dot);setTimeout(()=>dot.remove(),1250);
 }
 let lastAction,last=-Infinity,strokes=0;
-function act(action,x,y){
+function act(action,x,y,dir=1){
  rollover();
  const now=performance.now();
  if(lastAction===action&&now-last<240)return;
@@ -181,7 +193,7 @@ function act(action,x,y){
  sleep=action==='rest';
  record(action);measure(action);controls();
  if(action==='pet'){
-  strokes++;
+  addPat(dir);strokes++;
   if(active!=='happy'||paused)play('happy');
   heart(x,y);
   $('say').textContent=[name+' leans into your hand.','A little closer… right there.',name+' looks so cozy with you.'][(strokes-1)%3];
@@ -204,8 +216,9 @@ $('pet').onpointermove=e=>{
  if(!finger||finger.id!==e.pointerId||sleep)return;
  if(e.pointerType==='touch'&&!finger.moved&&Math.abs(e.clientY-finger.y)>Math.abs(e.clientX-finger.x))return;
  if(Math.hypot(finger.x-e.clientX,finger.y-e.clientY)>23){
+  const dir=Math.abs(finger.x-e.clientX)<18?1:e.clientX>finger.x?2:0;
   finger.moved=true;finger.x=e.clientX;finger.y=e.clientY;
-  act('pet',finger.x,finger.y);
+  act('pet',finger.x,finger.y,dir);
  }
 };
 $('pet').onpointercancel=()=>finger=null;
@@ -351,6 +364,7 @@ $('wish').onclick=()=>{
   $('back').onclick=$('wish').onclick;$('interest').onclick=preference;
  };
 };
+if(firstVisit&&/^#visit-(pearl|robo|kinkuma)$/.test(location.hash))data.breed=location.hash.slice(7);
 wishLabel();enter();
 
 

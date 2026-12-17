@@ -176,6 +176,10 @@
   #bodySheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:8;background:rgba(255,248,239,.96);border-radius:20px;padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;font-size:14px}
   #bodySheet.open{display:block}
   .bodyTitle{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+  #patQuick{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 102px);z-index:6;padding:8px 15px;background:#fff9eb;color:#205448;border:0;min-height:44px;font:bold 15px system-ui;border-radius:24px;box-shadow:0 2px 9px #43261330;white-space:nowrap}
+  #patQuick[hidden],#patBody[hidden],#app.sheetopen #patQuick,#app.padopen #patQuick,#app.alshow #patQuick,#app.calm #patQuick{display:none!important}
+  @media(max-height:470px){#patQuick{display:none!important}}
+  #patBody{min-height:44px;font:inherit;font-weight:bold;color:#205448;background:#ffefd7;border:none;border-radius:13px;padding:6px 12px;margin-bottom:8px}
   #postBtn{min-height:44px;background:#205448;color:white;border:0;border-radius:13px;font:inherit;font-size:15px;font-weight:bold;padding:6px 12px;margin-bottom:10px}
   #bodySheet h3{margin:0 0 10px;font-size:15px}
   #bodySheet label{display:block;font-weight:700;margin-top:8px}
@@ -413,6 +417,7 @@
   <div id="wearNote">なでるときは、服をぬいでるよ</div>
   <div id="applink"><a id="alGo" href="#"><span id="alT">この子と、明日もいっしょに →</span><small>おへやでの暮らしと、写真だよりを見てみる</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
   <div id="glow"></div>
+  <button type="button" hidden id="patQuick">なでなで便にする</button>
   <div id="hint"><span id="hintMain">指で、ゆっくりなでてみて</span><br><span style="font-size:12px;font-weight:400">毛なみが指についてくる。頭がすき、足はいや</span></div>
   <button id="close">‹ もどる</button>
   <nav id="tabbar" aria-label="メニュー"><button type="button" data-tb="nade" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.6L4.4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg>なでる</button><button type="button" data-tb="chg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>かえる</button><button type="button" data-tb="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>カード</button><button type="button" data-tb="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>みんなのハム</button></nav>
@@ -424,6 +429,7 @@
   <div id="zk" hidden role="dialog" aria-modal="true" aria-label="かくし図鑑"><div class="zkh"><h2>かくし図鑑</h2><button type="button" id="zkX" aria-label="とじる">×</button></div><p class="zks" id="zkS"></p><div class="zkg" id="zkG"></div></div>
   <div id="bodySheet" role="dialog" aria-modal="true" aria-label="この子のこと">
     <div class="bodyTitle"><h3>この子のこと</h3>
+      <button hidden type="button" id="patBody">なでなで便を作る・受け取る</button>
       <button hidden type="button" id="postBtn" aria-label="この子にお手紙を届けてもらう">お届け便を作る</button>
     </div>
     <label for="bN">名前 <span id="bNcount">0/8文字</span></label>
@@ -1603,7 +1609,7 @@ stage.addEventListener("pointermove",e=>{
 });
 function up(e){
   const p=ptr.get(e.pointerId); ptr.delete(e.pointerId); clearTimeout(holdT);
-  if(p && p.moved<12 && performance.now()-p.t<300){ if(!tidyAt(e.clientX,e.clientY)) onTap(zoneAt(e.clientX,e.clientY)); }
+  if(e.type!=='pointercancel' && p && p.moved<12 && performance.now()-p.t<300){ if(!tidyAt(e.clientX,e.clientY)) onTap(zoneAt(e.clientX,e.clientY)); }
   if(ptr.size===0 && gStroke){ gStroke=false; nadeCount++; countNade(); }
   if(ptr.size===0){ strokeDist=0; FUR.down=false; furMove._d=0; hideHand(220); $("#glow").classList.remove("on"); }
 }
@@ -1750,10 +1756,34 @@ function zoneReact(z,fast,against){ if((z==="belly"||z==="side"||(POSE==="scene"
   if(Math.random()<.25) afterHappy="groom";
   request("happy");
 }
+// 指の位置は残さず、直近のなで方を4拍まで手元に置く。
+let patSeq=[],patTime=-Infinity,patTimeout;
+const patEnabled=!INAPP||Q.get('touch')==='1';
+function patReset(){clearTimeout(patTimeout);patSeq=[];patTime=-Infinity;$('#patQuick').hidden=true}
+function patNote(dir){
+ if(!patEnabled||!sp||asleep())return;
+ const now=performance.now(),gap=now-patTime;
+ if(gap<230)return;
+ if(gap>5000)patReset();
+ patTime=now;
+ patSeq.push(dir+(patSeq.length?(gap<470?0:gap<870?3:6):0));
+ if(patSeq.length>4){patSeq.shift();patSeq[0]%=3}
+ clearTimeout(patTimeout);$('#patQuick').hidden=false;
+ patTimeout=setTimeout(()=>{if(document.activeElement!==$('#patQuick'))$('#patQuick').hidden=true},7000);
+}
+function patOpen(){
+ const rhythm=patSeq.join('');
+ if(INAPP){toApp({t:'patLetter',rhythm});return}
+ const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
+ location.assign('/touch/#draft-ja-'+breed+'-'+rhythm);
+}
+$('#patBody').hidden=!patEnabled;
+$('#patBody').onclick=$('#patQuick').onclick=patOpen;
 function onStroke(s,dt){
   const now=Date.now();
   const zs=Object.entries(s.z).sort((a,b)=>b[1]-a[1]); const z=zs.length && zs[0][1]>30 ? zs[0][0] : null;
   if(!z){ if(!asleep() && state==="idle" && Math.random()<.2) request("look"); return; } // 床をなでても、音に気づいて見るだけ
+  patNote(Math.abs(s.dx)<25?1:s.dx>0?2:0);
   gStroke=true; if(z==="head"||z==="back") likedAt=now;
   strokeLog=strokeLog.filter(t=>now-t<10e3); strokeLog.push(now);
   if(strokeLog.length>=18){ strokeLog=[]; nextDoku(); return; }
@@ -1789,7 +1819,7 @@ function tidyAt(x,y){ // 散らかった床材を指でならす
 let noseTaps=[], bellyTaps=[], rearTaps=[];
 function onTap(z){
   const now=performance.now();
-  if(z){ nadeCount++; countNade(); if(aizuTap(z)) return;
+  if(z){ patNote(1);nadeCount++; countNade(); if(aizuTap(z)) return;
     if((z==="rear"||z==="feet")&&secOpen(SECRET.hamketsu)){ rearTaps=rearTaps.filter(t=>now-t<8000); rearTaps.push(now); if(rearTaps.length>=4){ rearTaps=[]; badTaps=[]; dokuTaps=[]; taps=[]; sayText("……ぬけない"); unlock(SECRET.hamketsu,{wait:1400}); return; } }
     if(/^(belly|feet|rear|side)$/.test(z) && !secSeen.has("hamnemy") && Date.now()-likedAt<12000){ badTaps=badTaps.filter(t=>now-t<6000); badTaps.push(now); if(badTaps.length>=3){ badTaps=[]; likedAt=0; sayText("……なかよし、だよね？"); unlock(SECRET.hamnemy,{wait:1500}); return; } }
     if((z==="belly"||z==="side"||(POSE==="scene"&&z==="back"))&&secOpen(SECRET.kurohara)){ bellyTaps=bellyTaps.filter(t=>now-t<10000); bellyTaps.push(now); if(bellyTaps.length>=5){ bellyTaps=[]; dokuTaps=[]; taps=[]; sayText("……親戚がきた"); unlock(SECRET.kurohara,{wait:1400}); return; } }
@@ -1959,6 +1989,7 @@ $("#tap").onclick=()=>{ $("#tap").style.display="none"; (loading?nxt:cur).play()
 
 // ---------- 種類 ----------
 async function loadSpecies(id){
+  if(id!==sp)patReset();
   const my=++reqId; document.querySelectorAll("#top .chip").forEach(c=>c.classList.toggle("busy",c.dataset.id===id)); sp=id; $("#loading").classList.remove("hide","err"); $("#loading").textContent="よみこみ中…";
   if(!scOk(SCENE,id)){ if(SCENE){ SCENE=null; app.classList.remove("scene"); } if(!INAPP) store.set("scene",""); }
   applyGeo(); renderScenes();
@@ -2073,7 +2104,8 @@ const okSp=x=>SPECIES.some(y=>y[0]===x);
 // PCのQRから開いたとき：コードをそのまま見せて、コピーできるようにする
 const HASHCODE=(/^#m=(OAIKO-[A-Za-z0-9_-]+)$/.exec(location.hash)||[])[1]||null;
 const startScene=SCENES.some(([i])=>i!=="room"&&i!=="kagami"&&i===Q.get("scene"))?Q.get("scene"):null;
-const startSp=startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
+const visitSp=location.hash.slice(7);
+const startSp=!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
 fetch("v/meta.json").then(r=>r.json()).then(m=>{META=m;}).catch(()=>{}); // 切り替えのタイミング用。読み終わるのを待たずにハムを出す
 (()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{ const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP&&!ANDROID)setTimeout(()=>{if(fromQR())$("#applink").onclick(new Event("click"));else toast("コードが読めません。元の端末で作り直してください")},1200); })();
 renderSecList();
