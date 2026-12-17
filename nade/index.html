@@ -429,6 +429,7 @@
   <div id="zk" hidden role="dialog" aria-modal="true" aria-label="かくし図鑑"><div class="zkh"><h2>かくし図鑑</h2><button type="button" id="zkX" aria-label="とじる">×</button></div><p class="zks" id="zkS"></p><div class="zkg" id="zkG"></div></div>
   <div id="bodySheet" role="dialog" aria-modal="true" aria-label="この子のこと">
     <div class="bodyTitle"><h3>この子のこと</h3>
+      <a id="neighborsLink" hidden href="/neighbors/" style="color:#205448;padding:12px;font-weight:bold">ハムたちの小さな社会で遊ぶ</a>
       <button hidden type="button" id="patBody">なでなで便を作る・受け取る</button>
       <button hidden type="button" id="postBtn" aria-label="この子にお手紙を届けてもらう">お届け便を作る</button>
     </div>
@@ -1777,6 +1778,7 @@ function patOpen(){
  const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
  location.assign('/touch/#draft-ja-'+breed+'-'+rhythm);
 }
+$('#neighborsLink').hidden=INAPP;
 $('#patBody').hidden=!patEnabled;
 $('#patBody').onclick=$('#patQuick').onclick=patOpen;
 function onStroke(s,dt){
