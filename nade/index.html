@@ -491,7 +491,7 @@
     <div class="mvfoot"><button id="mvCopy">引き継ぎコードをコピー</button>
     <a id="mvStore" href="https://apps.apple.com/jp/app/id6836835986" rel="noreferrer">App Storeで見る</a>
     <button id="mvClose">ここで遊びつづける</button></div>
-<div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
+<div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><button type="button" style="font:inherit;color:#68401b;background:#fff4df;border:1px solid #ba9160;border-radius:18px;padding:10px 14px;cursor:pointer" data-oaiko-feedback="nade">ひとこと送る</button><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
   </div></div>
   <div id="mk" hidden role="dialog" aria-modal="true" aria-label="うちの子カード"><div class="scard">
     <div class="tabs" role="tablist"><button role="tab" id="tabMk" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>つくる</button><button role="tab" id="tabGal" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>みんなのハム</button><button type="button" class="mkX" id="mkX">とじる</button></div>
@@ -513,7 +513,7 @@
       <div id="galTheme" hidden></div><div id="galGrid"></div><p id="galEmpty" hidden>まだだれも載せていません。いちばん乗りしよう</p>
       <button class="sub" id="galMore" hidden>もっと見る</button>
       <p class="note">いやな投稿は「…」から知らせてください。何人かから知らせがあると、見えなくなります。</p>
-      <button class="main" id="galMake">自分の子もつくる</button><div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
+      <button class="main" id="galMake">自分の子もつくる</button><div class="legal"><a href="https://oaiko-hamu.com/#terms" target="_blank" rel="noopener">利用規約</a><a href="https://oaiko-hamu.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><button type="button" style="font:inherit;color:#68401b;background:#fff4df;border:1px solid #ba9160;border-radius:18px;padding:10px 14px;cursor:pointer" data-oaiko-feedback="nade">ひとこと送る</button><a href="https://oaiko-hamu.com/#support" target="_blank" rel="noopener">お問い合わせ・通報</a></div>
     </div>
     <button class="sub" id="mkClose">とじる</button>
   </div></div>
@@ -2400,5 +2400,6 @@ $("#zkOpen").onclick=()=>{ if(typeof closeBody==="function") closeBody(); setTim
 
 }
 </script>
+<script defer src="/feedback.js"></script>
 </body>
 </html>
