@@ -2207,7 +2207,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     // 確認の取消や写真機能の事前確認では受付を作らない。
     const rid=o.begin();
     if(!rid)return {msg:"下書きの保存領域を確認できません。画像を保存してから、もう一度お試しください"};
-    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,rid,u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
+    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){
         if(!d.existing){track("post");if(P.th)track("theme_join");}
         rememberPost(d.id);haptic("medium");return {id:d.id};
@@ -2278,7 +2278,7 @@ function askDlg(msg,okLabel){ return new Promise(res=>{ const w=document.createE
 // 載せる直前に、この1枚で「だれでも見られるもの」をそのまま見せる。ここで確かめた値だけを送る
 function confirmPostItem(P,img){ return new Promise(res=>{ const w=document.createElement("div"); w.className="ask"; w.setAttribute("role","alertdialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","pcT");
   const th=P.th?(curTheme()||{}):null;
-  w.innerHTML=`<div class="askc pcf"><p id="pcT"><b>この内容で、だれでも見られるページに載せます</b></p><img class="pcimg" alt="載せるカード"><dl class="pcdl"><dt>ハムの名前</dt><dd id="pcN"></dd><dt>載せる人の名前</dt><dd id="pcU"></dd>${P.l?`<dt>カードの文字</dt><dd id="pcL"></dd>`:""}<dt>お題</dt><dd id="pcTh"></dd></dl><div class="askb"><button type="button" class="no">やめる</button><button type="button" class="yes">この内容で載せる</button></div></div>`;
+  w.innerHTML=`<div class="askc pcf"><p id="pcT"><b>この内容で、だれでも見られるページに載せます</b></p><img class="pcimg" alt="載せるカード"><dl class="pcdl"><dt>ハムの名前</dt><dd id="pcN"></dd><dt>載せる人の名前</dt><dd id="pcU"></dd>${P.l?`<dt>カードの文字</dt><dd id="pcL"></dd>`:""}<dt>お題</dt><dd id="pcTh"></dd></dl><p>公開前に画像と名前・文字をAnthropicまたはOpenAIのAIで確認します。障害時は両方に送ります。</p><div class="askb"><button type="button" class="no">やめる</button><button type="button" class="yes">この内容で載せる</button></div></div>`;
   w.querySelector(".pcimg").src=img; w.querySelector("#pcN").textContent=P.n; w.querySelector("#pcU").textContent=P.u||"匿名"; if(P.l) w.querySelector("#pcL").textContent=P.l; w.querySelector("#pcTh").textContent=th?`「${th.name||""}」に参加する`:"参加しない";
   showQuestion(w,res); }); }
 async function confirmPost(){ if(store.get("galOk2",0)) return true; const ok=await askDlg("「みんなのハム」のやくそく\n\n・カードの絵・名前・ひとことは、だれでも見られるページに公開されます\n・本名・住所・学校・SNSのID・人の顔など、身元がわかるものは載せない\n・悪口・不快な内容・宣伝は載せない（見つけたら削除します）\n・ほかの人の写真や絵を勝手に使わない\n\nやくそくを守って載せますか？","守って載せる"); if(ok) store.set("galOk2",1); return ok; }
