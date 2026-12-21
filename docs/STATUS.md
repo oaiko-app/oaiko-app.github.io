@@ -35,3 +35,6 @@
 実機でSNSから開く場合と共有シート、返信・文箱を確認。アプリの web/post.js が共通の正本。同期はアプリ側で node tools/sync-post.mjs 、検査は python -X utf8 qa/post_app_check.py 。動作中の旧番号の並びを変更しない。再公開でJSを更新する場合はクエリの版も進める。
 
 iPhoneでQR・貼り付け・VoiceOverを確認。
+
+## 2026-12-21　海外Web版
+/world/ と6言語の個別URLを追加。既存の /en/ は維持。次は公開URLと日報を確認。
