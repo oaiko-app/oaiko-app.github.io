@@ -21,7 +21,7 @@ main{display:grid;grid-template-columns:1.04fr 1fr;grid-template-rows:auto auto;
 .scene{position:relative;grid-row:1/3;align-self:center;width:100%;max-width:490px;justify-self:center;isolation:isolate}
 .frame{position:relative;background:white;padding:12px;border-radius:12% / 10%;box-shadow:0 20px 48px #7941151a,0 3px 6px #6e461514;transform:rotate(-2deg)}
 .frame:before{content:"";z-index:3;position:absolute;width:31%;height:7%;top:-2.5%;left:34%;background-color:#f3c574dc;background-image:repeating-linear-gradient(90deg,#fffa 0 1px,transparent 1px 10px),repeating-linear-gradient(#fffa 0 1px,transparent 1px 10px);transform:rotate(7deg);clip-path:polygon(0 0,100% 0,98% 20%,100% 45%,98% 70%,100% 100%,0 100%,2% 70%,0 49%,2% 30%);pointer-events:none}
-.sprig{position:absolute;bottom:-3%;left:-8%;width:21%;height:33%;transform:scaleX(-1) rotate(-12deg);color:#89a16f;z-index:2;pointer-events:none}
+.sprig{position:absolute;bottom:-3%;inset-inline-start:-8%;width:21%;height:33%;transform:scaleX(-1) rotate(-12deg);color:#89a16f;z-index:2;pointer-events:none}
 .stage{position:relative;isolation:isolate;aspect-ratio:4/5;border-radius:10% / 8%;overflow:hidden;background:#efd4ad}
 .stage>img,.stage>video,#pet,#float{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 74%;pointer-events:none}
 .stage>video{opacity:0;transition:opacity .24s ease}
@@ -37,7 +37,7 @@ main{display:grid;grid-template-columns:1.04fr 1fr;grid-template-rows:auto auto;
 .illustration{position:relative;width:min(89cqw,82cqh);aspect-ratio:1;top:5%;filter:drop-shadow(0 7px 5px #77401b23)}
 #pose{width:100%}
 #bottle{position:absolute;left:19.6%;top:-16.8%;width:38%;transform:scaleX(-1)}
-.entry img{float:left;width:52px;margin-right:12px}
+.entry img{float:inline-start;width:52px;margin-inline-end:12px}
 .entry{display:flow-root}
 @media(prefers-reduced-motion:no-preference){#still{animation:soft .24s ease-out}@keyframes soft{from{opacity:0}}}
 .intro{align-self:end}
@@ -54,17 +54,17 @@ h1{font-size:clamp(55px,6.4vw,86px)}
 #friends{margin-top:24px;gap:12px;font-weight:800;color:var(--leaf)}
 #friends>span:last-child{font-size:26px}
 #portraits img,.pal img{width:44px;height:44px;object-fit:contain;background:#f5e7d0;border:2px solid var(--paper);border-radius:50%}
-#portraits img+img{margin-left:-8px}
+#portraits img+img{margin-inline-start:-8px}
 footer{border-top:1px solid #e9dac3;font-size:16px;color:#77523b;font-weight:750;padding:14px 0 max(14px,env(safe-area-inset-bottom))}
 footer svg{color:var(--rust)}
 #storage{color:var(--rust);text-align:center;padding:12px}
 dialog{color:inherit;background:var(--paper);border:none;border-radius:30px;width:min(92%,450px);max-width:100%;max-height:88dvh;padding:28px;overscroll-behavior:contain}
 dialog::backdrop{background:#35211778}
-dialog h2{font-size:34px;padding-right:40px;margin:6px 0 18px}
-#close{position:absolute;top:18px;right:18px}
+dialog h2{font-size:34px;padding-inline-end:40px;margin:6px 0 18px}
+#close{position:absolute;top:18px;inset-inline-end:18px}
 dialog button:not(#close){border-radius:18px;padding:13px 15px;font-weight:800;background:var(--leaf);color:white;width:100%;margin:6px 0}
 dialog button.pal,dialog button.soft{color:var(--ink)!important;background:#f6e9d4!important}
-.pal{display:flex;align-items:center;text-align:left;gap:12px}
+.pal{display:flex;align-items:center;text-align:start;gap:12px}
 .pal span{flex:1}
 .pal small{display:block;font-size:15px;font-weight:650}
 a{color:var(--leaf);overflow-wrap:anywhere}
@@ -80,7 +80,7 @@ main{display:flex;flex-direction:column;margin:0;padding:0}
 .frame{transform:none;padding:6px;border-radius:32px}
 .frame:before{height:6%;top:-1%;width:25%;left:37%}
 .stage{height:clamp(262px,44svh,510px);aspect-ratio:auto;border-radius:26px}
-.sprig{height:25%;left:-6%;bottom:-2%;width:15%}
+.sprig{height:25%;inset-inline-start:-6%;bottom:-2%;width:15%}
 .intro,.actions{width:100%}
 .intro{text-align:center;padding-top:15px}
 #date{font-size:13px;letter-spacing:1.6px}
@@ -116,19 +116,19 @@ dialog[open]{display:flex;flex-direction:column;overflow:hidden}
 dialog h2{flex:none}
 @media(max-width:365px){dialog h2{font-size:26px;margin-bottom:10px}}
 #lang{background:#fffaf2;border:1px solid #d8c7ac;color:var(--leaf);border-radius:15px;font:inherit;font-size:16px;min-height:44px;max-width:118px;padding:0 5px}
-header{flex-wrap:wrap}nav{margin-left:auto;gap:10px;flex-wrap:wrap}
+header{flex-wrap:wrap}nav{margin-inline-start:auto;gap:10px;flex-wrap:wrap}
 #content,footer,#say{overflow-wrap:anywhere}
 :lang(ko){word-break:keep-all}
 @media(max-width:430px){header{gap:5px}nav{gap:6px}#days svg{display:none}.logo{font-size:26px}#lang{max-width:105px}.choices button{min-width:0}}
 @media(max-width:360px){.logo{font-size:23px}#lang{max-width:94px}nav{font-size:15px}}
 @media(max-height:680px) and (max-width:780px){#pet{align-items:flex-start;padding-top:17px;padding-right:42px}#hint{padding:7px 10px;max-width:100%}#hint svg{flex-shrink:0}}
-html:is([lang=ko],[lang=zh-Hant]) :is(h1,h2,#say,.choices button){font-family:system-ui,sans-serif;letter-spacing:normal}
+html:is([lang=ko],[lang=zh-Hant],[lang=zh-Hans],[lang=ar]) :is(h1,h2,#say,.choices button){font-family:system-ui,sans-serif;letter-spacing:normal}
 @media(max-height:680px) and (max-width:780px){#pet{padding-right:64px;padding-left:6px}}
 .more{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0}
 .more button,footer #feedback{border:1px solid #a6bda9;background:#eef4e8;border-radius:20px;color:#285442;padding:10px 16px;font-weight:800}
 footer{justify-content:center;gap:8px 18px}
 footer button,.more button{min-height:44px;max-width:100%;overflow-wrap:anywhere}
-#content label{display:block;text-align:left;margin:12px 0;color:var(--ink);font-weight:750}
+#content label{display:block;text-align:start;margin:12px 0;color:var(--ink);font-weight:750}
 #content :is(select,input,textarea),#content pre{box-sizing:border-box;display:block;width:100%;font:inherit;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere;background:white;color:var(--ink);padding:10px;border:1px solid #997d64;border-radius:13px;margin:5px 0}
 #content textarea{resize:vertical;min-height:78px}
 #content select{min-height:48px;white-space:normal}
@@ -149,3 +149,14 @@ footer button,.more button{min-height:44px;max-width:100%;overflow-wrap:anywhere
 @media(max-width:460px){.choices button{min-width:0;overflow-wrap:anywhere}.extras{flex-wrap:wrap}header{justify-content:center}nav{margin:0 auto}#lang{max-width:115px}}
 
 #limit.over{color:#962d20;font-weight:750}
+/* 続け字と結合文字は字間を空けない。数字の並びは右書きでも左から。 */
+html:is([lang=ar],[lang=hi]) :is(#date,h1,h2){letter-spacing:normal}
+html:is([lang=ar],[lang=hi],[lang=vi]) :is(h1,h2){line-height:1.3}
+[dir=rtl] .sprig{transform:rotate(-12deg)}
+#digits,#inbox{direction:ltr}
+/* 日本語の端末で、簡体字だけ別の書体が混ざらないようにする。 */
+html[lang=zh-Hans]{font-family:Nunito,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+html[lang=zh-Hans] :is(h1,h2,#say,.choices button){font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+#inbox{text-align:center}
+#content pre{unicode-bidi:plaintext;text-align:start}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit}

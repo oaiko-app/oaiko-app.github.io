@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://oaiko-hamu.com/">
 <title>おあいこ｜きょうのきもちを、ハムスターに話そう</title>
 <meta name="description" content="きょうのきもちを天気で残して、ハムスターに話すアプリ。指でなでられる、ほんもの級のハムスター。ブラウザでもすぐ会えます。iPhone向け・基本無料。">
 <meta property="og:title" content="おあいこ｜きょうのきもちを、ハムスターに話そう">
@@ -30,6 +31,8 @@ img{max-width:100%}
 /* top bar */
 .top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
 .top .lg img{height:34px;display:block}
+.hero .ol{position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;min-height:44px;color:var(--ink);font-weight:900;font-size:16px;white-space:nowrap}
+.hero .ol[hidden]{display:none}
 .top small{color:var(--sub);font-weight:700;font-size:13px}
 /* doodles */
 .dd{position:absolute;display:block;width:var(--s,46px);pointer-events:none;z-index:2;animation:bob 5s ease-in-out infinite;animation-delay:var(--dl,0s)}
@@ -337,6 +340,9 @@ h2 .ch:hover{animation:boing .5s;}
 <div class="top"><a class="lg" id="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><div class="tr"><button class="wx" id="wx" type="button" aria-label="お天気をかえる"><span id="wxi"></span></button><button class="hb" id="hb" type="button">かくしもの <b id="hbn">0</b>/8</button></div></div>
 
 <header class="hero" data-bg="#f7f1e6">
+<a class="ol" id="ol" hidden href="/world/" lang="en" hreflang="en">Oaiko in your language</a>
+<script>// 日本語を使わない端末にだけ、海外版への入口を上に出す。
+document.getElementById("ol").hidden=(navigator.languages||[navigator.language]).some(l=>/^ja/i.test(l))</script>
 <i class="dd dm" style="left:6%;top:12%;--s:40px;--r:-10deg" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
 <i class="dd dm" style="right:7%;top:10%;--s:58px;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
 <i class="dd " style="left:12%;top:70%;--s:26px;--r:20deg;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z" fill="#3b3029"/><path d="M20 10c-5 10-6 24-3 34" stroke="#f7f1e6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/></svg></i>
@@ -467,6 +473,7 @@ h2 .ch:hover{animation:boing .5s;}
 <p><a href="/neighbors/" style="display:inline-block;font-size:17px;padding:12px 8px;font-weight:700">ハムたちの小さな社会で遊ぶ</a></p>
 <p><a href="/studio/" style="display:inline-block;font-size:17px;padding:14px 8px;font-weight:700">配信やブログにハムを迎える ↗</a></p>
 <p class="pk-wrap">おあいこ<button class="pk" id="pk" type="button" aria-label="だれかいる"><img src="img/v_pearl.webp" alt=""></button></p>
+<p><a href="/world/" lang="en" hreflang="en" style="display:inline-block;font-size:17px;padding:14px 8px;font-weight:700">Oaiko in English and other languages</a></p>
 <p><a href="#support">サポート</a><a href="privacy.html">プライバシーポリシー</a><a href="#terms">利用規約</a></p>
 </footer>
 

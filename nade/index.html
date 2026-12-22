@@ -418,6 +418,7 @@
   <div id="applink"><a id="alGo" href="#"><span id="alT">この子と、明日もいっしょに →</span><small>おへやでの暮らしと、写真だよりを見てみる</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
   <div id="glow"></div>
   <button type="button" hidden id="patQuick">なでなで便にする</button>
+  <a id="worldTop" hidden href="/world/" lang="en" hreflang="en" style="position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 62px);right:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;background:#fffaf1;color:#205448;font-weight:bold;font-size:15px;text-decoration:none">Other languages</a>
   <div id="hint"><span id="hintMain">指で、ゆっくりなでてみて</span><br><span style="font-size:12px;font-weight:400">毛なみが指についてくる。頭がすき、足はいや</span></div>
   <button id="close">‹ もどる</button>
   <nav id="tabbar" aria-label="メニュー"><button type="button" data-tb="nade" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.6L4.4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg>なでる</button><button type="button" data-tb="chg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>かえる</button><button type="button" data-tb="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>カード</button><button type="button" data-tb="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>みんなのハム</button></nav>
@@ -430,6 +431,7 @@
   <div id="bodySheet" role="dialog" aria-modal="true" aria-label="この子のこと">
     <div class="bodyTitle"><h3>この子のこと</h3>
       <a id="neighborsLink" hidden href="/neighbors/" style="color:#205448;padding:12px;font-weight:bold">ハムたちの小さな社会で遊ぶ</a>
+      <a id="worldLink" hidden href="/world/" lang="en" hreflang="en" style="color:#205448;padding:12px;font-weight:bold">Oaiko in other languages</a>
       <button hidden type="button" id="patBody">なでなで便を作る・受け取る</button>
       <button hidden type="button" id="postBtn" aria-label="この子にお手紙を届けてもらう">お届け便を作る</button>
     </div>
@@ -1778,7 +1780,7 @@ function patOpen(){
  const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
  location.assign('/touch/#draft-ja-'+breed+'-'+rhythm);
 }
-$('#neighborsLink').hidden=INAPP;
+$('#neighborsLink').hidden=$('#worldLink').hidden=INAPP;if(INAPP||(navigator.languages||[navigator.language]).some(l=>/^ja/i.test(l)))$('#worldTop').remove();else $('#worldTop').hidden=false;
 $('#patBody').hidden=!patEnabled;
 $('#patBody').onclick=$('#patQuick').onclick=patOpen;
 function onStroke(s,dt){

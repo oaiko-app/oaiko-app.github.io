@@ -1,0 +1,50 @@
+<!doctype html><html lang="de" data-entry="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Mach eine kleine Pause mit drei Hamstern. Verschick ein Streicheln oder speichere eine Postkarte."><link rel="canonical" href="https://oaiko-hamu.com/world/de/"><link rel="alternate" hreflang="en" href="https://oaiko-hamu.com/world/en/"><link rel="alternate" hreflang="ko" href="https://oaiko-hamu.com/world/ko/"><link rel="alternate" hreflang="zh-Hant" href="https://oaiko-hamu.com/world/zh-Hant/"><link rel="alternate" hreflang="es" href="https://oaiko-hamu.com/world/es/"><link rel="alternate" hreflang="pt-BR" href="https://oaiko-hamu.com/world/pt-BR/"><link rel="alternate" hreflang="th" href="https://oaiko-hamu.com/world/th/"><link rel="alternate" hreflang="fr" href="https://oaiko-hamu.com/world/fr/"><link rel="alternate" hreflang="de" href="https://oaiko-hamu.com/world/de/"><link rel="alternate" hreflang="it" href="https://oaiko-hamu.com/world/it/"><link rel="alternate" hreflang="zh-Hans" href="https://oaiko-hamu.com/world/zh-Hans/"><link rel="alternate" hreflang="id" href="https://oaiko-hamu.com/world/id/"><link rel="alternate" hreflang="vi" href="https://oaiko-hamu.com/world/vi/"><link rel="alternate" hreflang="ar" href="https://oaiko-hamu.com/world/ar/"><link rel="alternate" hreflang="hi" href="https://oaiko-hamu.com/world/hi/"><link rel="alternate" hreflang="x-default" href="https://oaiko-hamu.com/world/"><meta property="og:title" content="Hamster online streicheln · Oaiko"><meta property="og:description" content="Mach eine kleine Pause mit drei Hamstern. Verschick ein Streicheln oder speichere eine Postkarte."><meta property="og:url" content="https://oaiko-hamu.com/world/de/"><meta property="og:image" content="https://oaiko-hamu.com/world/v/kinkuma/poster.jpg"><title>Hamster online streicheln · Oaiko</title><link rel="stylesheet" href="../room.css?v=1222"><body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C-8 8 7-2 12 7c5-9 20 1 0 14Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><rect x="5" y="3" width="16" height="18" rx="3"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h6m-6 4h4"/></symbol>
+<symbol id="sprig" viewBox="0 0 120 180"><path fill="none" stroke="currentColor" stroke-width="4" d="M22 177Q91 112 76 20"/><path fill="currentColor" d="M77 53Q48 17 83 2Q96 20 77 53M72 78Q31 83 34 30Q67 33 72 78M74 96Q77 54 115 54Q113 88 74 96M52 132Q6 129 8 79Q46 85 52 132M46 149Q70 109 111 132Q96 162 46 149"/></symbol>
+</svg>
+<header><div class="logo">Oaiko</div>
+<nav><select id="lang" aria-label="Language / 언어 / 語言"><option value="en">English</option><option value="ko">한국어</option><option value="zh-Hant">繁體中文</option><option value="es">Español</option><option value="pt-BR">Português</option><option value="th">ไทย</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="zh-Hans">简体中文</option><option value="id">Bahasa Indonesia</option><option value="vi">Tiếng Việt</option><option value="ar">العربية</option><option value="hi">हिन्दी</option></select><button id="days"><svg aria-hidden="true"><use href="#book"/></svg>Unsere Tage</button><button id="about" aria-label="Über Oaiko">?</button></nav></header>
+<main>
+<section class="scene" aria-label="Das Hamsterzimmer">
+<svg class="sprig" aria-hidden="true"><use href="#sprig"/></svg>
+<div class="frame">
+<div class="stage" id="stage">
+<img id="poster" src="../v/kinkuma/poster.jpg" alt="">
+<video muted playsinline preload="none" disablepictureinpicture></video><video muted playsinline preload="none" disablepictureinpicture></video>
+<div id="still" hidden><div class="illustration"><img id="pose" alt=""><img id="bottle" alt="" src="../bottle_full.webp" hidden></div></div>
+<button id="pet" aria-label="Mugi · Streichle mich sanft"><span id="hint"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 14V4a2 2 0 0 1 4 0v8-3a2 2 0 0 1 4 0v3-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v6q0 8-7 8h-3q-4 0-7-4l-5-7q-1-4 3-3l3 3"/></svg>Streichle mich sanft</span></button>
+<button id="pause" aria-label="Bewegung anhalten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="3.6"/></svg></button>
+<div id="float" aria-hidden="true"></div>
+</div></div>
+</section>
+<section class="intro">
+<div id="date"></div>
+<h1 id="greeting">Hallo, Mugi!</h1>
+<p id="say" aria-live="polite" aria-atomic="true">Heute musst du nichts tun. Bleib einfach kurz bei mir.</p>
+</section>
+<section class="actions" aria-label="Zeit zusammen verbringen">
+<div class="choices">
+<button id="food">
+<svg viewBox="0 0 80 68" aria-hidden="true"><g stroke="#603c29" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#df9c5b" d="M37 17q-30 2-27 23c3 19 24 10 27-23Z"/><path fill="#ffdf99" d="M26 33q11 19 34 12c24-9 3-27-34-12Z"/><path d="M16 41q2-11 17-21M31 34q23 0 31 5" fill="none"/>
+<path fill="#865641" d="M29 57Q14 43 53 13q9 45-16 48Z"/><path d="M32 54q-5-8 18-36M39 57q12-7 13-38" fill="none" stroke="#ffe1ae" stroke-width="4"/></g></svg>
+<span>Kern geben</span></button>
+<button id="water">
+<svg viewBox="0 0 80 68" aria-hidden="true"><g stroke="#503e30" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#fffcf1" d="M19 17q21-6 42 0l-5 40q-16 7-32 0Z"/>
+<path fill="#92cdd8" d="M23 31q10 5 18 0t16 0l-3 24q-13 5-28 0Z" stroke="none"/>
+<path fill="#d7eff2" d="M19 17q22 7 42 0-21-7-42 0Z"/><path d="m29 26 2 20" stroke="white" stroke-width="4"/><path d="m62 9 3-5m2 10 6-2M13 22l-5-4" stroke="#478899"/></g></svg>
+<span>Etwas trinken</span></button>
+<button id="rest">
+<svg viewBox="0 0 80 68" aria-hidden="true"><g stroke="#63412b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffcb63" d="M43 8C1 9 7 66 43 59Q62 56 65 38C39 50 27 22 43 8Z"/><path d="M24 35q3 5 7 1" fill="none"/><path fill="#ffe296" d="m56 7 3 8 7 2-7 3-3 8-3-8-7-3 7-2Z"/><path d="M71 24v8m-4-4h8M12 12v9m-4-4h8"/></g></svg>
+<span>Kurz ausruhen</span></button></div>
+<div class="extras"><button id="friends"><span id="portraits"></span><span>Die anderen treffen</span><span aria-hidden="true">›</span></button>
+<button id="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v15H3Z"/><circle cx="12" cy="13" r="4"/></svg>Postkarte</button></div>
+</section>
+</main>
+<section class="more"><button id="postbox"></button><button id="neighbors"></button></section><footer><button id="quickFeedback"></button><button id="feedback"></button><button id="wish"></button><button id="save">So kommst du zurück</button><button hidden id="study"></button><a href="/" hreflang="ja" lang="ja" dir="ltr">日本語</a></footer><div id="storage" role="status" hidden>Dein Besuch lässt sich hier nicht speichern. Spielen geht trotzdem.</div>
+<dialog aria-labelledby="title"><button id="close" aria-label="Schließen">×</button><h2 id="title"></h2><div id="content"></div></dialog>
+<script src="../art.js"></script><script src="../words.js?v=1222"></script><script src="../room.js?v=1222"></script><script src="../feedback.js?v=1222"></script><script src="../social.js"></script></body></html>

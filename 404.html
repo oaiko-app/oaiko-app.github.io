@@ -1,0 +1,15 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 · Oaiko</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#fff9ed;color:#502f20;font:18px/1.7 system-ui,"Yu Gothic",sans-serif}main{width:min(92%,460px);margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 0}img{width:200px;max-width:60%;margin:0 auto 12px}h1{font-size:26px;line-height:1.4;margin:0}p{margin:12px 0 22px}a{display:block;padding:13px;border-radius:18px;background:#316455;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px}a+a{background:#f6e9d4;color:#502f20}a:focus-visible{outline:3px solid #137263;outline-offset:3px}</style></head>
+<body><main><img alt="" src="/world/v/kinkuma/20_kashige.webp"><h1>ここには、だれもいないみたい。</h1><p>アドレスが変わったか、まちがっているかもしれません。</p><a href="/">おあいこのトップへ</a><a href="/nade/">ハムスターをなでる</a></main>
+<script>(()=>{
+const words={"en":["Nobody’s home here.","This address may have changed or been mistyped.","Visit the hamsters"],"ko":["여기엔 아무도 없네요.","주소가 바뀌었거나 잘못 입력됐을 수 있어요.","햄스터 만나러 가기"],"zh-Hant":["這裡好像沒有人在。","網址可能已變更，或是輸入錯了。","去看看倉鼠"],"es":["Aquí no hay nadie.","Puede que la dirección haya cambiado o esté mal escrita.","Ir a ver a los hámsteres"],"pt-BR":["Não tem ninguém aqui.","O endereço pode ter mudado ou estar errado.","Visitar os hamsters"],"th":["ตรงนี้ไม่มีใครอยู่เลย","ที่อยู่เว็บอาจเปลี่ยนไปหรือพิมพ์ผิด","ไปหาแฮมสเตอร์"],"fr":["Il n’y a personne ici.","L’adresse a peut-être changé ou contient une erreur.","Aller voir les hamsters"],"de":["Hier ist niemand zu Hause.","Die Adresse hat sich vielleicht geändert oder enthält einen Tippfehler.","Zu den Hamstern"],"it":["Qui non c’è nessuno.","L’indirizzo potrebbe essere cambiato o contenere un errore.","Vai dai criceti"],"zh-Hans":["这里好像没有人在。","网址可能已更改，或者输错了。","去看看仓鼠"],"id":["Tidak ada siapa-siapa di sini.","Alamatnya mungkin sudah berubah atau salah ketik.","Temui para hamster"],"vi":["Ở đây không có ai cả.","Địa chỉ có thể đã đổi hoặc bị gõ sai.","Đến thăm các bé hamster"],"ar":["لا أحد هنا.","ربما تغيّر العنوان أو كُتب بشكل خاطئ.","زيارة الهامسترات"],"hi":["यहाँ कोई नहीं है।","पता बदल गया है या ग़लत लिखा गया है।","हैम्स्टर से मिलें"]};
+// 言語別ページの打ち間違いはその言語で、それ以外は端末の言語で案内する。
+const pick=tag=>{const s=tag.toLowerCase(),k=s.split('-')[0];return k==='zh'?/-(hant|tw|hk|mo)(-|$)/.test(s)?'zh-Hant':'zh-Hans':k==='pt'?'pt-BR':k==='ja'||Object.hasOwn(words,k)?k:null};
+const from=/^\/world\/([^/]+)/.exec(location.pathname),en=/^\/en(\/|$)/.test(location.pathname);
+const lang=(from&&pick(from[1]))||(en?'en':[...(navigator.languages||[]),navigator.language||'en'].map(pick).find(Boolean)||'en');
+if(lang==='ja')return;
+const [title,text,label]=words[lang],links=document.querySelectorAll('a');
+document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+document.querySelector('h1').textContent=title;document.querySelector('p').textContent=text;
+links[0].textContent=label;links[0].href='/world/'+lang+'/';links[1].remove();
+})();</script></body></html>

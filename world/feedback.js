@@ -105,18 +105,20 @@ $('wish').onclick=()=>{draft.kind='feature';draft.place='other';draft.feature=t(
 // 参加日だけを基準にする。活動履歴やフィードバックの受領番号は共有しない。
 if(live){
  Object.assign(words,{
-  studyTitle:['Help us count return visits','재방문 집계 참여','協助統計回訪','Ayúdanos a contar las visitas de regreso','Ajude a contar as visitas de retorno','ช่วยนับการกลับมาเล่น'],
+  studyTitle:['Help us count return visits','재방문 집계 참여','協助統計回訪','Ayúdanos a contar las visitas de regreso','Ajude a contar as visitas de retorno','ช่วยนับการกลับมาเล่น','Nous aider à compter les retours','Hilf uns, Wiederbesuche zu zählen','Aiutaci a contare i ritorni','协助统计回访','Bantu kami menghitung kunjungan ulang','Giúp chúng tôi đếm lượt quay lại','ساعدنا في عدّ مرات العودة','वापसी गिनने में मदद करें'],
   studyInfo:[
    'Optional. We send your language, local start date and a different random code for each event to Cloudflare for 45 days: joining, playing the next day and playing 7 days later. No names or messages. You can stop future reports anytime.',
    '선택 사항이에요. 참여 시와 다음 날, 7일 뒤에 놀 때 언어와 현지 참여일, 매번 다른 무작위 코드를 Cloudflare에 45일간 저장해요. 이름과 메시지는 보내지 않아요. 언제든 전송을 중단할 수 있어요.',
    '自由參加。參加時、隔天及第 7 天回來玩時，會將語言、當地參加日期及每次不同的隨機碼存放在 Cloudflare 45 天。不傳送姓名或訊息。隨時可停止傳送。',
    'Es opcional. Al participar y al jugar al día siguiente o 7 días después, guardamos en Cloudflare durante 45 días el idioma, la fecha local de inicio y un código aleatorio distinto por evento. Sin nombres ni mensajes. Puedes dejar de enviar datos cuando quieras.',
    'É opcional. Ao participar e ao brincar no dia seguinte ou 7 dias depois, guardamos na Cloudflare por 45 dias o idioma, a data local de início e um código aleatório diferente por evento. Sem nomes ou mensagens. Você pode interromper os envios quando quiser.',
-   'เข้าร่วมหรือไม่ก็ได้ เมื่อเข้าร่วมและกลับมาเล่นในวันถัดไปหรืออีก 7 วัน เราจะเก็บภาษา วันที่เข้าร่วมตามเวลาท้องถิ่น และรหัสสุ่มที่ต่างกันแต่ละครั้งไว้ใน Cloudflare 45 วัน ไม่ส่งชื่อหรือข้อความ หยุดส่งได้ทุกเมื่อ'],
-  studyJoin:['Join','참여하기','參加','Participar','Participar','เข้าร่วม'],
-  studyStop:['Stop sharing visit data','재방문 정보 전송 중단','停止傳送回訪資料','Dejar de enviar datos de visitas','Parar de enviar dados de visitas','หยุดส่งข้อมูลการกลับมาเล่น']
+   'เข้าร่วมหรือไม่ก็ได้ เมื่อเข้าร่วมและกลับมาเล่นในวันถัดไปหรืออีก 7 วัน เราจะเก็บภาษา วันที่เข้าร่วมตามเวลาท้องถิ่น และรหัสสุ่มที่ต่างกันแต่ละครั้งไว้ใน Cloudflare 45 วัน ไม่ส่งชื่อหรือข้อความ หยุดส่งได้ทุกเมื่อ','C’est facultatif. Quand tu participes, puis si tu joues le lendemain et 7 jours après, nous envoyons à Cloudflare ta langue, ta date locale de début et un code aléatoire différent à chaque fois. Conservation : 45 jours. Ni nom ni message. Tu peux arrêter les envois quand tu veux.','Freiwillig. Beim Mitmachen sowie beim Spielen am nächsten Tag und 7 Tage später speichern wir 45 Tage lang bei Cloudflare deine Sprache, dein lokales Startdatum und jedes Mal einen anderen Zufallscode. Keine Namen, keine Nachrichten. Du kannst das Senden jederzeit beenden.','È facoltativo. Quando partecipi e quando giochi il giorno dopo e 7 giorni dopo, conserviamo su Cloudflare per 45 giorni la lingua, la data locale di inizio e un codice casuale diverso ogni volta. Nessun nome né messaggio. Puoi interrompere gli invii quando vuoi.','自愿参加。参加时、第二天以及第 7 天回来玩时，会把语言、当地的参加日期和每次不同的随机码保存在 Cloudflare 45 天。不发送名字或留言。随时可以停止发送。','Opsional. Saat ikut serta, lalu saat bermain esok harinya dan 7 hari kemudian, kami menyimpan bahasa, tanggal mulai setempat, dan kode acak yang selalu berbeda di Cloudflare selama 45 hari. Tanpa nama atau pesan. Kamu bisa berhenti mengirim kapan saja.','Không bắt buộc. Khi tham gia, và khi chơi vào ngày hôm sau hoặc 7 ngày sau, chúng tôi lưu ngôn ngữ, ngày bắt đầu theo giờ địa phương và một mã ngẫu nhiên khác nhau mỗi lần trên Cloudflare trong 45 ngày. Không gửi tên hay tin nhắn. Bạn có thể dừng gửi bất cứ lúc nào.','المشاركة اختيارية. عند الانضمام، وعند اللعب في اليوم التالي وبعد 7 أيام، نحفظ لغتك وتاريخ بدئك المحلي ورمزًا عشوائيًا مختلفًا كل مرة لدى Cloudflare لمدة 45 يومًا. لا نرسل أسماء أو رسائل. يمكنك إيقاف الإرسال متى شئت.','यह वैकल्पिक है। शामिल होने पर, और अगले दिन व 7 दिन बाद खेलने पर, आपकी भाषा, शुरू करने की स्थानीय तारीख और हर बार अलग रैंडम कोड Cloudflare पर 45 दिन रखा जाता है। नाम या संदेश नहीं भेजे जाते। भेजना कभी भी बंद कर सकते हैं।'],
+  studyJoin:['Join','참여하기','參加','Participar','Participar','เข้าร่วม','Participer','Mitmachen','Partecipa','参加','Ikut serta','Tham gia','المشاركة','शामिल हों'],
+  studyStop:['Stop sharing visit data','재방문 정보 전송 중단','停止傳送回訪資料','Dejar de enviar datos de visitas','Parar de enviar dados de visitas','หยุดส่งข้อมูลการกลับมาเล่น','Ne plus envoyer mes visites','Besuchsdaten nicht mehr senden','Non inviare più i dati delle visite','停止发送回访数据','Berhenti mengirim data kunjungan','Ngừng gửi dữ liệu ghé thăm','إيقاف إرسال بيانات الزيارات','विज़िट डेटा भेजना बंद करें']
  });
  const storage='world-study-v1';
+ // 公開中の受付（1221-world）が集計できる言語。残り8言語はWorkerの更新後に加える。
+ const counted=['en','ko','zh-Hant','es','pt-BR','th'];
  function read(){
   try{
    const s=JSON.parse(localStorage.getItem(storage));
@@ -124,8 +126,7 @@ if(live){
   }catch{}
  }
  const label=()=>t(read()?'studyStop':'studyTitle');
- window.worldLabel=()=>{$('study').textContent=label()};
- $('study').hidden=false;
+ window.worldLabel=()=>{$('study').textContent=label();$('study').hidden=!read()&&!counted.includes(lang)};
  window.worldLabel();
  window.addEventListener('storage',window.worldLabel);
  let busy=false;

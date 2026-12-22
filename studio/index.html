@@ -277,6 +277,7 @@ function render(){
  const words={brand:['おあいこ ｜ 配信室','Oaiko Studio'],guide:['使い方','Guide'],lang:['EN','日本語'],headline:['画面のすみに、うちの子を。','A little company for your corner.'],live:['プレビュー','Preview'],pat:['なでる','Pet'],feed:['種をあげる','Feed'],rest:['休憩を試す','Try a break'],finish:['おやすみ','Good night'],restart:['最初から','Restart'],again:['もう一度見る','Replay'],roomTitle:['おへや','Backdrop'],nameTitle:['名前','Name'],scaleTitle:['大きさ','Size'],timer:['自動でひと休み','Break every'],tagText:['名前とひとこと','Name & reactions'],stillText:['動きを減らす','Less motion'],qrText:['休憩中のQR','Break QR'],linkText:['公式リンク','Show Oaiko link'],embed:['貼り付けコード','Embed code'],save:blog?['ブログ用HTMLを保存','Save blog HTML']:['OBS用HTMLを保存','Save OBS HTML'],copy:['コピー','Copy']};
  for(const [k,v] of Object.entries(words))$(k).textContent=t(...v);
  document.title=$('brand').textContent+t(' ｜ OBSとブログ用のハムスター',' | Hamster overlays and widgets');
+ document.querySelector('meta[name=description]').content=t('11種類のハムスターから選べる、無料のOBS配信オーバーレイとブログパーツ。透過背景、30秒の休憩、登録不要。','Free hamster overlays for OBS and widgets for your blog. Choose from 11 breeds. Transparent background, 30-second breaks, no sign-up.');
  if($('home')){
   $('home').href=t('/','/en/');
   $('home').ariaLabel=t('おあいこ公式サイトに戻る','Back to Oaiko');
