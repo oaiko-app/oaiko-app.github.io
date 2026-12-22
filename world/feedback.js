@@ -1,8 +1,8 @@
 // 受付は既存の公式サイトと同じ形式。ローカル版では一切送信しない。
 const live=location.origin==='https://oaiko-hamu.com';
-const kinds=['wording','feature','bug'];
+const kinds=['wording','feature','bug','like','other'];
 const places=['room','friends','days','card','postbox','neighbors','other'];
-const emptyDraft=()=>({kind:'wording',place:'room',original:'',better:'',bug:'',feature:''});
+const emptyDraft=()=>({kind:'wording',place:'room',original:'',better:'',bug:'',feature:'',like:'',other:''});
 let draft=emptyDraft(),receipt;
 const drafts=new Map();
 let draftLang=lang;
@@ -12,7 +12,7 @@ $('lang').addEventListener('change',()=>{
  ({draft,receipt}=drafts.get(target)??{draft:emptyDraft()});
  draftLang=target;
 });
-const topics={wording:'こうなったらうれしい',feature:'こうなったらうれしい',bug:'ちょっと困った'};
+const topics={wording:'こうなったらうれしい',feature:'こうなったらうれしい',bug:'ちょっと困った',like:'ここが好き',other:'こうなったらうれしい'};
 function option(k,chosen){return '<option value="'+k+'" '+(k===chosen?'selected':'')+'>'+t(k)+'</option>'}
 function form(){
  sheet(t('feedback'),'<div class="fb"><label>'+t('category')+'<select id="kind">'+kinds.map(k=>option(k,draft.kind)).join('')+'</select></label><label>'+t('place')+'<select id="place">'+places.map(k=>option(k,draft.place)).join('')+'</select></label><div id="fields"></div><output id="limit"></output><p>'+t('privacy')+'</p><button id="review">'+t('review')+'</button></div>');
@@ -26,7 +26,7 @@ function form(){
   $('fields').replaceChildren();
   for(const k of draft.kind==='wording'?['original','better']:[draft.kind]){
    const label=document.createElement('label'),input=document.createElement('textarea');
-   label.textContent=t(k==='bug'?'detail':k==='feature'?'idea':k);
+   label.textContent=t(k==='bug'?'detail':k==='feature'?'idea':k==='like'?'love':k==='other'?'say':k);
    input.setAttribute('aria-describedby','limit');input.id='note-'+k;input.rows=2;input.maxLength=200;input.value=draft[k];
    input.oninput=()=>{draft[k]=input.value;check()};
    label.append(input);$('fields').append(label);

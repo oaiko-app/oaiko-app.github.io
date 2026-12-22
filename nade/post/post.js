@@ -37,7 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .row button{padding:6px 0;font-size:15px;line-height:1.4}
 .row button canvas{width:46px;margin:0 auto 3px}
 button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green);background:#e4eee1;color:#133e34}
-#seasons button:before{content:'';display:inline-block;width:13px;height:13px;background:var(--swatch);border-radius:50%;margin-right:6px}
+#seasons button:before{content:'';display:inline-block;width:13px;height:13px;background:var(--swatch);border-radius:50%;margin-inline-end:6px}
 .breed{font-weight:bold;margin-top:18px}
 select{font-weight:500;min-width:0}
 .lines select{width:100%;display:block;margin-top:6px}
@@ -69,7 +69,7 @@ h1{font-size:22px}
 .row button{font-size:14px}
 #reader{text-align:center}
 }
-@media(max-width:350px){header svg{display:none}.breed{flex-wrap:wrap;gap:4px}#breed{max-width:100%}#seasons button:before{margin-right:3px}}
+@media(max-width:350px){header svg{display:none}.breed{flex-wrap:wrap;gap:4px}#breed{max-width:100%}#seasons button:before{margin-inline-end:3px}}
 @media(max-height:500px) and (min-width:550px){main{display:grid;grid-template-columns:42% 54%;gap:4%}.wrap{max-width:none}#picture{width:min(100%,56dvh)}.stage{position:sticky}}
 
 :host{display:block}
@@ -77,11 +77,11 @@ h1{font-size:22px}
 nav{flex-wrap:wrap}
 #visit{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line)}
 #visit a, #retry{display:block;margin-top:8px}
-#body .url{font-size:16px;letter-spacing:0;text-align:left;font-weight:400;user-select:text}
+#body .url{font-size:16px;letter-spacing:0;text-align:start;font-weight:400;user-select:text}
 #body img{height:auto}
 #body button:disabled{opacity:.6}
 #body .mini{font-size:14px}
-#body .saved{display:flex;text-align:left;gap:12px;align-items:center}
+#body .saved{display:flex;text-align:start;gap:12px;align-items:center}
 .saved canvas{width:48px;flex-shrink:0}
 #reader{text-align:center}
 .inside{padding:0}
