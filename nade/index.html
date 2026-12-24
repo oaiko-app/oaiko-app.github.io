@@ -57,7 +57,6 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico">
 <title>ハムスターを撫でられるページ</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🐹%3C/text%3E%3C/svg%3E">
 <meta name="description" content="指でなでると、ハムスターがうっとりする。夜は起きて、昼はすやすや。">
 <meta property="og:title" content="ハムスターを撫でられるページ">
 <meta property="og:description" content="指でなでると、ハムスターがうっとりする。">
@@ -381,6 +380,14 @@
   #app.uib.inapp #chg #top,#app.uib.inapp #chg .clsp{display:none!important}
   #app.uib.sheetopen #tabbar,#app.uib.padopen #tabbar,#app.uib.sheetopen #chg,#app.uib.padopen #chg{display:none!important}
   #app.uib.calm #tabbar,#app.uib.calm #tr,#app.uib.calm #logo{opacity:0;pointer-events:none;transition:opacity 1.2s}
+  /* 右上の小さなアプリの入口（ウェブだけ）。なでる邪魔をしないよう、案内帯・設定・音のヒントが出ている間は引っこむ */
+  #appPill{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 62px);z-index:6;min-height:36px;border:0;border-radius:999px;padding:0 13px;background:rgba(255,253,249,.92);color:#3b2a20;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.14);transition:opacity .4s}
+  #appPill:before{content:"";position:absolute;inset:-4px 0}
+  #app.alshow #appPill,#app.sheetopen #appPill,#app.padopen #appPill,#app.calm #appPill{opacity:0;pointer-events:none}
+  #app:has(#sndTip.show) #appPill{opacity:0;pointer-events:none}
+  #move .plain #mvCopy{background:none;color:#26584e}
+  #move #mvStore.primary{text-decoration:none}
+  @media (max-width:360px){ #appPill i{display:none} #app.uib:not(.inapp) #hint{max-width:92%;font-size:14px} #app.uib:not(.inapp) #tabbar [data-tb="gal"]{flex:1.4} }
 </style>
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://oaiko-hamu.com/nade/">
@@ -416,6 +423,7 @@
   <button id="petBtn" class="sronly">やさしくなでる（頭）</button>
   <div id="wearNote">なでるときは、服をぬいでるよ</div>
   <div id="applink"><a id="alGo" href="#"><span id="alT">この子と、明日もいっしょに →</span><small>おへやでの暮らしと、写真だよりを見てみる</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
+  <button type="button" hidden id="appPill"><i style="font-style:normal">iPhone</i>アプリ・基本無料</button>
   <div id="glow"></div>
   <button type="button" hidden id="patQuick">なでなで便にする</button>
   <div id="hint"><span id="hintMain">指で、ゆっくりなでてみて</span><br><span style="font-size:12px;font-weight:400">毛なみが指についてくる。頭がすき、足はいや</span></div>
@@ -483,7 +491,7 @@
       <div id="mvTabs" aria-label="アプリの暮らしの見本" role="group"><button>おへや</button><button>写真だより</button><button>30日の本</button></div>
       <p class="mvFine">アプリでの暮らしの見本です。天気をつける日は、とびとびで大丈夫。</p>
       <p id="mvKeep"></p>
-      <p class="mvFine">カードの服や背景、文字は移りません。すでに遊んでいる人は、今の子の名前・種類・からだが置き換わります。記録と種は残ります。</p>
+      <p class="mvFine" id="mvLimit">カードの服や背景、文字は移りません。すでに遊んでいる人は、今の子の名前・種類・からだが置き換わります。記録と種は残ります。</p>
     </div>
     <div id="mvReady" hidden>
       <h2 id="mvStatus" role="status"></h2>
@@ -1523,9 +1531,9 @@ function addBond(v){ life.bond=Math.max(0,Math.min(100,life.bond+v)); save(); re
 // ---------- 画面に重なる手 ----------
 const HAND={point:{src:"t/hand_point.webp",ax:180,ay:180},stroke:{src:"t/hand_stroke.webp",ax:200,ay:220},seed:{src:"t/hand_seed.webp",ax:170,ay:170}};
 const handEl=$("#hand"), handOK={};
-// 最初のハムが出るまでは、ほかの画像を読まない（遅い回線で待ち時間が伸びるため）
+// 最初のハムが出るまでは、ほかの画像を読まない（遅い回線で待ち時間が伸びるため）。画面に出していない暮らしの痕跡（.trace、約280KB）は読まない
 const afterReady=fn=>{ if(performance.getEntriesByName("nade-ready").length) setTimeout(fn,0); else (afterReady.q=afterReady.q||[]).push(fn); };
-afterReady(()=>{ Object.entries(HAND).forEach(([k,h])=>{ const im=new Image(); im.onload=()=>{handOK[k]=true;}; im.src=h.src; }); document.querySelectorAll("img.trace[data-src]").forEach(i=>{ i.src=i.dataset.src; i.removeAttribute("data-src"); }); });
+afterReady(()=>{ Object.entries(HAND).forEach(([k,h])=>{ const im=new Image(); im.onload=()=>{handOK[k]=true;}; im.src=h.src; }); });
 let handKind=null, handTarget=null, handPos=null, handHideT=0;
 function handScale(){ return handEl.getBoundingClientRect().width/1000 || (Math.min(330,stage.clientWidth*0.58)/1000); }
 function showHand(kind,x,y){
@@ -1947,13 +1955,20 @@ function showJourney(){
  $("#mvCopy").hidden=false;$("#mvCopy").disabled=false;$("#mvAgain").disabled=false;
  $("#mvCode").value="";$("#mvStore").textContent="App Storeで見る";$("#mvStore").classList.remove("primary");
  $("#mvCopy").textContent=qr?"iPhoneでコードをコピー":"引き継ぎコードをコピー";
+ // 名前・からだ・図鑑がまだの人には、引き継ぐものがない。コードより先に App Store を出す
+ const plain=!qr&&!life.name&&life.body.s===1&&life.body.c===1&&!secSeen.size,foot=$("#mvStore").parentNode;
+ foot.classList.toggle("plain",plain);$("#mvStore").classList.toggle("primary",plain);$("#mvLimit").hidden=plain;
+ if(plain){foot.prepend($("#mvStore"));$("#mvKeep").textContent="基本無料・登録なし。種類や名前は、アプリの最初にえらべます。"}
+ else $("#mvCopy").after($("#mvStore"));
  $("#move").querySelector(".scard").scrollTop=0;
 }
 $("#applink").onclick=e=>{
  e.preventDefault();if(INAPP)return;
  track("applink");if(!$("#pad").hidden)closePad();
- mvRun++;$("#move").hidden=false;showJourney();openDlg($("#move"),$("#alGo"),()=>$("#mvClose").click())
+ mvRun++;$("#move").hidden=false;showJourney();openDlg($("#move"),e.currentTarget===$("#appPill")?$("#appPill"):$("#alGo"),()=>$("#mvClose").click())
 };
+// アプリの小さな入口は、日本語の端末だけ（ほかの言葉の端末には、別の案内が入る予定）。Androidは準備中なので出さない
+if(!INAPP&&!ANDROID&&(navigator.languages||[navigator.language]).some(l=>/^ja/i.test(l))){$("#appPill").hidden=false;$("#appPill").onclick=$("#applink").onclick}
 $("#mvClose").onclick=()=>{mvRun++;$("#move").hidden=true;$("#mvCode").value="";closeDlg()};
 $("#mvBack").onclick=()=>{mvRun++;showJourney();$("#mvCopy").focus({preventScroll:true})};
 $("#move").addEventListener("pointerdown",e=>e.stopPropagation());
@@ -2396,7 +2411,7 @@ const ZK_TP={doku:"hue-rotate(250deg) saturate(1.5)",doku_game:"hue-rotate(120de
 function zkHam(){ const h=ED_ASSETS.ham.find(x=>x.sp===sp&&!x.pose)||ED_ASSETS.ham.find(x=>x.sp==="kinkuma"); return h?h.src:""; }
 function zkImg(x){ if(x.img) return {src:x.img,cover:true}; const saved=store.get("secimg",{})||{}; if(saved[x.id]) return {src:saved[x.id],cover:true}; return {src:zkHam(),f:ZK_TP[x.id]||""}; }
 function zkTint(src,f){ return new Promise(ok=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=520; c.height=520; const g=c.getContext("2d"); g.fillStyle="#efe5d8"; g.fillRect(0,0,520,520); const k=Math.min(460/im.width,460/im.height); if(f) g.filter=f; g.drawImage(im,(520-im.width*k)/2,(520-im.height*k)/2,im.width*k,im.height*k); ok(c.toDataURL("image/jpeg",.88)); }catch(e){ ok(null); } }; im.onerror=()=>ok(null); im.src=src; }); }
-const ZK_NEW=SEC_ALL.filter(x=>x.from).sort((a,b)=>a.from<b.from?1:-1)[0];
+const ZK_NEW=SEC_ALL.filter(x=>x.from&&Date.parse(TODAY)-Date.parse(x.from)<7*864e5).sort((a,b)=>a.from<b.from?1:-1)[0];
 function openZk(){ const g=$("#zkG"), n=SEC_ALL.filter(x=>secSeen.has(x.id)).length;
   $("#zkS").textContent=`なでるページで会える子 ${n}/${SEC_ALL.length}（アプリもあわせると、ぜんぶで${APP_SEC_N}種）　さわると、もう一度カードを見られます`;
   g.innerHTML=SEC_ALL.map(x=>{ const got=secSeen.has(x.id), m=zkImg(x), nw=ZK_NEW&&x.id===ZK_NEW.id?`<em>${got?"今週":"今週の新顔"}</em>`:"";
