@@ -194,11 +194,15 @@ function controls(){
 }
 function translate(){
  window.worldLabel?.();
- document.querySelector('meta[name=description]').content=t('intro');
+ // 最初の表示では、言語別ページに書いた題名と説明を残す。
+ if(lang!==document.documentElement.lang){
+  document.querySelector('meta[name=description]').content=t('intro');
+  document.title='Oaiko · '+t('room');
+ }
  $('quickFeedback').textContent=t('wording');
  for(const id of ['neighbors','postbox','wish','feedback'])$(id).textContent=t(id);
  document.documentElement.lang=lang;
- document.title='Oaiko · '+t('room');
+ document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('lang').value=lang;
  for(const id of ['days','card','save','storage'])$(id).lastChild.textContent=t(id);
  for(const id of ['food','water'])$(id).querySelector('span').textContent=t(id);
@@ -289,8 +293,13 @@ async function postcard(b,action,story=false){
   const scale=Math.max(964/img.width,h/img.height);
   ctx.drawImage(img,540-img.width*scale/2,y+(h-img.height*scale)*.72,img.width*scale,img.height*scale);ctx.restore();
   ctx.fillStyle='#e9ae54db';ctx.save();ctx.translate(540,y);ctx.rotate(.08);ctx.fillRect(-126,-28,252,56);ctx.restore();
-  ctx.textAlign='center';ctx.fillStyle='#522f1e';ctx.font='800 86px Baloo, sans-serif';ctx.fillText(line,540,y+h+132,976);
-  ctx.fillStyle='#316455';ctx.font='800 46px Nunito, sans-serif';ctx.fillText(name+'   ·   Oaiko',540,y+h+212);
+  ctx.textAlign='center';ctx.direction=lang==='ar'?'rtl':'ltr';ctx.fillStyle='#522f1e';
+  // 長い言葉は横につぶさず、字を小さくして収める。
+  const face=lang==='zh-Hans'?', "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif':', sans-serif';
+  let size=86;
+  do ctx.font='800 '+size+'px Baloo'+face;while(ctx.measureText(line).width>976&&(size-=4)>50);
+  ctx.fillText(line,540,y+h+132,976);
+  ctx.fillStyle='#316455';ctx.font='800 46px Nunito'+face;ctx.fillText(name+'   ·   Oaiko',540,y+h+212);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!canvas.isConnected||!dialog.open)return;
   if(!blob)throw Error();

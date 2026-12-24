@@ -1,6 +1,10 @@
 'use strict';
 // アプリと公開サイトで共用。アプリの記録や公開名は受け取らない。
 window.oaikoPost=function(host,{initial,art,breedSheets,native}){
+const lang=window.roomLanguage||window.oaikoMailSite;
+const mail=window.oaikoMailSite?.packs||/*mail-catalog*/null,local=mail?.[lang?.code];
+const tr=(k,jp)=>local?(local[k]||lang.text(k)):jp;
+const ui=k=>k==='preview'?local.preview:window.oaikoPrintLanguage?.tr(k)||local[k];
 const root=host.attachShadow({mode:'open'}),$=id=>root.getElementById(id);
 const app=!!native,events=new AbortController(),opt={signal:events.signal};
 const scrollTop=()=>{if(app)host.closest('dialog').scrollTop=0;else window.scrollTo(0,0)};
@@ -33,7 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .row button{padding:6px 0;font-size:15px;line-height:1.4}
 .row button canvas{width:46px;margin:0 auto 3px}
 button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green);background:#e4eee1;color:#133e34}
-#seasons button:before{content:'';display:inline-block;width:13px;height:13px;background:var(--swatch);border-radius:50%;margin-right:6px}
+#seasons button:before{content:'';display:inline-block;width:13px;height:13px;background:var(--swatch);border-radius:50%;margin-inline-end:6px}
 .breed{font-weight:bold;margin-top:18px}
 select{font-weight:500;min-width:0}
 .lines select{width:100%;display:block;margin-top:6px}
@@ -65,7 +69,7 @@ h1{font-size:22px}
 .row button{font-size:14px}
 #reader{text-align:center}
 }
-@media(max-width:350px){header svg{display:none}.breed{flex-wrap:wrap;gap:4px}#breed{max-width:100%}#seasons button:before{margin-right:3px}}
+@media(max-width:350px){header svg{display:none}.breed{flex-wrap:wrap;gap:4px}#breed{max-width:100%}#seasons button:before{margin-inline-end:3px}}
 @media(max-height:500px) and (min-width:550px){main{display:grid;grid-template-columns:42% 54%;gap:4%}.wrap{max-width:none}#picture{width:min(100%,56dvh)}.stage{position:sticky}}
 
 :host{display:block}
@@ -73,11 +77,11 @@ h1{font-size:22px}
 nav{flex-wrap:wrap}
 #visit{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line)}
 #visit a, #retry{display:block;margin-top:8px}
-#body .url{font-size:16px;letter-spacing:0;text-align:left;font-weight:400;user-select:text}
+#body .url{font-size:16px;letter-spacing:0;text-align:start;font-weight:400;user-select:text}
 #body img{height:auto}
 #body button:disabled{opacity:.6}
 #body .mini{font-size:14px}
-#body .saved{display:flex;text-align:left;gap:12px;align-items:center}
+#body .saved{display:flex;text-align:start;gap:12px;align-items:center}
 .saved canvas{width:48px;flex-shrink:0}
 #reader{text-align:center}
 .inside{padding:0}
@@ -149,10 +153,33 @@ footer a{display:inline-block;margin-top:12px}
 </div>`;
 if(app){
  root.querySelector('.wrap').classList.add('inside');
- root.querySelector('header b').textContent='お手紙'
+ root.querySelector('header b').textContent=tr('snapPost','お手紙')
 }else{
  const home=document.createElement('a');home.textContent='おあいこで遊ぶ';home.href='../';
  root.querySelector('footer').append(document.createElement('br'),home)
+}
+if(local){
+ if(!app){
+  root.querySelector('header b').textContent=local.snapPost;
+  $('visit').querySelector('b').textContent='Oaiko';
+  $('visit').querySelector('p').textContent=local.pet;
+  const links=$('visit').querySelectorAll('a');
+  links[0].href='/world/';links[0].textContent='Web · Oaiko';links[1].textContent='iPhone · Oaiko';
+  links[1].href='https://apps.apple.com/app/id6836835986';
+ }
+ host.lang=lang.code;host.dir=lang.code==='ar'?'rtl':'ltr';
+ const style=document.createElement('style');
+ style.textContent='header,nav,.bar{flex-wrap:wrap;height:auto} .desk,header b,button,select,label{min-width:0;max-width:100%;overflow-wrap:anywhere} button{height:auto;white-space:normal} .row{flex-wrap:wrap} .code,.url{direction:ltr}';
+ root.append(style);
+ for(const [id,key] of Object.entries({receive:'receive',box:'box',lead:'lead',save:'prepare',cancelReply:'cancel',keep:'keep',reply:'reply',sendPreview:'send',again:'replay',back:'bkPrev',close:'close'}))$(id).textContent=tr(key);
+ $('hint').textContent=ui('wait');
+ root.querySelector('.stage').setAttribute('aria-label',ui('preview'));
+ root.querySelector('.breed').firstChild.textContent=local.courier;
+ root.querySelector('.lines').firstChild.textContent=local.message;
+ $('seasons').previousElementSibling.textContent=local.season;
+ $('gifts').previousElementSibling.textContent=local.gift;
+ $('preview').querySelector('span').textContent=ui('preview');
+ root.querySelector('footer').textContent=local.privacy;
 }
 const motions='away bath carry curl eat exit peek pivot rest roll side take turn walk wash'.split(' ').flatMap(g=>[0,1,2,3].map(i=>g+i));
 let cells=null;
@@ -293,16 +320,16 @@ function scene(d,sealed=false){
   else {line(c,'M'+x+' '+y+'l-3 -9','#72551a66',2);oval(c,x-3,y-10,3,4,i%2?paper:tree)}
  }
  for(const [x,y,r] of [[37,513,13],[57,488,7],[71,526,10],[502,512,12],[472,492,8],[466,527,6]])charm(c,d.s,x,y,r);
- label(c,place+'から',270,62,17,type);
+ label(c,local?place:place+'から',270,62,17,type,136);
  line(c,'M169 55h31 M340 55h31',type,1.3);
- label(c,sealed?'小さなお届けもの':lines[d.l][0],270,120,33,type,439);
- label(c,sealed?'きみに、わたしたくて。':lines[d.l][1],270,160,23,type,445);
+ label(c,sealed?tr('snapPost','小さなお届けもの'):lines[d.l][0],270,120,33,type,439);
+ label(c,sealed?tr('forYou','きみに、わたしたくて。'):lines[d.l][1],270,160,23,type,445);
  c.restore();
- c.fillStyle='#5f4330';c.font='bold 22px sans-serif';c.textAlign='left';c.fillText('おあいこ',33,592);
- c.font='bold 16px sans-serif';c.fillText(breeds[d.b][1]+' から',33,619,189);
+ c.fillStyle='#5f4330';c.font='bold 22px sans-serif';c.textAlign='left';c.fillText(local?'Oaiko':'おあいこ',33,592);
+ c.font='bold 16px sans-serif';c.fillText(breeds[d.b][1]+(local?'':' から'),33,619,189);
  c.font='bold 15px sans-serif';c.fillText('oaiko-hamu.com/nade/post/',33,646,195);
  c.strokeStyle=rust;c.lineWidth=2;c.setLineDash([4,4]);c.strokeRect(309,571,199,80);c.setLineDash([]);
- label(c,'お届け番号',408,596,16,rust);label(c,format(d),408,634,30,rust);
+ label(c,tr('number','お届け番号'),408,596,16,rust,182);label(c,format(d),408,634,30,rust);
  c.save();c.translate(267,614);c.rotate(-.24);
  for(const r of [31,36]){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()}
  charm(c,d.g,0,0,24);c.restore();
@@ -321,6 +348,14 @@ const lines=[
  ['ちゃんと、届いたよ。','ありがとう。大事にするね。'],['こっちからも、ひとつ。','おすそわけのおすそわけ。'],
  ['お顔が見られて、よかった。','またふらっと、寄ってね。'],['おやすみ、また明日。','そっちも、いい夢を。']
 ];
+// v1 の品種・季節・贈り物・メッセージの添字は変えずに表示だけを差し替える。
+if(local){
+ const labels={kinkuma:'pairK',djungarian:'pairD',campbell:'pairC',robo:'pairR',satin:'pairS'};
+ for(const b of breeds)b[1]=labels[b[0]]?tr(labels[b[0]]):local[b[0]]||window.oaikoAway.label(b[0],b[1]);
+ ['spring','summer','fall','winter'].forEach((k,i)=>{seasons[i][0]=seasons[i][7]=local[k]});
+ ['clover','sunflower','acorn','star'].forEach((k,i)=>{gifts[i]=local[k];meanings[i]=local['wish'+i]});
+ lines.forEach((row,i)=>{row[0]=local['a'+i];row[1]=local['b'+i]});
+}
 // 4桁の組み合わせ番号を並べ替え、末尾の2桁で入力間違いを検出する。秘密情報は扱わない。
 function code(d){
  const n=(((d.b*4+d.s)*4+d.g)*lines.length+d.l);
@@ -336,14 +371,18 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),canvas=$('card'),c=c
 const key='oaiko-post-v1',baseUrl='https://oaiko-hamu.com/nade/post/';
 const link=d=>baseUrl+'#v1-'+code(d);
 const inputCode=value=>{
- const text=value.trim().replace(/^ハムが小さなお届けものを持ってきました。\s*/,'');
+ let text=value.trim().replace(/^ハムが小さなお届けものを持ってきました。\s*/,'');
+ // 別の言語で共有された定型の前置きも受け取る。リンク自体の検査は共通。
+ for(const dict of Object.values(mail||{})){
+  if(text.startsWith(dict.arrival)){text=text.slice(dict.arrival.length).trim();break}
+ }
  return text.startsWith(baseUrl+'#v1-')?catalog.get(text.slice((baseUrl+'#v1-').length)):lookup(text)
 };
 let draft={b:0,s:Math.floor((new Date().getMonth()+10)%12/3),g:3,l:0},current=draft,mode='edit',part='still',loaded=-1,images={},base,sealedBase,serial=0,frame=0,original=null,editingReply=false;
 draft.g=draft.s;
 draft.b=Math.max(0,breeds.findIndex(([id])=>id===initial));
 let disposed=false,shareTimer,shareDone;
-const retry=document.createElement('button');retry.id='retry';retry.hidden=true;retry.textContent='もう一度読み込む';
+const retry=document.createElement('button');retry.id='retry';retry.hidden=true;retry.textContent=(local?ui('again'):'もう一度読み込む');
 $('hint').after(retry);
 function say(s){$('hint').textContent=s}
 function describe(d){return breeds[d.b][1]+'・'+seasons[d.s][0]+'・'+gifts[d.g]+'　'+lines[d.l].join(' ')}
@@ -433,7 +472,7 @@ async function show(d,view){
   c.clearRect(0,0,1080,1350);
   $('thumb').getContext('2d').clearRect(0,0,216,270)
  }
- say('お届けの準備中…');
+ say((local?ui('wait'):'お届けの準備中…'));
  try{
   if(loaded!==d.b){
    const src=breedSheets[breeds[d.b][0]],batch={};
@@ -449,8 +488,8 @@ async function show(d,view){
    part='still';paint();
    const thumb=$('thumb'),tc=thumb.getContext('2d');
    tc.clearRect(0,0,216,270);tc.drawImage(canvas,0,0,216,270);
-   say('絵を押して、受け取りを体験');
-   $('picture').setAttribute('aria-label',describe(d)+'。受け取るところを見る');
+   say(tr('open','絵を押して、受け取りを体験'));
+   $('picture').setAttribute('aria-label',describe(d)+(local?' · '+local.open:'。受け取るところを見る'));
   }else{
    $('reader').hidden=false;part='sealed';paint('peek1',270,469,1,'shut');reader()
   }
@@ -459,7 +498,7 @@ async function show(d,view){
   retry.hidden=false;retry.onclick=()=>show(d,view);
   $('desk').hidden=false;$('reader').inert=false;$('breed').disabled=false;$('controls').disabled=false;
   $('preview').disabled=$('save').disabled=true;
-  say('絵を読み込めませんでした。もう一度お試しください。')
+  say((local?ui('failed'):'絵を読み込めませんでした。もう一度お試しください。'))
  }
 }
 function edit(){
@@ -472,27 +511,27 @@ function edit(){
  }
  $('line').value=draft.l;
  $('cancelReply').hidden=!editingReply;
- $('desk').querySelector('h1').textContent=editingReply?'お返事を書く':'ハムの小さなお届け便';
- if(app)root.querySelector('header b').textContent=editingReply?'お返事':'お手紙';
- $('lead').textContent=editingReply?'届いた季節の便せんで、ひとことお返し。':'あの人に、ひとこと届けてもらおう。';
+ $('desk').querySelector('h1').textContent=editingReply?tr('reply','お返事を書く'):tr('snapPost','ハムの小さなお届け便');
+ if(app)root.querySelector('header b').textContent=editingReply?tr('reply','お返事'):tr('snapPost','お手紙');
+ $('lead').textContent=editingReply?tr('reply','届いた季節の便せんで、ひとことお返し。'):tr('lead','あの人に、ひとこと届けてもらおう。');
  return show(draft,'edit')
 }
 function reader(){
  const sealed=part==='sealed',done=part==='opened',preview=mode==='preview';
- const text=sealed?'封を開ける':done?'ハムをなでる':'贈り物を受け取る';
- $('title').textContent=sealed?'お届けものです。':done?gifts[current.g]+'が届きました。':'小さな配達員が来たよ。';
- $('detail').textContent=sealed?seasons[current.s][7]+'から、'+breeds[current.b][1]+'がやってきます。':done?lines[current.l].join(' '):'封筒に、ひとこと入っています。';
+ const text=sealed?tr('open','封を開ける'):done?tr('pet','ハムをなでる'):tr('receive','贈り物を受け取る');
+ $('title').textContent=sealed?tr('arrival','お届けものです。'):done?gifts[current.g]+(local?' · '+local.arrival:'が届きました。'):tr('arrival','小さな配達員が来たよ。');
+ $('detail').textContent=sealed?seasons[current.s][7]+(local?' · ':'から、')+breeds[current.b][1]+(local?'':'がやってきます。'):done?lines[current.l].join(' '):tr('message','封筒に、ひとこと入っています。');
  $('action').textContent=text;
- if(app)root.querySelector('header b').textContent=preview?'見本':'お届けもの';
- $('reply').textContent='同じ便せんでお返事を書く';
+ if(app)root.querySelector('header b').textContent=preview?(local?ui('preview'):'見本'):tr('snapPost','お届けもの');
+ $('reply').textContent=tr('reply','同じ便せんでお返事を書く');
  $('picture').setAttribute('aria-label',text);
  $('picture').style.touchAction=done?'pan-y':'auto';
  $('visit').hidden=app||!done||preview;
  $('keep').hidden=$('reply').hidden=!done||preview;
  $('sendPreview').hidden=!done||!preview;
- $('again').hidden=!done;$('back').textContent=preview?'編集に戻る':'自分も一通つくる';
- $('keep').textContent=readBox()?.includes(code(current))?'文箱に保存済み':'文箱にしまう';
- say(done?meanings[current.g]:preview?'受け取りの見本です':sealed?'絵を押しても開けられます':'封筒を押すと、ひとことが届きます')
+ $('again').hidden=!done;$('back').textContent=preview?tr('bkPrev','編集に戻る'):tr('create','自分も一通つくる');
+ $('keep').textContent=readBox()?.includes(code(current))?tr('saved','文箱に保存済み'):tr('keep','文箱にしまう');
+ say(done?meanings[current.g]:preview?(local?ui('preview'):'受け取りの見本です'):sealed?tr('open','絵を押しても開けられます'):tr('message','封筒を押すと、ひとことが届きます'))
 }
 $('picture').addEventListener('pointermove',ev=>{
  if(part!=='opened'||!ev.buttons||reduce.matches)return;
@@ -502,7 +541,7 @@ $('picture').addEventListener('pointermove',ev=>{
 function act(){
  if(mode==='edit'&&part==='still')return openCard(draft,'preview');
  if(part==='loading')return;
- if(part==='sealed'){play('deliver');if(part==='deliver'){$('picture').setAttribute('aria-label','到着までとばす');$('action').textContent='到着までとばす';say('とことこ、お届け中…')}}
+ if(part==='sealed'){play('deliver');if(part==='deliver'){$('picture').setAttribute('aria-label',tr('skip','到着までとばす'));$('action').textContent=tr('skip','到着までとばす');say((local?local.arrival:'とことこ、お届け中…'))}}
  else if(part==='deliver'){cancelAnimationFrame(frame);paint('peek3',270,469,1,'arrived');part='arrived';reader()}
  else if(part==='arrived')play('gift');
  else if(part==='opened')play('pet')
@@ -527,16 +566,16 @@ function dialog(title){
 $('modal').onclose=()=>{if(!$('modal').open){resetShare();$('body').replaceChildren()}};
 $('close').onclick=()=>$('modal').close();
 $('receive').onclick=()=>{
- dialog('お届け便を開く');
- const e=item('input','');e.autocomplete='off';e.inputMode='text';e.maxLength=96;e.placeholder='000 000';e.setAttribute('aria-label','お届け番号またはリンク');
+ dialog(tr('open','お届け便を開く'));
+ const e=item('input','');e.autocomplete='off';e.inputMode='text';e.maxLength=96;e.placeholder='000 000';e.setAttribute('aria-label',tr('number','お届け番号またはリンク'));
  function check(){
   const d=inputCode(e.value);
-  if(!d){$('status').textContent='番号を確認してください。届いた画像の右下にある6桁です。';e.focus();return}
+  if(!d){$('status').textContent=tr('wrong','番号を確認してください。届いた画像の右下にある6桁です。');e.focus();return}
   openCard(d,'inbox')
  }
- item('button','受け取る',check).className='primary';
- item('p','画像右下の6桁、または届いたリンクを貼り付けてください。アプリの引き継ぎコードとは別です。');
- item('button','見本を受け取ってみる',()=>openCard({b:2,s:3,g:3,l:4},'inbox'));
+ item('button',tr('receive','受け取る'),check).className='primary';
+ item('p',tr('paste','画像右下の6桁、または届いたリンクを貼り付けてください。アプリの引き継ぎコードとは別です。'));
+ item('button',(local?ui('preview'):'見本を受け取ってみる'),()=>openCard({b:2,s:3,g:3,l:4},'inbox'));
  e.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing&&ev.keyCode!==229)check()};e.focus()
 };
 function readBox(){
@@ -551,72 +590,72 @@ function put(list){
 }
 $('keep').onclick=()=>{
  const v=code(current),list=readBox();
- if(!list){say('文箱を読み込めませんでした。画像やリンクを残しておいてください。');return}
- if(list.includes(v)){say('すでに文箱に入っています。');return}
- if(list.length>=30){say('文箱は30通までです。先に一通取り出してください。');return}
- if(put([v,...list])){reader();say('このブラウザの文箱にしまいました。')}
- else say('保存できません。届いた画像を残しておいてください。')
+ if(!list){say(tr('failed','文箱を読み込めませんでした。画像やリンクを残しておいてください。'));return}
+ if(list.includes(v)){say(tr('saved','すでに文箱に入っています。'));return}
+ if(list.length>=30){say(tr('full','文箱は30通までです。先に一通取り出してください。'));return}
+ if(put([v,...list])){reader();say(tr('saved','このブラウザの文箱にしまいました。'))}
+ else say(tr('failed','保存できません。届いた画像を残しておいてください。'))
 };
 $('box').onclick=()=>{
- dialog('文箱');
+ dialog(tr('box','文箱'));
  const list=readBox();
- if(!list){item('p','文箱を読み込めませんでした。ブラウザの保存設定をご確認ください。');return}
- item('p',list.length?'このブラウザにしまったお届け便。番号が同じものは一通にまとまります。':'まだ空っぽです。届いた贈り物を開いたあと、ここにしまえます。');
+ if(!list){item('p',tr('failed','文箱を読み込めませんでした。ブラウザの保存設定をご確認ください。'));return}
+ item('p',list.length?tr('privacy','このブラウザにしまったお届け便。番号が同じものは一通にまとまります。'):tr('empty','まだ空っぽです。届いた贈り物を開いたあと、ここにしまえます。'));
  for(const v of list){
   const d=catalog.get(v);
   const entry=item('div','');entry.className='entry';
   const read=item('button',describe(d),()=>openCard(d,'inbox'));read.className='saved';
   const icon=make(96,96);charm(icon.getContext('2d'),d.g,48,48,38);read.prepend(icon);entry.append(read);
-  const remove=item('button','文箱から外す',()=>{
-   if(!remove.dataset.confirm){remove.dataset.confirm='1';remove.textContent='もう一度押すと外れます';remove.setAttribute('aria-label',remove.textContent);return}
+  const remove=item('button',(local?(local.remove||lang.shopText('remove')):'文箱から外す'),()=>{
+   if(!remove.dataset.confirm){remove.dataset.confirm='1';remove.textContent=(local?(local.confirm||window.oaikoAway.label('confirm')):'もう一度押すと外れます');remove.setAttribute('aria-label',remove.textContent);return}
    const latest=readBox();
-   if(!latest||!put(latest.filter(x=>x!==v))){$('status').textContent='取り出せませんでした。';return}
+   if(!latest||!put(latest.filter(x=>x!==v))){$('status').textContent=tr('failed','取り出せませんでした。');return}
    $('box').click();$('close').focus()
-  });entry.append(remove);remove.className='plain';remove.setAttribute('aria-label',format(d)+'を文箱から外す')
+  });entry.append(remove);remove.className='plain';remove.setAttribute('aria-label',format(d)+(local?' · '+(local.remove||lang.shopText('remove')):'を文箱から外す'))
  }
 };
 $('save').onclick=()=>{
  const d={...draft};
- dialog('この一通を届ける');
+ dialog(tr('prepare','この一通を届ける'));
  const im=item('img','');im.alt=describe(d);
  if(mode==='preview'){cancelAnimationFrame(frame);paint()}
  try{im.src=canvas.toDataURL()}catch{im.remove()}
  if(mode==='preview'){part='opened';paint('peek3',270,469,1,'gift',1);reader()}
  item('strong',format(d)).className='code';
  const url=link(d);
- item('p','リンクを開くとハムが歩いて届けます。アプリは不要です。リンクや番号を知っている人は誰でも開けます。画像には最初から言葉が入ります。');
- const field=item('input','');field.className='url';field.readOnly=true;field.value=url;field.setAttribute('aria-label','お届けリンク');field.onclick=()=>field.select();
- const message='ハムが小さなお届けものを持ってきました。';
- if(app||navigator.share)item('button','リンクを送る',async()=>{
+ item('p',tr('public','リンクを開くとハムが歩いて届けます。アプリは不要です。リンクや番号を知っている人は誰でも開けます。画像には最初から言葉が入ります。'));
+ const field=item('input','');field.className='url';field.readOnly=true;field.value=url;field.setAttribute('aria-label',tr('link','お届けリンク'));field.onclick=()=>field.select();
+ const message=tr('arrival','ハムが小さなお届けものを持ってきました。');
+ if(app||navigator.share)item('button',tr('send','リンクを送る'),async()=>{
   if(app){native({t:'share',text:message+'\n'+url});return}
-  try{await navigator.share({text:message,url})}catch(e){if(e.name!=='AbortError')$('status').textContent='リンクをコピーしてお送りください。'}
+  try{await navigator.share({text:message,url})}catch(e){if(e.name!=='AbortError')$('status').textContent=tr('copy','リンクをコピーしてお送りください。')}
  }).className='primary';
- item('button','リンクをコピー',async()=>{
-  try{await navigator.clipboard.writeText(url);if(field.isConnected)$('status').textContent='リンクをコピーしました。'}
-  catch{if(field.isConnected){field.focus();field.select();$('status').textContent='選択したリンクを長押ししてコピーしてください。'}}
+ item('button',tr('copy','リンクをコピー'),async()=>{
+  try{await navigator.clipboard.writeText(url);if(field.isConnected)$('status').textContent=tr('postCopied','リンクをコピーしました。')}
+  catch{if(field.isConnected){field.focus();field.select();$('status').textContent=tr('manual','選択したリンクを長押ししてコピーしてください。')}}
  });
- item('button','番号だけコピー',async()=>{
-  try{await navigator.clipboard.writeText(code(d));if(field.isConnected)$('status').textContent='お届け番号をコピーしました。'}
-  catch{if(field.isConnected)$('status').textContent='上の6桁を長押ししてコピーしてください。'}
+ item('button',tr('copyCode','番号だけコピー'),async()=>{
+  try{await navigator.clipboard.writeText(code(d));if(field.isConnected)$('status').textContent=tr('postCopied','お届け番号をコピーしました。')}
+  catch{if(field.isConnected)$('status').textContent=tr('manual','上の6桁を長押ししてコピーしてください。')}
  });
- if(!im.isConnected){item('p','画像の書き出しができませんでした。リンクから届けられます。');return}
+ if(!im.isConnected){item('p',tr('noImage','画像の書き出しができませんでした。リンクから届けられます。'));return}
  if(app){
   const android=window.__oaikoCinemaOS==='android';
-  const send=item('button',android?'画像の保存先を選ぶ':'画像を保存・共有',()=>{
+  const send=item('button',android?(local?ui('folder'):'画像の保存先を選ぶ'):(local?ui('save'):'画像を保存・共有'),()=>{
    if(send.disabled)return;
    send.disabled=true;const id=Date.now();
    shareDone=(value,ok)=>{
     if(value!==id||!send.isConnected)return;
     resetShare();send.disabled=false;
-    $('status').textContent=ok?(android?'保存しました。':''):'保存・共有を完了できませんでした。'
+    $('status').textContent=ok?(android?(local?ui('saved'):'保存しました。'):''):tr('failed','保存・共有を完了できませんでした。')
    };
    window.__oaikoCinemaDone=shareDone;
    shareTimer=setTimeout(()=>shareDone?.(id,false),60000);
    native({t:'cinema',id,data:im.src})
   })
  }else{
-  const a=item('a','画像を保存');a.download='oaiko-'+code(d)+'.png';a.href=im.src;
-  item('p','保存できない場合は画像を長押ししてください。').className='mini'
+  const a=item('a',(local?ui('save'):'画像を保存'));a.download='oaiko-'+code(d)+'.png';a.href=im.src;
+  item('p',local?local.holdImage:'保存できない場合は画像を長押ししてください。').className='mini'
  }
 };
 $('sendPreview').onclick=()=>$('save').click();
@@ -644,7 +683,7 @@ function route(){
  if(!hash){edit();return}
  const d=/^#v1-[0-9]{6}$/.test(hash)&&catalog.get(hash.slice(4));
  if(d){openCard(d,'inbox');return}
- resume();$('receive').click();$('status').textContent='このリンクは開けません。画像があれば右下の番号をお試しください。'
+ resume();$('receive').click();$('status').textContent=tr('wrong','このリンクは開けません。画像があれば右下の番号をお試しください。')
 }
 if(app)edit();
 else{window.addEventListener('hashchange',route,opt);route()}
