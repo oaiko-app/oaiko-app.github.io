@@ -1637,7 +1637,7 @@ const SECRET={0:{id:"doku",no:1,name:"毒ハム",desc:"なですぎて、紫に�
               dopa:{id:"dopa",no:50,name:"ドパハム",desc:"種をもらうたびに、脳がよろこぶ。もう1こ、もう1こ……。",tag:"#ドパハム",how:"種を立て続けにあげたら",hint:"種を、立て続けにあげると",img:"img/sec_dopa.jpg"},
               hamnemy:{id:"hamnemy",no:51,name:"ハムネミー",desc:"なかよしのふり。種は、うしろにかくしてある。",tag:"#ハムネミー",how:"なでたあとに、いやなところをつついたら",hint:"なでたあとに、いやがるところをつつくと",img:"img/sec_hamnemy.jpg"},
               squeeze:{id:"squeeze",no:52,name:"スクイーズハム",desc:"ぎゅっとすると、ゆっくりもどる。ストレスがへる（あなたの）。",tag:"#スクイーズハム",how:"何度もぎゅーっと長押ししたら",hint:"ぎゅーっと長押しを、何度も",img:"img/sec_squeeze.jpg"},
-              yuki:{id:"yuki",no:53,name:"これ毒かもハム",desc:"はじめて雪にさわった。つめたすぎて、毒だと思った。角刈りは、気合いのあらわれ。",tag:"#これ毒かも",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、Bからはじまる もうひとつのコマンドを",img:"img/sec_yuki.jpg"},
+              yuki:{id:"yuki",no:53,name:"これ毒かもハム",desc:"はじめて雪にさわった。つめたすぎて、毒だと思った。角刈りは、気合いのあらわれ。",tag:"#これ毒かも",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、Bから始まるもうひとつのコマンドを入力してみて",img:"img/sec_yuki.jpg"},
               kagami:{id:"kagami",no:49,name:"鏡餅ハム",desc:"ひみつのコマンドで、本物の鏡餅になった。白くて、まるくて、ありがたい。",tag:"#鏡餅ハム",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、ひみつのコマンドを"},
               nukunuku:{id:"nukunuku",no:54,from:"2026-11-28",name:"ぬくぬくハム",desc:"ねぶくろの中でなでられて、とけた。もう出てこない。",tag:"#ぬくぬくハム",how:"ねぶくろの中で、10回なでたら",hint:"ねぶくろの中で、たくさんなでると",img:"img/sec_nukunuku.jpg"},
               ichigo:{id:"ichigo",no:55,from:"2026-12-04",name:"いちごほおばりハム",desc:"おやつの時間に、いちごをもらった。ほっぺが、いちごの形になった。",tag:"#いちごほおばり",how:"おやつの場面で、種を3こあげたら",hint:"おやつの場面で、種をあげると",img:"img/sec_ichigo.jpg"},
@@ -1647,7 +1647,7 @@ const SECRET={0:{id:"doku",no:1,name:"毒ハム",desc:"なですぎて、紫に�
               tanken:{id:"tanken",no:62,from:"2026-12-09",name:"ホームページ探検ハム",desc:"ホームページのすみずみまで、さがしまわった。8つ見つけた人にだけ、ついてくる。",tag:"#ホームページ探検ハム",how:"ホームページのかくしもの8つを見つけて、コントローラーで → → ← ← A B",hint:"ホームページ（oaiko-hamu.com）で、かくしものを8つ見つけると…",img:"img/sec_tanken.jpg"},
               hamketsu:{id:"hamketsu",no:61,from:"2026-12-04",name:"ハムケツ",desc:"マグカップの取っ手に、頭から入ってみた。おしりが、ぬけない。本人は、わりと満足そう。",tag:"#ハムケツ",how:"おしりのあたりを、4回つついたら",hint:"おしりのあたりを、何度もつつくと",img:"img/sec_hamketsu.jpg"},
               kurohara:{id:"kurohara",no:60,from:"2026-12-01",name:"ウィーンのクロハラ",desc:"遠い親戚が、遊びにきた。おなかは黒くて、地下には迷路みたいな家がある。お供えの花が好物。",tag:"#クロハラ",how:"おなかを、5回つついたら",hint:"おなかを、何度もつつくと",img:"img/sec_kurohara.jpg"},
-              kotatsu:{id:"kotatsu",no:57,from:"2026-12-18",name:"こたつハム",desc:"こたつに入ったら、出られなくなった。みかんは、まだ食べていない。",tag:"#こたつハム",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、← ← からはじまるコマンドを",img:"img/sec_kotatsu.jpg"}};
+              kotatsu:{id:"kotatsu",no:57,from:"2026-12-18",name:"こたつハム",desc:"こたつに入ったら、出られなくなった。みかんは、まだ食べていない。",tag:"#こたつハム",how:"ひみつのコマンドを入れたら",hint:"コントローラーで、← ← から始まるコマンドを入力してみて",img:"img/sec_kotatsu.jpg"}};
 const TODAY=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const secOpen=x=>!x.from||x.from<=TODAY; // 週ごとに増えるかくしハム（from の日から出てくる）
 const SEC_ALL=Object.values(SECRET).filter(secOpen).sort((a,b)=>a.no-b.no);
