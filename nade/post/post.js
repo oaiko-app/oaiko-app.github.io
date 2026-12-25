@@ -9,7 +9,7 @@ const root=host.attachShadow({mode:'open'}),$=id=>root.getElementById(id);
 const app=!!native,events=new AbortController(),opt={signal:events.signal};
 const scrollTop=()=>{if(app)host.closest('dialog').scrollTop=0;else window.scrollTo(0,0)};
 const poses='walk0 walk1 walk2 walk3 turn1 turn2 peek1 peek2 peek3 rest0 rest1 rest2 rest3 wash1 wash2'.split(' ');
-root.innerHTML=`<style>:host{--ink:#3e3025;--green:#215449;--line:#d8cdb8;--red:#a1412b;--paper:#fffdf6;color:var(--ink);background:#f8f3e9;font:16px/1.6 "Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif}
+root.innerHTML=`<style>:host{--ink:#3e3025;--green:#215449;--line:#d8cdb8;--red:#a1412b;--paper:#fffdf6;color:var(--ink);background:#f8f3e9;font:16px/1.6 var(--device,"Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .wrap{margin:auto;padding:0 24px max(24px,env(safe-area-inset-bottom));max-width:1120px}
@@ -224,7 +224,7 @@ function oval(c,x,y,w,h,col,r=0){
 function path(c,d,col){c.fillStyle=col;c.fill(new Path2D(d))}
 function line(c,d,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(d))}
 function label(c,s,x,y,size,col=ink,max=470){
- c.fillStyle=col;c.font='bold '+size+'px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif';c.textAlign='center';c.fillText(s,x,y,max)
+ c.fillStyle=col;c.font='bold '+size+'px '+(window.oaikoInk||(f=>f))('"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif');c.textAlign='center';c.fillText(s,x,y,max)
 }
 function star(c,x,y,r,col){
  c.save();c.translate(x,y);c.scale(r,r);
