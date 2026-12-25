@@ -184,9 +184,10 @@ if(local){
 const motions='away bath carry curl eat exit peek pivot rest roll side take turn walk wash'.split(' ').flatMap(g=>[0,1,2,3].map(i=>g+i));
 let cells=null;
 function measureSheet(sheet){
- const w=sheet.naturalWidth,h=sheet.naturalHeight;
+ // 大きなシートも、1コマ162pxの写しで輪郭を測る（端末のメモリと時間を使いすぎない）
+ const k=Math.max(1,sheet.naturalWidth/1620),w=Math.round(sheet.naturalWidth/k),h=Math.round(sheet.naturalHeight/k);
  const probe=make(w,h),ctx=probe.getContext('2d');
- ctx.drawImage(sheet,0,0);
+ ctx.drawImage(sheet,0,0,w,h);
  const pixels=ctx.getImageData(0,0,w,h).data;
  probe.width=probe.height=0;
  const parts=Object.create(null);
@@ -204,8 +205,8 @@ function measureSheet(sheet){
   const [L,T,R,B]=art[key][0];
   const unit=Math.sqrt((R-L)*(B-T)/((r-l)*(b-t)));
   const left=Math.max(x0,l-4),top=Math.max(y0,t-4);
-  parts[key]={source:[left,top,Math.min(x1,r+4)-left,Math.min(y1,b+4)-top],
-   cx:(l+r)/2-left,feet:b-top,unit,w:r-l,h:b-t}
+  parts[key]={source:[left*k,top*k,(Math.min(x1,r+4)-left)*k,(Math.min(y1,b+4)-top)*k],
+   cx:((l+r)/2-left)*k,feet:(b-top)*k,unit:unit/k,w:(r-l)*k,h:(b-t)*k}
  }
  return parts
 }
