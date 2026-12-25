@@ -169,7 +169,7 @@ function font(src){
 }
 
 const CSS=`
-:host{display:block;color:${INK};--red:${RED};--deep:${DEEP};--line:#dcc9a6;font:16px/1.7 "Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic UI",sans-serif;-webkit-text-size-adjust:100%}
+:host{display:block;color:${INK};--red:${RED};--deep:${DEEP};--line:#dcc9a6;--text:var(--body,"Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic UI",sans-serif);font:16px/1.7 var(--text);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}[hidden]{display:none!important}
 .all{position:relative;min-height:100%;overflow:hidden;overflow:clip;background:#f1e4cc}
 .wrap{position:relative;margin:auto;max-width:480px;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
@@ -192,6 +192,7 @@ button:active{transform:translateY(1px)}
 
 /* はがき。--u は幅の100分の1 */
 .stage{position:relative;margin:14px auto 0;width:min(100%,calc((100dvh - 236px)/1.48),400px);perspective:1500px;touch-action:none}
+.own .stage{width:min(100%,clamp(236px,calc((100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/1.48),400px))}
 .make .stage{width:min(60%,236px);touch-action:pan-y}
 .flip{position:relative;width:100%;padding-top:148%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.3,.05,.2,1)}
 .flip.back{transform:rotateY(180deg)}.flip.now{transition:none}
@@ -216,7 +217,7 @@ button:active{transform:translateY(1px)}
 .wish,.from,.seal{transition:opacity .7s}
 .from{top:calc(${LAY.from}*var(--u));font-size:calc(3.7*var(--u));color:#ffe2ae}
 .cold .from{color:#d6e5e8}
-.dim{inset:0;background:#141a3a;mix-blend-mode:multiply;opacity:0;transition:opacity 1.1s}
+.dim{inset:0;background:#141a3a;-webkit-mask:linear-gradient(#0000 30%,#000 56%);mask:linear-gradient(#0000 30%,#000 56%);mix-blend-mode:multiply;opacity:0;transition:opacity 1.1s}
 .card[data-s="0"] .night{opacity:1}.card[data-s="1"] .night{opacity:.62}.card[data-s="0"] .dawn,.card[data-s="1"] .dawn,.card[data-s="2"] .dawn{opacity:1}
 .card[data-s="0"] .dim{opacity:.58}.card[data-s="1"] .dim{opacity:.34}.card[data-s="2"] .dim{opacity:.08}
 .card[data-s="0"] .sun{transform:translateY(112%)}.card[data-s="1"] .sun{transform:translateY(74%)}.card[data-s="2"] .sun{transform:translateY(34%)}
@@ -229,6 +230,16 @@ button:active{transform:translateY(1px)}
 @keyframes hop{0%,100%{transform:none}28%{transform:scale(1.055,.93)}62%{transform:translateY(-2.4%) scale(.985,1.025)}}
 .leaf{left:0;top:0;width:calc(var(--w)*var(--u));height:calc(var(--w)*var(--u)*var(--h));background:var(--c);border-radius:var(--q);animation:leaf var(--t) cubic-bezier(.25,.6,.45,1) var(--e) both;z-index:2}
 @keyframes leaf{0%{opacity:0;transform:translate(calc(var(--x)*var(--u)),calc(var(--y)*var(--u))) rotate(0)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x2)*var(--u)),calc(var(--y2)*var(--u))) rotate(var(--r))}}
+
+/* お年玉。ハムの手もとに出てくるポチ袋 */
+.pochi{position:absolute;z-index:4;left:50%;top:calc(97.6*var(--u));width:calc(21.6*var(--u));height:calc(32.8*var(--u));margin-left:calc(-10.8*var(--u));padding:0;min-height:0;border:0;border-radius:calc(.8*var(--u));background:transparent;color:${INK};filter:drop-shadow(0 calc(1*var(--u)) calc(1.6*var(--u)) #2c0b0780);transform-origin:50% 100%;animation:pochi .62s cubic-bezier(.2,.9,.3,1.25) both,sway 2.6s ease-in-out .9s infinite}
+.pochi svg{position:absolute;inset:0;width:100%;height:100%}
+.pochi b{position:absolute;left:0;right:0;top:calc(11.1*var(--u));font:400 calc(5.9*var(--u))/1.1 ${FACE}}.pochi b span{display:block}
+.pochi.open{animation:gone .5s cubic-bezier(.4,0,.7,.4) both;pointer-events:none}
+@keyframes pochi{0%{opacity:0;transform:translateY(calc(12*var(--u))) scale(.3) rotate(-14deg)}40%{opacity:1}100%{transform:none}}
+@keyframes sway{0%,64%,100%{transform:none}72%{transform:rotate(-3deg)}80%{transform:rotate(2.6deg)}88%{transform:rotate(-1.6deg)}}
+@keyframes gone{30%{opacity:1;transform:translateY(calc(-3*var(--u))) scale(1.08)}100%{opacity:0;transform:translateY(calc(-26*var(--u))) scale(.5)}}
+.leaf.seed{background:var(--c) center/contain no-repeat;border-radius:0}
 
 /* あて名の面 */
 .addr{color:${INK}}
@@ -254,8 +265,9 @@ button:active{transform:translateY(1px)}
 /* つくる */
 .label{display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 7px;font-family:${FACE};font-size:18px}
 .mid{align-items:center;margin-top:16px}
-.label small{font:500 14px/1.5 "Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic UI",sans-serif;color:#6d4a34}
+.label small{font:500 14px/1.5 var(--text);color:#6d4a34}
 .kids{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.kids.seven{grid-template-columns:repeat(7,1fr);gap:5px}
 .kids button{position:relative;padding:0;min-height:0;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fbeed6}
 .kids img{position:absolute;left:-30%;top:-14%;width:172%;max-width:none}
 .words{display:flex;flex-wrap:wrap;gap:8px}
@@ -310,19 +322,24 @@ dialog::backdrop{background:#2d160dad}
 .slip dl{margin:14px 0 0;border-top:1px dashed #d9a596;padding-top:10px;display:grid;grid-template-columns:4.6em 1fr;gap:5px 8px;font-size:15px;line-height:1.6}
 .slip dt{font-family:${FACE};color:#a93224}.slip dd{margin:0}
 .all.inapp .top{min-height:52px}
-.envelope{width:132px;margin:10px auto 0;display:block}
-@media (max-width:350px){h1{font-size:22px}.kids{grid-template-columns:repeat(3,1fr)}.kids button{aspect-ratio:1.5}.kids img{left:-10%;top:-30%;width:120%}.rank{font-size:64px}}
-@media (min-width:760px){.wrap{max-width:520px}.make .wrap{max-width:900px;display:grid;grid-template-columns:350px 1fr;gap:0 52px;align-items:start}.make .top,.make .head{grid-column:1/3}.make .left{grid-row:span 2}.make .bar{grid-column:2;position:static;margin:0;padding:14px 0 0}.make .left{position:sticky;top:18px}.make .stage{width:320px}.kids{gap:10px}.stage{width:min(100%,calc((100dvh - 236px)/1.48),420px)}
+@media (max-width:370px){.kids.seven{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:350px){h1{font-size:22px}.kids{grid-template-columns:repeat(3,1fr)}.kids button{aspect-ratio:1.5}.kids img{left:-10%;top:-30%;width:120%}.kids.seven{grid-template-columns:repeat(4,1fr)}.kids.seven button{aspect-ratio:1.2}.rank{font-size:64px}}
+@media (min-width:760px){.wrap{max-width:520px}.make .wrap{max-width:900px;display:grid;grid-template-columns:350px 1fr;gap:0 52px;align-items:start}.make .top,.make .head{grid-column:1/3}.make .left{grid-row:span 2}.make .bar{grid-column:2;position:static;margin:0;padding:14px 0 0}.make .left{position:sticky;top:18px}.make .stage{width:320px}.kids,.kids.seven{gap:10px}.stage{width:min(100%,calc((100dvh - 236px)/1.48),420px)}
  .shrine{background:linear-gradient(#e3eaee,#d5cdc3 46%,#a28b78)}.shrine .bg{left:calc(50% - 380px);right:auto;width:760px;background-position:50% 56%;-webkit-mask:linear-gradient(90deg,#0000,#000 16%,#000 84%,#0000)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.leaf{display:none}}
 `;
+// 梅結びの水引をかけた、白いポチ袋
+const POCHI=(()=>{
+ const ring=(r,w,c)=>[0,1,2,3,4].map(i=>{const a=(i*72-90)*Math.PI/180;return `<circle cx="${(Math.cos(a)*4.5).toFixed(2)}" cy="${(Math.sin(a)*4.5).toFixed(2)}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`}).join('');
+ return `<svg viewBox="0 0 81 123" aria-hidden="true"><rect width="81" height="123" rx="2.4" fill="#fffdf6"/><path d="M0 2.4Q0 0 2.4 0H78.6Q81 0 81 2.4V19L40.5 25 0 19Z" fill="#fbf1dc"/><path d="M0 19 40.5 25 81 19" fill="none" stroke="#e3cfa8" stroke-width=".9"/><g transform="translate(40.5 23.5) scale(1.28)"><path d="M-31.6 -.9H-7M7 -.9H31.6M-31.6 1H-7M7 1H31.6" stroke="#c7392b" stroke-width="1"/><path d="M-31.6 .05H-7M7 .05H31.6" stroke="#dba94f" stroke-width=".7"/>${ring(3.7,1.5,'#c7392b')}${ring(3.7,.5,'#f2d28a')}<circle r="1.5" fill="#dba94f"/></g></svg>`
+})();
 const PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.6" ry="4.6"/><ellipse cx="4.6" cy="11" rx="2.2" ry="2.9"/><ellipse cx="9.3" cy="6.6" rx="2.2" ry="3"/><ellipse cx="14.9" cy="6.6" rx="2.2" ry="3"/><ellipse cx="19.5" cy="11" rx="2.2" ry="2.9"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- 画面の土台 ---------- */
 function open(host,o){
- // o：mode（nenga・mikuji・gantan）、img(姿,品種)、deco{pine,pineCut,jinja,pochi,font}、kind（はじめに選ぶあいさつ）、breed、name、code、today（年-月-日）、saved・save（きょうの番号）、native、go(mode)、close、gift、buzz、chime
+ // o：mode（nenga・mikuji・gantan）、img(姿,品種)、deco{pine,pineCut,jinja,seed,font}、kind（はじめに選ぶあいさつ）、breed、name、code、today（年-月-日）、saved・save（きょうの番号）、native、go(mode)、close、gift、buzz、chime
  let root;const stop=new AbortController(),opt={signal:stop.signal},app=!!o.native;
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
  const today=o.today,md=Number(today.slice(5,7))*100+Number(today.slice(8));
@@ -354,11 +371,12 @@ function open(host,o){
   for(const x of box.children)x.classList.toggle('on',x===im)
  }
  const hop=el=>{const h=$('.ham',el);h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')};
- function leaves(el,cold){ // 梅の花びらと金ぱくが、ひとしきり舞う。寒中お見舞いは雪
+ function leaves(el,cold,seed){ // 梅の花びらと金ぱくが、ひとしきり舞う。寒中お見舞いは雪、お年玉はひまわりの種
   const r=random(Math.floor(performance.now())+1);
   for(let i=0;i<22;i++){
-   const x=r()*100,gold=!cold&&i%4===0,l=document.createElement('i');l.className='leaf';
+   const x=r()*100,gold=!cold&&i%4===0,l=document.createElement('i');l.className=seed?'leaf seed':'leaf';
    const v={'--w':cold?1+r()*1.8:gold?1.7+r():2.4+r()*1.8,'--h':gold||cold?1:.82,'--c':cold?'#fff':gold?GOLD:i%2?'#fff':'#f2a7a8','--q':cold?'50%':gold?'0':'60% 40% 60% 40%/70% 60% 40% 30%','--t':2.6+r()*2.2+'s','--e':r()*.9+'s','--x':x,'--y':-6,'--x2':x+(r()-.5)*46,'--y2':70+r()*62,'--r':(r()*900-450)+'deg'};
+   if(seed)Object.assign(v,{'--w':7+r()*3,'--h':1,'--c':`url("${seed}")`,'--t':1.5+r()*1.1+'s','--e':r()*.45+'s'});
    for(const [k,q] of Object.entries(v))l.style.setProperty(k,q);el.append(l);l.addEventListener('animationend',()=>l.remove(),{once:true})
   }
  }
@@ -371,14 +389,14 @@ function open(host,o){
   hit.addEventListener('pointercancel',()=>{p=null},opt);
   hit.addEventListener('click',e=>{if(e.detail===0)fn(e)},opt)
  }
- const measure=el=>{const f=()=>{if(el.clientWidth)el.style.setProperty('--u',el.clientWidth/100+'px')};f();size?.disconnect();size=new ResizeObserver(f);size.observe(el)};
+ const measure=el=>{const f=()=>{if(el.clientWidth)el.parentElement.style.setProperty('--u',el.clientWidth/100+'px')};f();size?.disconnect();size=new ResizeObserver(f);size.observe(el)};
  const promo=breed=>app?'':`<div class="app"><img src="${o.img('05_cheeks',BREEDS[breed<SHOWN?breed:0])}" alt=""><b>このハムと、くらしてみる</b><small>${ios?'<i>iPhoneアプリ</i>・<i>基本無料</i>・<i>登録なし</i>':'<i>ブラウザでも、</i><i>なでられます</i>'}</small><a class="b go" href="${ios?STORE:'/nade/'}">${ios?'App Storeでみる':'ハムをなでる'}</a></div>`;
 
  /* ---------- 届いた年賀状 ---------- */
  function read(d,own,trial){ // own：アプリの元日。あて名の面はなく、自分のハムが起きる。trial：送る前の見本
   const said=own?['ねむっているみたい。なでて、起こしてね','もう少し、なでて','もうすぐ、初日の出','']:['ねむっているみたい。なでて、起こしてね','もう少し、なでて',d.kind?'もうすぐ、朝':'もうすぐ、初日の出',''];
   const who=NAMES[d.breed],code=pack(d),num=String(parseInt(code.slice(0,4),36)%90000+10000);
-  put(`<div class="wrap read">${topBar()}<h1 tabindex="-1">${own?'年が、あけました':(d.kind?'お便り':'年賀状')+'が、届いています'}</h1>
+  put(`<div class="wrap read ${own?'own':''}">${topBar()}<h1 tabindex="-1">${own?'年が、あけました':(d.kind?'お便り':'年賀状')+'が、届いています'}</h1>
    <div class="stage"><div class="flip ${own?'back now':''}">${own?'':`<div class="addr ${d.kind?'cold':''}"><canvas class="paper"></canvas>
      <div class="zip">${[...String(YEAR)+(d.kind?'115':'101')].map(x=>`<b>${x}</b>`).join('')}</div>
      <div class="stamp"><i><u><img src="${o.img('05_cheeks',BREEDS[d.breed])}" alt=""><small>${YEAR}</small></u></i></div><div class="post"><span>${YEAR}</span><span>${d.kind?'寒中':'1. 1'}</span><span>おあいこ</span></div>${d.kind?'':'<div class="nen">年賀</div>'}
@@ -403,12 +421,20 @@ function open(host,o){
   async function finish(){
    const word=WORDS[d.kind][d.word].replace('\n','');hint.hidden=true;$('h1').textContent=own?'あけまして、おめでとう':d.kind?'ハムからの、お便り':'ハムからの、年賀状';
    const after=$('.after');after.hidden=false;
-   after.innerHTML=own?`<div class="stack">${o.gift?`<img class="envelope" src="${o.deco.pochi}" alt=""><button type="button" class="go" id="gift">お年玉をうけとる</button>`:''}<button type="button" id="draw" ${o.gift?'hidden':''}>ハムみくじをひく</button><button type="button" id="write" ${o.gift?'hidden':''}>年賀状をおくる</button><button type="button" class="quiet" id="home" ${o.gift?'hidden':''}>おへやへ</button></div>`
+   after.innerHTML=own?`<div class="stack">${o.gift?'<button type="button" class="go" id="gift">お年玉をうけとる</button>':''}<button type="button" class="go" id="draw" ${o.gift?'hidden':''}>ハムみくじをひく</button><div class="two" ${o.gift?'hidden':''}><button type="button" id="write">年賀状をおくる</button><button type="button" id="home">おへやへ</button></div></div>`
     :trial?`<div class="stack"><button type="button" class="go" id="post">${d.kind?'このお便りをおくる':'この年賀状をおくる'}</button><button type="button" id="edit">もどって、えらびなおす</button></div>`
     :`<div class="stack"><button type="button" class="go" id="write">${d.kind?'お返事をつくる':'お返しの年賀状をつくる'}</button><div class="two"><button type="button" id="again">もう一度見る</button>${d.kind?'<button type="button" id="pet">ハムをなでる</button>':'<button type="button" id="draw">ハムみくじ</button>'}</div></div>${promo(d.breed)}<p class="note">名前や連絡先は、届いていません。</p>`;
    const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
    on('#post',()=>send(d));on('#edit',()=>make({keep:d}));on('#again',()=>read(d,own));on('#write',()=>o.go?o.go('nenga'):make({breed:mine,kind:d.kind}));on('#draw',()=>o.go?o.go('mikuji'):location.assign('/omikuji/'));on('#pet',()=>location.assign('/nade/'));on('#home',()=>o.close?.());
-   on('#gift',()=>{o.gift();$('#gift').hidden=true;$('.envelope').hidden=true;hint.hidden=false;hint.textContent='種を、50こもらいました';for(const s of ['#draw','#write','#home'])$(s).hidden=false;$('#draw').focus({preventScroll:true})});
+   if(own&&o.gift){
+    const p=document.createElement('button');p.type='button';p.className='pochi';p.tabIndex=-1;p.setAttribute('aria-hidden','true');
+    p.innerHTML=`${POCHI}<b><span>お</span><span>年</span><span>玉</span></b>`;$('.stage').append(p);
+    hint.hidden=false;hint.textContent='お年玉、どうぞ';let got=false;
+    p.onclick=$('#gift').onclick=()=>{ // 1回だけ
+     if(got)return;got=true;o.gift();buzz(24);p.classList.add('open');p.addEventListener('animationend',()=>p.remove(),{once:true});leaves(el,0,o.deco.seed);hop(el);
+     hint.textContent='種を、50こもらいました';$('#gift').hidden=true;$('#draw').hidden=$('.two').hidden=false;$('#draw').focus({preventScroll:true})
+    }
+   }
    if(!own)$('h1').setAttribute('aria-label','ハムからのことば。'+HEAD[d.kind].join('')+'。'+word);
    if(d.beat.length&&!own){ // 送った人がなでた拍を、ハムがまねする
     const row=$('.beat');row.hidden=false;row.innerHTML=d.beat.map(()=>PAW).join('')+'<span>送った人が、なでた拍</span>';await wait(700);
@@ -426,7 +452,7 @@ function open(host,o){
   if(init.keep)Object.assign(d,init.keep);
   put(`<div class="wrap">${topBar()}<div class="head"><h1 tabindex="-1">ハムの年賀状</h1><p class="lead">なでると、初日の出がのぼります。</p></div>
    <div class="left"><div class="stage"><div class="flip"><div class="card"></div></div><button type="button" class="hit" aria-label="ハムをなでて、拍をのせる"></button></div><div class="beat" role="status"></div></div>
-   <div class="right"><div class="label"><span>届ける子</span><small id="who"></small></div><div class="kids" role="group" aria-label="届ける子">${[...own,...BREEDS.keys()].slice(0,own.length+SHOWN).map(i=>`<button type="button" data-b="${i}" aria-label="${NAMES[i]}"><img src="${o.img(i<SHOWN?'wear_haori':'08_welcome',BREEDS[i])}" alt="" loading="lazy"></button>`).join('')}</div>
+   <div class="right"><div class="label"><span>届ける子</span><small id="who"></small></div><div class="kids ${own.length?'seven':''}" role="group" aria-label="届ける子">${[...own,...BREEDS.keys()].slice(0,own.length+SHOWN).map(i=>`<button type="button" data-b="${i}" aria-label="${NAMES[i]}"><img src="${o.img(i<SHOWN?'wear_haori':'08_welcome',BREEDS[i])}" alt="" loading="lazy"></button>`).join('')}</div>
    <div class="label mid"><span>ことば</span><div class="kinds" role="group" aria-label="あいさつ"><button type="button" data-k="0">年賀状</button><button type="button" data-k="1">寒中お見舞い</button></div></div><div class="words" role="group" aria-label="ことば"></div>
    <p class="note">無料・登録なし。名前や連絡先は、届きません。</p>${md>=1225||md<=115?'<button type="button" class="quiet" id="draw">ハムみくじをひく</button>':''}
    </div><div class="bar"><button type="button" class="go" id="send">この年賀状をおくる</button></div></div>`,'make');
