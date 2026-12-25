@@ -407,7 +407,7 @@ function open(host,o){
    <div class="beat" hidden></div><div class="after" hidden></div></div>`,'');
   bye();const flip=$('.flip'),el=$('.card'),hit=$('.hit'),hint=$('.hint'),stage=$('.stage');measure(flip);
   if(!own){const c=$('.addr .paper'),k=Math.min(devicePixelRatio||1,2.5);c.width=flip.clientWidth*k;c.height=c.width*1.48;paper(c.getContext('2d'),c.width,c.height,d.kind)}
-  card(d,el);el.dataset.s=0;
+  el.dataset.s=0;card(d,el); // 先に夜にしておく（あとからだと、できあがりの絵が一瞬見える）
   const poses=['25_doze','02_sit','20_kashige',finalPose(d)];pose(el,poses[0],d.breed);poses.slice(1).forEach(p=>load(o.img(p,BREEDS[d.breed])).catch(()=>{}));
   let step=own?0:-1,busy=false,gone=false;live=()=>{gone=true};
   async function pet(){
