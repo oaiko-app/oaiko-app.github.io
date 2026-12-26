@@ -41,7 +41,6 @@ window.addEventListener('storage',e=>{
  const breed=data.breed;
  restore();
  data.breed=breed;
- wishLabel();
 });
 function persist(){
  if(canSave)try{localStorage.setItem(key,JSON.stringify(data))}catch{canSave=false}
@@ -239,7 +238,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pageshow',e=>{if(!e.persisted)return;
  if(canSave)try{
   if(!localStorage.getItem(key)){location.reload();return}
-  const breed=data.breed;restore();data.breed=breed;wishLabel();
+  const breed=data.breed;restore();data.breed=breed;
  }catch{canSave=false}
  if(!rollover()&&!paused)play(active)});
 const dialog=document.querySelector('dialog');
@@ -275,23 +274,17 @@ $('days').onclick=()=>{
  }
 };
 $('save').onclick=()=>sheet('Come back anytime',canSave?'<p>Bookmark this page and open it in the same browser on this device. '+who()+' will be here.</p><p>On iPhone, tap Share, then Add Bookmark. In a social app, open this page in your usual browser first.</p><p>Private browsing or clearing site data can erase your visits.</p>':'<p>This browser can’t save your visits. Try a regular browser window with site storage turned on.</p>');
-function wishLabel(){
- $('wish').lastChild.textContent=data.wish?'My app preference':'Preview the app';
-}
-function preference(){
- sheet('Oaiko in English','<p>The full app is currently in Japanese. Would you like an English version with daily check-ins and a journal?</p><p>This preference is local. Sending a vote is a separate choice.</p><button id="vote">'+(data.wish?'Remove my answer':'Yes, I’d use it')+'</button><button class="soft" id="later">Back to the room</button>');
- sendInterest();
- $('later').onclick=()=>dialog.close();
- $('vote').onclick=()=>{
-  data.wish=!data.wish;wishLabel();persist();
-  sheet(data.wish?'Preference noted.':'Answer removed.',canSave?'<p>You can change your answer here anytime.</p>':'<p>This answer lasts only while this page is open.</p>');
-  if(data.wish)sendInterest();
- };
-};
 $('about').onclick=()=>{
- sheet('About Oaiko','<p>Oaiko (oh-eye-koh) is about taking care of each other. When you take a sip, your hamster takes one too. Resting counts.</p><p>This English preview keeps your choice, recent moments, motion setting and trial activity on this device only. No account or ads. Optional shared counts are separate.</p><p><a href="mailto:support@oaiko-hamu.com">support@oaiko-hamu.com</a></p><button class="soft" id="clear">Clear this visit history</button>');
+ sheet('About Oaiko','<p>Oaiko (oh-eye-koh) is about taking care of each other. When you take a sip, your hamster takes one too. Resting counts.</p><p>This web room saves your hamster choice, recent moments and motion setting on this device only. No account or ads. Optional shared counts are separate.</p><p><a href="mailto:support@oaiko-hamu.com">support@oaiko-hamu.com</a></p><button class="soft" id="clear">Clear this visit history</button>');
+ if(data.wish){
+  const remove=document.createElement('button');
+  remove.className='soft';
+  remove.textContent='Clear my old English app preference on this device';
+  remove.onclick=()=>{data.wish=false;persist();remove.remove()};
+  $('content').append(remove);
+ }
  $('clear').onclick=()=>{
-  sheet('Start over?','<p>This removes all your friends’ memories, preferences and app interest from this browser.</p><button id="erase">Clear everything</button><button id="cancel" class="soft">Keep my days</button>');
+  sheet('Start over?','<p>This removes all your friends’ memories, preferences and any old app preference from this browser.</p><button id="erase">Clear everything</button><button id="cancel" class="soft">Keep my days</button>');
   $('cancel').onclick=()=>dialog.close();
   $('erase').onclick=()=>{try{localStorage.removeItem(metricKey);localStorage.removeItem(key);location.reload()}catch{sheet('Storage unavailable','<p>Close this page to end your visit.</p>')}};
  };
@@ -350,22 +343,27 @@ async function postcard(b,action,story=false){
  }catch{status.textContent='Couldn’t make the image. You can still copy the caption.'}
 }
 $('card').onclick=()=>{rollover();postcard(data.breed,data.history[currentDay]?.[data.breed]?.at(-1))};
+function showStore(){
+ dialog.close();
+ document.getElementById('os-region')?.focus();
+ document.getElementById('oaiko-store').scrollIntoView({block:'center'});
+}
 $('wish').onclick=()=>{
  const name=who();
- sheet('Life with '+name,'<div class="sample"><small>ENGLISH APP CONCEPT</small><img alt="" src="'+path('20_kashige.webp')+'"><b>How’s your day going?</b><div class="switches"><button id="slow" aria-pressed="false">Low energy</button><button id="bright" aria-pressed="false">Pretty good</button></div><p id="reply" aria-live="polite">Try a check-in. Your choice won’t be saved.</p></div><button class="soft" id="month">Peek at day 30</button><p>The app is currently available in Japanese. This is a sample.</p><button id="interest">'+(data.wish?'My app preference':'I’d like an English app')+'</button>');
+ sheet('Life with '+name,'<div class="sample"><small>SAMPLE CHECK-IN</small><img alt="" src="'+path('20_kashige.webp')+'"><b>How’s your day going?</b><div class="switches"><button id="slow" aria-pressed="false">Low energy</button><button id="bright" aria-pressed="false">Pretty good</button></div><p id="reply" aria-live="polite">Try a check-in. Your choice won’t be saved.</p></div><button class="soft" id="month">Peek at day 30</button><button id="interest">Find Oaiko for iPhone</button>');
  for(const k of ['slow','bright'])$(k).onclick=()=>{
   for(const n of ['slow','bright'])$(n).setAttribute('aria-pressed',String(k===n));
   dialog.querySelector('.sample img').src=path(k==='slow'?'03_sleep.webp':'04_eat.webp');
   $('reply').textContent=k==='slow'?name+' curls up beside you. “We can just be here.”':name+' grabs a seed. “Snack break together?”';
  };
- $('interest').onclick=preference;
+ $('interest').onclick=showStore;
  $('month').onclick=()=>{
-  sheet('A guide to me','<div class="sample"><small>DAY 30 · EXAMPLE</small><img alt="" src="'+path('02_sit.webp')+'"><b>My favorite little pause</b><p>“On busy days I like to sit by the window with '+name+' and a glass of water.”</p></div><p>In the app, your check-ins and journal entries help you notice your own patterns. This example is fictional.</p><button id="back">Back to the check-in</button><button class="soft" id="interest">English app preference</button>');
-  $('back').onclick=$('wish').onclick;$('interest').onclick=preference;
+  sheet('A guide to me','<div class="sample"><small>DAY 30 · EXAMPLE</small><img alt="" src="'+path('02_sit.webp')+'"><b>My favorite little pause</b><p>“On busy days I like to sit by the window with '+name+' and a glass of water.”</p></div><p>In the app, your check-ins and journal entries help you notice your own patterns. This example is fictional.</p><button id="back">Back to the check-in</button><button class="soft" id="interest">Find Oaiko for iPhone</button>');
+  $('back').onclick=$('wish').onclick;$('interest').onclick=showStore;
  };
 };
 if(firstVisit&&/^#visit-(pearl|robo|kinkuma)$/.test(location.hash))data.breed=location.hash.slice(7);
-wishLabel();enter();
+enter();
 
 
 // 英語の部屋だけ。各項目ごとに別の乱数を作り、同じ操作の再送だけをまとめる。
@@ -382,7 +380,7 @@ const pending=new Set();
 async function countEvent(event){
  if(!onlineRoom||!canSave||pending.has(event))return false;
  const m=readMetrics(),d=jstDay();
- if(event!=='wish'&&!m.joined)return false;
+ if(!m.joined)return false;
  if(m[event]?.sent)return true;
  if(m[event]?.d!==d)m[event]={d,id:crypto.randomUUID().replaceAll('-','')};
  if(!writeMetrics(m))return false;
@@ -418,19 +416,4 @@ $('counts').onclick=()=>{
   dialog.close();
  };
 };
-function sendInterest(){
- if(!onlineRoom)return;
- const done=!!readMetrics().wish?.sent;
- const btn=document.createElement('button');
- btn.id='sendWish';btn.disabled=done;
- btn.textContent=done?'Vote already sent':'Send one vote';
- $('content').insertAdjacentHTML('beforeend','<p>Optional. Send one vote for an English app. Cloudflare processes the request. A random receipt expires after 30 days. The public total cannot be undone. No email or activity sharing required.</p>');
- $('content').append(btn);
- btn.onclick=async()=>{
-  btn.disabled=true;
-  const ok=await countEvent('wish');
-  btn.textContent=ok?'Vote sent. Thank you!':'Not sent. Try again';
-  btn.disabled=ok;
- };
-}
 measure();

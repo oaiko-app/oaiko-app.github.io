@@ -165,7 +165,7 @@ if(local){
   $('visit').querySelector('p').textContent=local.pet;
   const links=$('visit').querySelectorAll('a');
   links[0].href='/world/';links[0].textContent='Web · Oaiko';links[1].textContent='iPhone · Oaiko';
-  links[1].href='https://apps.apple.com/app/id6836835986';
+  links[1].href='/store/?lang='+encodeURIComponent(lang.code);
  }
  host.lang=lang.code;host.dir=lang.code==='ar'?'rtl':'ltr';
  const style=document.createElement('style');

@@ -1,0 +1,16 @@
+#oaiko-store{box-sizing:border-box;max-width:100%;width:620px;margin:14px auto 24px;padding:clamp(16px,4vw,26px);color:#472d20;background:#fffdf7;border:1px solid #e6d7bf;border-radius:24px;font:650 17px/1.5 Nunito,system-ui,sans-serif;overflow-wrap:anywhere;text-align:start}
+#oaiko-store *{box-sizing:border-box}
+#oaiko-store .os-name{display:flex;align-items:center;gap:14px}
+#oaiko-store img{display:block;border-radius:14px;flex-shrink:0}
+#oaiko-store h2{font:850 22px/1.25 Nunito,system-ui,sans-serif;margin:0;text-wrap:balance;letter-spacing:normal}
+#oaiko-store p{margin:12px 0 16px}
+#oaiko-store label{font-weight:800;display:block;margin-bottom:6px}
+#oaiko-store .os-actions{display:flex;flex-wrap:wrap;gap:10px}
+#oaiko-store select,#oaiko-store a{display:block;flex:1 1 205px;min-width:0;max-width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:800;padding:11px 12px;border-radius:14px;cursor:pointer}
+#oaiko-store select{border:1.5px solid #977964;background:#fffdf7;color:inherit;width:100%;text-overflow:ellipsis}
+#oaiko-store a{background:#205849;color:#fff;text-decoration:none;text-align:center;align-content:center}
+#oaiko-store [hidden]{display:none}
+#oaiko-store #os-hint{font-size:16px;color:#67503c;margin:10px 0 0}
+#oaiko-store a.os-play{margin-top:6px;color:#205849;text-decoration:underline;text-underline-offset:4px;background:transparent}
+#oaiko-store :focus-visible{outline:3px solid #b0491a;outline-offset:3px}
+#oaiko-store .os-open:hover{background:#173e35}
