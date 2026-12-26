@@ -1,0 +1,314 @@
+(()=>{
+const poses='away bath carry curl eat exit peek pivot rest roll side take turn walk wash'.split(' ').flatMap(g=>[0,1,2,3].map(i=>g+i));
+const cache=new Map();
+function image(path){
+ if(cache.has(path))return cache.get(path);
+ const promise=new Promise((resolve,reject)=>{
+  const pic=new Image();pic.onload=()=>resolve(pic);pic.onerror=reject;pic.src=path
+ });
+ if(cache.size>=18)cache.delete(cache.keys().next().value);cache.set(path,promise);promise.catch(()=>cache.delete(path));return promise
+}
+async function animal(breed,keys,pen){
+ const path='/nade/post/',single=breed==='kinkuma';
+ const frames={};
+ await Promise.all(keys.map(async key=>{
+  const solo=single||key==='hello';
+  const pic=await image(path+(key==='hello'?'welcome/'+breed:single?'life/'+key:'life-breeds/'+breed)+'.webp');
+  const i=poses.indexOf(key),w=pic.naturalWidth/(solo?1:10),h=pic.naturalHeight/(solo?1:6);
+  const x=solo?0:i%10*w,y=solo?0:Math.floor(i/10)*h;
+  const probe=document.createElement('canvas');probe.width=144;probe.height=144;
+  const ctx=probe.getContext('2d');ctx.drawImage(pic,x,y,w,h,0,0,144,144);
+  const px=ctx.getImageData(0,0,144,144).data;
+  let l=144,t=144,r=0,b=0;
+  for(let j=0;j<144;j++)for(let k=0;k<144;k++)if(px[(j*144+k)*4+3]>96){
+   l=Math.min(l,k);t=Math.min(t,j);r=Math.max(r,k+1);b=Math.max(b,j+1)
+  }
+  if(r<=l||b<=t)throw Error('輪郭を読み取れません');
+  const cx=(l+r)/288,feet=b/144;
+  frames[key]=(at,floor,width,reverse=false)=>{
+   const scale=Math.min(width/(w*(r-l)/144),(floor-32)/(h*(b-t)/144));
+   pen.save();pen.translate(at,floor);if(reverse)pen.scale(-1,1);
+   pen.fillStyle='#40210745';pen.beginPath();pen.ellipse(0,0,width*.45,width*.055,0,0,Math.PI*2);pen.fill();
+   pen.drawImage(pic,x,y,w,h,-cx*w*scale,-feet*h*scale,w*scale,h*scale);pen.restore()
+  }
+  probe.width=probe.height=0
+ }));
+ return frames
+}
+
+const breeds='kinkuma black campbell cream djungarian longhair normal panda pearl robo satin'.split(' ');
+async function scene(canvas,left,right,kind,current){
+ const pen=canvas.getContext('2d'), seed=kind==='seed',rest=kind==='rest';
+ const posesFor=group=>[0,1,2,3].map(n=>group+n);
+ const steps=rest?posesFor('curl'):seed?posesFor('take'):['turn1','turn2','peek3','hello'];
+ const load=(s,extra)=>animal(breeds.includes(s)?s:'kinkuma',['peek3',...steps,...extra],pen);
+ const [a,b,bg]=await Promise.all([load(left,[]),load(right,seed?posesFor('eat'):[]),image('ed/bg_'+(rest?'night':seed?'cafe':'flowers')+'.jpg')]);
+ if(!current())return;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches, start=performance.now();
+ function draw(now){
+  if(!current())return;
+  const t=still?1:Math.min(1,(now-start)/1800),u=Math.min(1,t*2),s=(1-Math.cos(Math.PI*u))/2;
+  const scale=Math.max(680/bg.width,382/bg.height);
+  pen.drawImage(bg,(680-bg.width*scale)/2,(382-bg.height*scale)*.68,bg.width*scale,bg.height*scale);
+  const key=v=>v<0?'peek3':steps[Math.min(3,Math.floor(v*4))];
+  const bounce=!seed&&!rest?Math.sin(Math.PI*s)*18:0;
+  if(!seed&&!rest){
+   const pose=t<.45?key(t*1.62):'hello';
+   a[pose](170+s*54,338-bounce,238);
+   b[pose](510-s*54,338-bounce,238,true)
+  }else{
+  a[seed&&t>.55?'peek3':key((t-.08)*2)](170+s*45,338-bounce,246);
+  b[seed&&t>.52?'eat'+Math.min(3,Math.floor((t-.52)*8)):key((t-.18)*2)](510-s*45,344-bounce,247,true);
+  }
+  if(seed&&t<.72){
+   const v=Math.min(1,Math.max(0,(t-.16)*2));
+   pen.save();pen.translate(248+176*v,230-96*Math.sin(v*Math.PI));pen.rotate(v*4);
+   pen.fillStyle='#573b29';pen.beginPath();pen.ellipse(0,0,12,22,0,0,Math.PI*2);pen.fill();
+   pen.fillStyle='#f8deb1';pen.beginPath();pen.ellipse(0,0,4,22,0,0,Math.PI*2);pen.fill();pen.restore()
+  }
+  if(s>.6){
+   pen.save();pen.translate(340,120-42*s);pen.globalAlpha=Math.min(1,(s-.6)*3);
+   pen.fillStyle=rest?'#ffedb9':'#a93741';pen.strokeStyle='#fff7e3';pen.lineWidth=4;
+   pen.beginPath();pen.moveTo(0,24);pen.bezierCurveTo(-61,-10,-16,-39,0,-15);pen.bezierCurveTo(16,-39,61,-10,0,24);pen.stroke();pen.fill();pen.restore()
+  }
+  if(t<1)requestAnimationFrame(draw)
+ }
+ draw(start)
+}
+'use strict';
+// 旧版のいいねと共通で一投稿に一回。外へ送るのは投稿番号と定型のしぐさだけ。
+window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
+ const $=s=>document.querySelector(s), lang=document.documentElement.lang;
+ const words=()=>window.oaikoCircle(lang), w=words();
+ let appPort=null,appSeen={};
+ const receipts=new Map();
+ const nodes=new Map(),pending=new Set(), gone=new Set(), mine=new Set();
+ const ownIds=()=>[...mine].filter(k=>!gone.has(k));
+ const valid=id=>typeof id==='string'&&/^[a-z0-9]{4,24}$/.test(id);
+ const addIds=a=>{if(Array.isArray(a))for(const id of a)if(valid(id)&&!gone.has(id))mine.add(id)};
+ addIds(store.get('mkPosts',[])); addIds(store.get('myGallery',[]));
+ const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el};
+ function btn(t,op,cls){const el=make('button',t,cls);el.type='button';el.onclick=op;return el}
+ async function request(path,data){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
+  try{
+   const r=await fetch(api+path,{signal:c.signal,cache:'no-store',...(data?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{})});
+   if(!r.ok)throw Error('通信失敗');
+   return await r.json()
+  }finally{clearTimeout(timer)}
+ }
+ const enter=btn(w.mine,()=>inbox(),'friendEntry');enter.id='mineOpen';
+ $('#galSort').before(enter);
+ function sheet(title){
+  const d=make('dialog',null,'friendsSheet'), head=make('header'), h=make('h2',title);
+  d.setAttribute('aria-label',title);d.dir=lang==='ar'?'rtl':'ltr';
+  const close=btn('×',()=>d.close(),'frClose'); close.setAttribute('aria-label',w.close);
+  head.append(h,close);d.append(head);
+  document.body.append(d); d.onclose=()=>d.remove(); d.showModal();
+  return d
+ }
+ const typeList=['paw','seed','rest'];
+ function renderLike(id){
+  for(const b of document.querySelectorAll('[data-lk="'+id+'"],#galView[data-post="'+id+'"] .gvl')){
+   const on=gal.liked.has(id);
+   b.classList.toggle('on',on);b.disabled=on||pending.has(id)||mine.has(id);
+   b.setAttribute('aria-pressed',String(on));
+   const count=b.querySelector('b');
+   if(count)count.textContent=String(nodes.get(id)?.lk||0)
+  }
+ }
+ async function like(id,gesture){
+  if(!valid(id)||pending.has(id)||mine.has(id)||gal.liked.has(id)||gone.has(id))return;
+  pending.add(id);renderLike(id);
+  try{
+   const data=await request('/like',{id,gesture});
+   if(data.ok!==true)throw Error('受付不可');
+   gal.liked.add(id);store.set('galLiked',[...gal.liked].slice(-300));
+   const x=nodes.get(id);if(x&&!data.dup)x.lk=(x.lk||0)+1;
+   haptic('light');
+   const action=$('#galView[data-post="'+id+'"] .frPlay');
+   if(action){action.disabled=true;action.textContent=w.already}
+   $('.gi[data-id="'+id+'"] .frPlay')?.remove();
+   return data.dup?w.already:w.sent
+  }catch{if(gesture==='heart')toast(w.fail);return null}
+  finally{pending.delete(id);renderLike(id)}
+ }
+ function viewer(v,id){
+  v.dataset.post=id;
+  const action=v.querySelector('.frPlay')||btn('',null,'frPlay');
+  v.querySelector('.gvb').before(action);
+  action.disabled=!mine.has(id)&&gal.liked.has(id);
+  action.textContent=mine.has(id)?w.mine:action.disabled?w.already:w.play;
+  action.onclick=()=>mine.has(id)?inbox():play(nodes.get(id));
+  v.inert=false;renderLike(id)
+ }
+ function cards(items,reset){
+  if(reset)nodes.clear();
+  for(const x of items){
+   nodes.set(x.id,x);renderLike(x.id);
+   const img=$('.gi[data-id="'+x.id+'"] img');
+   if(!img)continue;
+   img.tabIndex=0;img.setAttribute('role','button');
+   img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+   if(!mine.has(x.id)&&!gal.liked.has(x.id)){
+    img.parentElement.append(btn(w.play,()=>play(x),'frPlay'))
+   }
+  }
+ }
+ function play(post,replay){
+  if(!post)return;
+  const d=sheet(replay?w.likes:w.play),canvas=make('canvas'), choice=make('div',null,'frChoices'), status=make('p');
+  status.setAttribute('role','status');canvas.width=680;canvas.height=382;canvas.setAttribute('role','img');
+  d.append(canvas,status,choice);
+  let value,seq=0;
+  const send=btn(w.send,async()=>{
+   send.disabled=true;
+   choice.inert=true;
+   const result=await like(post.id,value);
+   if(!d.open)return;
+   choice.inert=false;
+   if(!result){status.textContent=gal.liked.has(post.id)?w.already:w.fail;send.disabled=gal.liked.has(post.id);return}
+   choice.hidden=true;status.textContent=result;send.textContent=w.close;send.onclick=()=>d.close();send.disabled=false;send.focus()
+  },'frSend');
+  if(!replay)d.append(send);
+  const select=k=>{
+   const ticket=++seq;value=k;
+   send.disabled=true;
+   for(const b of choice.children)b.setAttribute('aria-pressed',String(b.dataset.gesture===k));
+   canvas.setAttribute('aria-label',w[k]);status.textContent=w.loading;
+   // リプレイの相手は匿名の訪問役。送信者の種類・名前・画像は保存しない。
+   const guest=replay?(post.sp==='kinkuma'?'robo':'kinkuma'):breed();
+   scene(canvas,guest,post.sp,k,()=>ticket===seq&&d.open).then(()=>{
+    if(ticket!==seq||!d.open)return;
+    status.textContent=replay?w[k]:w.invite;send.disabled=gal.liked.has(post.id)
+   }).catch(()=>{if(ticket===seq)status.textContent=w.fail})
+  };
+  for(const k of replay?[replay]:typeList){
+   const b=btn(replay?w.retry:w[k],()=>select(k));b.dataset.gesture=k;choice.append(b)
+  }
+  select(replay||'paw')
+ }
+ function remember(id,rid,a,th){
+  if(!valid(id))return;
+  mine.add(id);
+  store.set('myGallery',[...new Set([...store.get('myGallery',[]),id])].slice(-200));
+  if(/^[a-f0-9]{32}$/.test(rid)){
+   const receipt={rid,a,th:th||''};
+   receipts.set(id,receipt);
+   store.set('mine_'+id,receipt);
+   appPort?.postMessage({id,...receipt})
+  }
+  toApp({t:'posted',id})
+ }
+ function forget(id){
+  gone.add(id);mine.delete(id);nodes.delete(id);receipts.delete(id);
+  for(const key of ['myGallery','mkPosts'])store.set(key,store.get(key,[]).filter(x=>x!==id));
+  try{
+   localStorage.removeItem('oaiko_mine_'+id);
+   for(const key of Object.keys(localStorage).filter(k=>k.startsWith('oaiko_card_receipt_'))){
+    try{if(JSON.parse(localStorage.getItem(key))?.id===id)localStorage.removeItem(key)}catch{}
+   }
+  }catch{}
+  toApp({t:'withdrawn',id});
+  if($('#galView')?.dataset.post===id)$('#galView .gvx').click();
+  $('.gi[data-id="'+id+'"]')?.remove();reload()
+ }
+ async function inbox(){
+  if($('.frInbox[open]'))return;
+  const d=sheet(w.mine);d.classList.add('frInbox');
+  const body=make('div',w.loading,'frPosts');body.setAttribute('aria-live','polite');d.append(body);
+  const ids=ownIds().reverse(), seen=store.get('circleSeen',{})||{}, rows=[];
+  try{
+   for(let i=0;i<ids.length;i+=30){
+    const part=ids.slice(i,i+30);
+    const result=await request('/list?ids='+part.join(','));
+    if(!Array.isArray(result.items))throw Error('読込失敗');
+    rows.push(...result.items.filter(p=>part.includes(p.id)&&!gone.has(p.id)));
+    if(!d.open)return
+   }
+  }catch{body.textContent=w.fail;body.append(btn(w.retry,()=>{d.close();inbox()}));return}
+  body.replaceChildren();
+  const counts={}, map=new Map(rows.map(p=>[p.id,p]));
+  const unread=p=>Math.max(0,(p.lk||0)-Math.max(seen[p.id]||0,appSeen[p.id]||0));
+  const ordered=ids.map(id=>map.get(id)||{id,hidden:true}).sort((a,b)=>unread(b)-unread(a));
+  const news=ordered.reduce((n,p)=>n+unread(p),0);
+  if(news){const note=make('strong',w.fresh+'  +'+news,'frFresh');body.append(note);haptic('medium')}
+  for(const p of ordered){
+   const row=make('article'), pic=make('img'), info=make('div'), n=unread(p);
+   pic.loading='lazy';pic.src=p.hidden?'keepsake/kinkuma0.webp':api+'/img/'+p.id;pic.alt=p.n||'';
+   if(p.hidden)info.append(make('b','#'+p.id.slice(-6)));
+   else info.append(make('b',p.n||''),make('p',w.likes+' '+(p.lk||0)+(n?'  (+'+n+')':'')));
+   for(const k of typeList)if(p.rx?.[k]>0)info.append(btn(w[k]+' × '+p.rx[k],()=>play(p,k),'frReplay'));
+   row.append(pic,info);
+   const receipt=receipts.get(p.id)||store.get('mine_'+p.id,null);
+   if(receipt?.rid){
+    const remove=btn(w.remove,()=>{
+     const confirm=sheet(w.confirm), err=make('p');
+     err.setAttribute('role','alert');
+     const yes=btn(w.remove,async()=>{
+      yes.disabled=true;
+      try{
+       const {withdrawn}=await request('/withdraw',{id:p.id,a:receipt.a,rid:receipt.rid});
+       if(!withdrawn)throw Error('取り下げ未完了');
+       confirm.close();forget(p.id);row.remove();
+       body.querySelector('.frFresh')?.remove();
+       if(!body.querySelector('article'))body.textContent=w.empty;
+       if(d.open)d.querySelector('button').focus()
+      }catch{yes.disabled=false;err.textContent=w.fail}
+     },'frRemove');
+     confirm.append(err,btn(w.cancel,()=>confirm.close()),yes)
+    },'frRemove');
+    info.append(remove)
+   }else{
+    const a=make('a',w.help);a.href='mailto:support@oaiko-hamu.com?subject=Oaiko%20'+p.id;
+    info.append(make('p',w.old),a)
+   }
+   seen[p.id]=Math.max(seen[p.id]||0,p.lk||0);counts[p.id]=p.lk||0;
+   body.append(row)
+  }
+  if(!ordered.length)body.textContent=w.empty;
+  store.set('circleSeen',seen);enter.textContent=w.mine;
+  toApp({t:'mineSeen',counts})
+ }
+ function theme(t){
+  const state=words(),wrap=$('#galTheme'), active=gal.th===t.id;
+  if(gal.th&&!active&&gal.th!==state.prior)gal.th='';
+  const end=new Date(t.to+'T00:00:00Z');
+  const label=wrap.querySelector('small');
+  if(label){
+   const when=end.toLocaleDateString(lang,{month:'short',day:'numeric',timeZone:'UTC'});
+   label.textContent=label.textContent.replace(/\d{1,2}\/\d{1,2}/,()=>when)
+  }
+  const only=$('#thOnly');only.setAttribute('aria-pressed',String(active));
+  const filter=id=>{gal.focus=null;gal.th=gal.th===id?'':id;reload()};
+  only.onclick=()=>filter(t.id);
+  if(state.prior){
+   const prior=btn(w.previous,()=>filter(state.prior),'t');
+   prior.id='thPrior';prior.setAttribute('aria-pressed',String(gal.th===state.prior));wrap.append(prior)
+  }
+  if(ownIds().some(id=>(receipts.get(id)||store.get('mine_'+id,null))?.th===t.id))wrap.querySelector('div').append(make('strong',w.joined));
+ }
+ if(inApp){
+  addEventListener('message',e=>{
+   if(e.source!==parent||e.data?.src!=='app'||e.data.t!=='friendIds')return;
+   addIds(e.data.ids);
+   appSeen=e.data.seen||{};
+   // 受付の返送はアプリが渡した専用の通信口だけ。保存済みの番号を親へ送り返さない。
+   if(e.ports[0]&&['null','file://','https://local.test'].includes(e.origin))appPort=e.ports[0];
+   if(Array.isArray(e.data.receipts))for(const pair of e.data.receipts.slice(-300)){
+    if(!Array.isArray(pair))continue;
+    const [id,r]=pair;
+    if(valid(id)&&/^[a-f0-9]{32}$/.test(r?.rid)&&/^[a-z0-9]{12,32}$/.test(r?.a)){
+     receipts.set(id,r);mine.add(id)
+    }
+   }
+   for(const id of mine){renderLike(id);$('.gi[data-id="'+id+'"] .frPlay')?.remove()}
+   if(e.data.unread)enter.textContent=w.mine+'  ·  '+w.fresh;
+   if(e.data.open)inbox()
+  });
+  toApp({t:'friendsReady'})
+ }
+ return {like,viewer,cards,remember,theme,visible:x=>valid(x.id)&&!gone.has(x.id)}
+};
+
+})();

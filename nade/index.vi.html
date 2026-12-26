@@ -399,7 +399,8 @@
 #worldHelp output{font-size:15px;text-align:end}
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
-#tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style></head>
+#tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css">
+</head>
 <body>
 <noscript><p style="padding:24px;font:16px sans-serif;color:#3b2a20;background:#fbf5ec">Bật JavaScript để vuốt ve bé hamster trên trang này nhé.</p></noscript>
 <div id="bgblur"></div>
@@ -565,6 +566,8 @@
   addEventListener("unhandledrejection",function(e){ var r=e.reason; send("rej: "+(r&&r.message||r),r&&r.stack&&String(r.stack).split("\n")[1]); });
 })();
 </script>
+<script src="circle.js"></script>
+<script src="friends.js"></script>
 <script>
 {
 // アプリ（おあいこ）で選べる種類と同じにする（ウェブとアプリで、会える子をそろえる）
@@ -1882,7 +1885,7 @@ function openDlg(el,opener,onClose){ closeDlg(true); DLG={el,opener,onClose};
   [...app.children,...[...document.body.children].filter(x=>x!==app)].forEach(x=>{ if(x!==el&&!x.contains(el)&&x.tagName!=="SCRIPT") x.inert=true; });
   setTimeout(()=>{ if(DLG&&DLG.el===el){ const f=focusables(el)[0]; if(f) f.focus({preventScroll:true}); else { el.tabIndex=-1; el.focus({preventScroll:true}); } } },40); }
 function closeDlg(silent){ if(!DLG) return; const d=DLG; DLG=null; document.querySelectorAll("[inert]").forEach(x=>x.inert=false); if(d.opener&&!silent&&d.opener.isConnected) d.opener.focus({preventScroll:true}); }
-addEventListener("keydown",e=>{ if(!DLG) return;
+addEventListener("keydown",e=>{ if(!DLG||document.querySelector('#galView:not([hidden]),dialog[open],html.edopen')) return;
   if(e.key==="Escape"){ e.preventDefault(); const f=DLG.onClose; f?f():closeDlg(); return; }
   if(e.key==="Tab"){ const L=focusables(DLG.el); if(!L.length){ e.preventDefault(); return; } const a=document.activeElement, i=L.indexOf(a);
     if(e.shiftKey&&(i<=0)){ e.preventDefault(); L[L.length-1].focus(); } else if(!e.shiftKey&&(i===-1||i===L.length-1)){ e.preventDefault(); L[0].focus(); } } });
@@ -2186,7 +2189,7 @@ function openMk(tab){ if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=fa
   $("#mkPrev").removeAttribute("src"); snapCard(sn=>{ mk.snap=sn; mkRender(); }); }
 function closeMk(){ closeDlg(); $("#mk").hidden=true; document.documentElement.classList.remove("galonly"); if(GAL_ONLY){ GAL_ONLY=false; save(); toApp({t:"close"}); } }
 function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",String(!g)); $("#tabGal").setAttribute("aria-selected",String(g)); $("#mkPane").hidden=g; $("#galPane").hidden=!g; $("#mk").classList.toggle("galmode",g); if(g){ track("gal_open"); renderTheme(); galLoad(true); setTimeout(()=>$("#tabGal").focus({preventScroll:true}),80); } }
-$("#tabMk").onclick=()=>{ closeMk(); openEd(); }; $("#tabGal").onclick=()=>setTab("gal"); $("#galMake").onclick=()=>{ closeMk(); openEd(); };
+$("#tabMk").onclick=()=>{ openEd(); }; $("#tabGal").onclick=()=>setTab("gal"); $("#galMake").onclick=()=>{ openEd(); };
 $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); $("#mkClose").onclick=closeMk; $("#mkX").onclick=closeMk;
 // うちの子カード v2（エディタ）。はじめて開くときだけ読みこむ
 let edLoading=null,edCSS=null;
@@ -2240,13 +2243,14 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     const r=await fetch(GAL_URL+"/receipt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({a:GAL_UID,rid})});
     if(!r.ok)throw Error();
     const data=await r.json();
-    if(data.id)rememberPost(data.id);
+    if(data.id)rememberPost(data.id,rid);
     return data;
   };
-  function rememberPost(id){
+  function rememberPost(id,rid,th){
+    friends?.remember(id,rid,GAL_UID,th);
     const ids=store.get("mkPosts",[]);
     if(ids.includes(id))return;
-    store.set("mkPosts",ids.concat(id).slice(-20));toApp({t:"posted",id});
+    store.set("mkPosts",ids.concat(id).slice(-20));if(!friends)toApp({t:"posted",id});
   }
   ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:o.anonymous?"Oaiko":life.name||"Bé nhà mình",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
     if(!await confirmPost()) return {msg:"Đã hủy đăng"};
@@ -2258,10 +2262,11 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){
         if(!d.existing){track("post");if(P.th)track("theme_join");flushEv();}
-        rememberPost(d.id);haptic("medium");return {id:d.id};
+        rememberPost(d.id,rid,P.th);haptic("medium");return {id:d.id};
       }
       if(!d.error||r.status>=500)return {unknown:true};
       return {msg:d.error==="photo"?"Ảnh có thể để lộ khuôn mặt, địa chỉ hoặc thông tin riêng tư khác. Bạn thử ảnh khác nhé":d.error==="ng"?"Có vẻ trên thiệp có từ không được phép đăng":d.error==="limit"?"Hôm nay bạn đã đăng 10 lần rồi. Hẹn ngày mai nhé":"Chưa đăng được. Bạn đợi một chút rồi thử lại nhé"}; }catch(e){ return {unknown:true,msg:"Chưa rõ thiệp đã được đăng chưa. Bạn kiểm tra Thư viện chung trước khi gửi lại nhé"}; } };
+  ED.onClose=()=>{if(!$("#mk").hidden){openDlg($("#mk"),$("#mkBtnTop"),closeMk);renderTheme();galLoad(true)}};
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
   if(PRINT_ONLY){
     if(!finishedPoster||!ED.preview){toApp({t:"close"});return}
@@ -2345,37 +2350,43 @@ const THEMES=[
   {id:"oyatsu",from:"2026-12-04",to:"2026-12-10",name:"Giờ ăn vặt",tag:"#おやつハム",hint:"Thêm dâu tây hay bánh kem nhé"},
   {id:"xmas",from:"2026-12-11",to:"2026-12-25",name:"Giáng sinh của bé nhà mình",tag:"#クリスマスハム",hint:"Thử nền tiệc tùng hay vương miện nhé"},
   {id:"oshogatsu",from:"2026-12-26",to:"2027-01-07",name:"Bé đón giao thừa và năm mới",tag:"#お正月ハム",hint:"Gói gọn mục tiêu năm nay trong vài chữ"}];
-function curTheme(){ return THEMES.find(t=>t.from<=TODAY&&TODAY<=t.to)||null; }
+function curTheme(){ const w=window.oaikoCircle?.(document.documentElement.lang), day=w?.today||TODAY; return w?.theme||THEMES.find(t=>t.from<=day&&day<=t.to)||null; }
 function renderTheme(){ const t=curTheme(), el=$("#galTheme"); if(!el) return; el.hidden=!t; if(!t) return; const md=d=>{ const [,m,dd]=d.split("-"); return `${+m}/${+dd}`; };
   el.innerHTML=`<div><small>Chủ đề tuần này (đến ${md(t.to)})</small><b>${esc(t.name)}</b><span>${esc(t.hint)}</span></div><button type="button" class="t" id="thJoin">Tham gia</button><button type="button" class="t" id="thOnly" aria-pressed="${gal.th?"true":"false"}">Bài theo chủ đề</button>`;
-  $("#thJoin").onclick=()=>{ gal.joinTh=true; openEd(); }; $("#thOnly").onclick=()=>{ gal.th=gal.th?"":t.id; galLoad(true); renderTheme(); }; }
+  $("#thJoin").onclick=()=>{ gal.joinTh=true; openEd(); }; $("#thOnly").onclick=()=>{ gal.th=gal.th?"":t.id; galLoad(true); renderTheme(); }; friends?.theme(t); }
 // みんなのハム
 const GAL_UID=(()=>{ let u=store.get("galUid",""); if(!/^[a-z0-9]{12,32}$/.test(u)){ u=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,20); store.set("galUid",u); } return u; })();
 const galHide=new Set(store.get("galHide",[])), galBlock=new Set(store.get("galBlock",[]));
 let GAL_ONLY=INAPP&&Q.get("gal")==="1"; // アプリのホームから「みんなのハム」だけ見にきたとき：とじたらアプリにもどる
 const gal={s:"new",next:0,busy:false,focus:Q.get("g")||null,liked:new Set(store.get("galLiked",[]))};
-async function galLoad(reset){ if(gal.busy) return; gal.busy=true; const grid=$("#galGrid");
-  if(reset){ gal.next=0; if(!grid.querySelector(".gi")) grid.innerHTML=`<p class="note" role="status">Đang tải thiệp…</p>`; $("#galEmpty").hidden=true; } // 読みなおすときは、前のカードを残したまま入れかえる（画面がチラつかないように） grid.setAttribute("aria-busy","true");
+function refreshGallery(){if(!$("#mk").hidden){renderTheme();galLoad(true)}}
+const friends=window.oaikoCircle&&window.oaikoFriends?.({gal,api:GAL_URL,store,toApp,inApp:INAPP,breed:()=>Q.get("sp")||sp,haptic,toast,reload:refreshGallery});
+let galSeq=0;
+async function galLoad(reset){ if(gal.busy&&!reset) return; const stamp=++galSeq;gal.busy=true; const grid=$("#galGrid");
+  grid.setAttribute("aria-busy","true");
+  if(reset){ gal.next=0; if(!grid.querySelector(".gi")) grid.innerHTML=`<p class="note" role="status">Đang tải thiệp…</p>`; $("#galEmpty").hidden=true; } // 読みなおすときは、前のカードを残したまま入れかえる（画面がチラつかないように）
   try{ let items=[];
-    if(reset && gal.focus){ const r=await fetch(`${GAL_URL}/list?id=${encodeURIComponent(gal.focus)}`); const d=await r.json(); items=items.concat((d.items||[]).map(x=>Object.assign(x,{hl:1}))); }
-    const r=await fetch(`${GAL_URL}/list?s=${gal.s}&c=${gal.next||0}${gal.th?"&th="+gal.th:""}`); const d=await r.json();
-    items=items.concat((d.items||[]).filter(x=>!items.some(y=>y.id===x.id))); gal.next=d.next; items=items.filter(x=>!galHide.has(x.id)&&!(x.a&&galBlock.has(x.a)));
+    if(reset && gal.focus && !gal.th){ const r=await fetch(`${GAL_URL}/list?id=${encodeURIComponent(gal.focus)}`); if(!r.ok)throw Error(); const d=await r.json(); if(stamp!==galSeq)return;items=items.concat((d.items||[]).map(x=>Object.assign(x,{hl:1}))); }
+    const r=await fetch(`${GAL_URL}/list?s=${gal.s}&c=${gal.next||0}${gal.th?"&th="+gal.th:""}`); if(!r.ok)throw Error(); const d=await r.json(); if(stamp!==galSeq||!Array.isArray(d.items)){if(stamp!==galSeq)return;throw Error()}
+    items=items.concat((d.items||[]).filter(x=>!items.some(y=>y.id===x.id))); gal.next=d.next; items=items.filter(x=>(!friends||friends.visible(x))&&!galHide.has(x.id)&&!(x.a&&galBlock.has(x.a)));
     if(reset) grid.innerHTML=""; grid.insertAdjacentHTML("beforeend",items.map(x=>`<div class="gi ${x.hl?"hl":""}" data-id="${x.id}" data-a="${esc(x.a||"")}"><img loading="lazy" src="${GAL_URL}/img/${x.id}" alt="Thiệp của ${esc(x.n)}"><p class="gn"><b>${esc(x.n||"")}</b>${x.u?`<small>Bé nhà ${esc(x.u)}</small>`:""}</p><div class="gb"><button class="lk ${gal.liked.has(x.id)?"on":""}" data-lk="${x.id}" aria-label="Thích">♡ <b>${x.lk||0}</b></button><span></span><button data-rp="${x.id}" aria-label="Về bài đăng này (báo cáo hoặc ẩn)">…</button></div></div>`).join(""));
+    friends?.cards(items,reset);
     $("#galEmpty").hidden=!!grid.children.length; $("#galMore").hidden=d.next==null;
     if(reset && gal.focus){ const el=grid.querySelector(".hl"); if(el) el.scrollIntoView({block:"nearest"}); }
-  }catch(e){ if(reset){ grid.innerHTML=`<p class="note" role="alert">Không tải được. Bạn kiểm tra kết nối nhé <button type="button" class="t" id="galRetry">Thử lại</button></p>`; const b=$("#galRetry"); if(b) b.onclick=()=>galLoad(true); } }
+  }catch(e){ if(stamp!==galSeq)return;if(!reset&&friends)toast(window.oaikoCircle(document.documentElement.lang).fail); if(reset){ $("#galMore").hidden=true;grid.innerHTML=`<p class="note" role="alert">Không tải được. Bạn kiểm tra kết nối nhé <button type="button" class="t" id="galRetry">Thử lại</button></p>`; const b=$("#galRetry"); if(b) b.onclick=()=>galLoad(true); } }
   grid.removeAttribute("aria-busy"); gal.busy=false; }
 $("#galMore").onclick=()=>galLoad(false);
 // 一覧のカードを大きく見る（左右で前後へ）
 function galView(id){ track("gal_view"); const items=[...$("#galGrid").querySelectorAll(".gi")]; let i=items.findIndex(x=>x.dataset.id===id); if(i<0) return;
-  let v=$("#galView"); if(!v){ v=document.createElement("div"); v.id="galView"; v.setAttribute("role","dialog"); v.setAttribute("aria-modal","true"); v.setAttribute("aria-label","Phóng to thiệp");
+  $("#galView")?.remove(); $("#mk").inert=true;let v;{ v=document.createElement("div"); v.id="galView"; v.setAttribute("role","dialog"); v.setAttribute("aria-modal","true"); v.setAttribute("aria-label","Phóng to thiệp");
     v.innerHTML=`<div class="gvc"><button class="gvx" type="button" aria-label="Đóng">×</button><img alt=""><div class="gvb"><button class="gvp" type="button" aria-label="Thiệp trước">‹</button><button class="lk gvl" type="button" aria-label="Thích">♡ <b>0</b></button><button class="gvs" type="button">Chia sẻ</button><button class="gvn" type="button" aria-label="Thiệp sau">›</button></div></div>`;
     document.body.appendChild(v); v.addEventListener("pointerdown",e=>e.stopPropagation());
     v.onclick=e=>{ if(e.target===v) close(); }; let sx=null; v.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; },{passive:true}); v.addEventListener("touchend",e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>50) go(dx<0?1:-1); }); }
   const img=v.querySelector("img"), lk=v.querySelector(".gvl");
   function show(){ const it=items[i], id=it.dataset.id, src=it.querySelector("img").src, alt=it.querySelector("img").alt, b=it.querySelector(".lk b");
     img.src=src; img.alt=alt; lk.querySelector("b").textContent=b?b.textContent:"0"; lk.classList.toggle("on",gal.liked.has(id));
-    lk.onclick=()=>{ const o=it.querySelector("[data-lk]"); if(o&&!gal.liked.has(id)){ o.click(); setTimeout(show,30); } };
+    lk.onclick=()=>{ const o=it.querySelector("[data-lk]"); if(o&&!gal.liked.has(id)){ if(friends){friends.like(id,"heart");return} o.click(); setTimeout(show,30); } };
+    friends?.viewer(v,id);
     v.querySelector(".gvs").onclick=async()=>{ track("share"); let url=`${GAL_URL}/p/${id}`; const clean=`${SITE}?g=${id}`, text=`Mình gặp bé này trong Thư viện chung #Oaiko #hamster`;
       let png=null; try{ const im=new Image(); im.crossOrigin="anonymous"; im.src=`${GAL_URL}/img/${id}`; await im.decode(); const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); png=c.toDataURL("image/png"); }catch(e){}
       if(INAPP){ toApp(png?{t:"share",img:png,text:text+"\n"+clean+"\n"}:{t:"share",text:text+"\n"+url}); return; }
@@ -2384,14 +2395,15 @@ function galView(id){ track("gal_view"); const items=[...$("#galGrid").querySele
       openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url)); };
     v.querySelector(".gvp").disabled=i<=0; v.querySelector(".gvn").disabled=i>=items.length-1; }
   function go(d){ const j=i+d; if(j<0||j>=items.length) return; i=j; show(); }
-  function close(){ v.hidden=true; removeEventListener("keydown",kd,true); const o=items[i]&&items[i].querySelector("img"); if(o) o.focus({preventScroll:true}); }
-  const kd=e=>{ if(v.hidden) return; if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); close(); } else if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1); };
+  function close(){ v.hidden=true; $("#mk").inert=false;removeEventListener("keydown",kd,true); const o=items[i]&&items[i].querySelector("img"); if(o) o.focus({preventScroll:true}); }
+  const kd=e=>{ if(v.hidden||document.querySelector("dialog[open]")) return;
+    if(e.key==="Tab"){const keys=[...v.querySelectorAll("button:not([disabled])")],j=keys.indexOf(document.activeElement); e.preventDefault();keys[(j+(e.shiftKey?-1:1)+keys.length)%keys.length].focus();return} if(e.key==="Escape"){ e.stopPropagation(); e.preventDefault(); close(); } else if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1); };
   v.querySelector(".gvx").onclick=close; v.querySelector(".gvp").onclick=()=>go(-1); v.querySelector(".gvn").onclick=()=>go(1);
   addEventListener("keydown",kd,true); v.hidden=false; show(); setTimeout(()=>v.querySelector(".gvx").focus(),30); }
 $("#galSort").querySelectorAll("button").forEach(b=>b.onclick=()=>{ gal.s=b.dataset.s; gal.focus=null; $("#galSort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); galLoad(true); });
 $("#galGrid").addEventListener("click",async e=>{ const lk=e.target.closest("[data-lk]"), rp=e.target.closest("[data-rp]");
   if(!lk&&!rp&&e.target.tagName==="IMG"){ const gi=e.target.closest(".gi"); if(gi) galView(gi.dataset.id); return; }
-  if(lk){ const id=lk.dataset.lk; if(gal.liked.has(id)) return; gal.liked.add(id); store.set("galLiked",[...gal.liked].slice(-300)); lk.classList.add("on"); const b=lk.querySelector("b"); b.textContent=(+b.textContent||0)+1; haptic("light");
+  if(lk&&friends){await friends.like(lk.dataset.lk,"heart");return} if(lk){ const id=lk.dataset.lk; if(gal.liked.has(id)) return; gal.liked.add(id); store.set("galLiked",[...gal.liked].slice(-300)); lk.classList.add("on"); const b=lk.querySelector("b"); b.textContent=(+b.textContent||0)+1; haptic("light");
     fetch(GAL_URL+"/like",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})}).catch(()=>{}); }
   if(rp){ const id=rp.dataset.rp, it=rp.closest(".gi"), a=it&&it.dataset.a;
     const k=await pickDlg("Về bài đăng này",["Báo cáo bài đăng gây khó chịu","Ẩn bài đăng này"].concat(a?["Ẩn mọi bài đăng của người này"]:[]));
@@ -2400,9 +2412,10 @@ $("#galGrid").addEventListener("click",async e=>{ const lk=e.target.closest("[da
     if(k===1){ galHide.add(id); toast("Bạn sẽ không thấy bài đăng này nữa"); }
     if(k===2){ galBlock.add(a); store.set("galBlock",[...galBlock].slice(-300)); $("#galGrid").querySelectorAll(".gi").forEach(x=>{ if(x.dataset.a===a) x.remove(); }); toast("Bạn sẽ không thấy bài đăng của người này nữa"); }
     store.set("galHide",[...galHide].slice(-500)); if(it) it.remove(); $("#galEmpty").hidden=!!$("#galGrid").children.length; } });
+addEventListener("pageshow",()=>{if(!$("#mk").hidden&&$("#mk").classList.contains("galmode"))refreshGallery()});
 if(Q.get("g")||Q.get("gal")==="1") setTimeout(()=>openMk("gal"),GAL_ONLY?0:1500); // アプリの「みんなのハム」からは、なでる画面を見せずにすぐ開く
 // 自分の投稿に、いいねがついたら知らせる（前に見たときからふえた分）
-setTimeout(async()=>{ const ids=store.get("mkPosts",[]); if(!ids.length) return; try{ const d=await (await fetch(`${GAL_URL}/list?ids=${ids.join(",")}`)).json(); const seen=store.get("myLk",{})||{}; let add=0, tot=0; (d.items||[]).forEach(x=>{ tot+=x.lk||0; add+=Math.max(0,(x.lk||0)-(seen[x.id]||0)); seen[x.id]=x.lk||0; }); store.set("myLk",seen); if(add>0&&!INAPP){ toast(`Thiệp của bạn trong Thư viện chung nhận được ${add} lượt thích`); } }catch(e){} },2500);
+setTimeout(async()=>{ if(INAPP)return; const ids=store.get("mkPosts",[]); if(!ids.length) return; try{ const d=await (await fetch(`${GAL_URL}/list?ids=${ids.join(",")}`)).json(); const seen=store.get("myLk",{})||{}; let add=0, tot=0; (d.items||[]).forEach(x=>{ tot+=x.lk||0; add+=Math.max(0,(x.lk||0)-(seen[x.id]||0)); seen[x.id]=Math.max(seen[x.id]||0,x.lk||0); }); store.set("myLk",seen); if(add>0&&!INAPP){ if(friends){const b=$("#mineOpen");b.textContent=window.oaikoCircle(document.documentElement.lang).mine+" · "+window.oaikoCircle(document.documentElement.lang).fresh} toast(`Thiệp của bạn trong Thư viện chung nhận được ${add} lượt thích`); } }catch(e){} },2500);
 window.__nade={get state(){return state},zoneAt,get bond(){return life.bond},geo:()=>({HC,HF,HR,HB,B:life.body,r:box.getBoundingClientRect()})};
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ renderAll(); cur.play().catch(()=>{}); } });
 // ===== かくし図鑑（見つけた子を、あとから見かえす） =====

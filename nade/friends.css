@@ -1,0 +1,53 @@
+#galPane button,.friendsSheet button,#galView button {cursor:pointer;white-space:normal;overflow-wrap:anywhere;line-height:1.38}
+#galPane button:focus-visible,.friendsSheet :focus-visible,#galView button:focus-visible,#galGrid img:focus-visible {outline:3px solid #893807;outline-offset:-3px}
+#galGrid .gi {display:flex;flex-flow:column;min-width:0}
+#galGrid .gi .gn{flex:auto;overflow-wrap:anywhere;white-space:normal;line-height:1.4;font-size:15px}
+#galGrid .gi .gb{display:flex;justify-content:space-between;flex-wrap:wrap;padding:0 4px;gap:0}
+#galGrid .gi .gb button,#galSort button,#galTheme .t{min-width:44px;min-height:44px;font-size:15px;padding:6px 9px}
+#galGrid .gi .gb .lk{color:#893247}
+#galGrid .gi .gb .lk.on{background:#ffdfdf}
+#galSort {flex-wrap:wrap}
+#galTheme{background:#fdf0dd;border-color:#dfc69d;gap:6px}
+#galTheme small,#galTheme span{font-size:15px;line-height:1.45;color:#714521}
+#galTheme .t{background:#7c3c21;flex:1 1 auto}
+#galTheme #thPrior,#galTheme #thOnly{background:#fffaf3;color:#573820;border:1px solid #bd9267}
+#galTheme #thPrior[aria-pressed=true],#galTheme #thOnly[aria-pressed=true]{background:#553822;color:white;box-shadow:inset 0 0 0 2px #fff}
+#galTheme strong{display:block;color:#754216}
+#galView {box-sizing:border-box;overflow:auto}
+#galView .gvc{width:min(100%,480px);max-height:calc(100dvh - 30px);overflow:auto;padding:0 2px 4px}
+#galView .gvx{position:sticky;top:0;margin-inline-start:auto;display:block;margin-bottom:4px}
+#galView img{max-height:calc(100dvh - 230px);min-height:90px}
+#galView .gvb{gap:4px;flex-wrap:wrap;margin-top:6px}
+#galView .gvb button{padding:6px 10px}
+#galView .gvb button:disabled{opacity:.7}
+#galPane .friendEntry,.friendsSheet button,#galGrid .frPlay,#galView .frPlay,.friendsSheet a{display:block;font:inherit;font-size:16px;font-weight:700;min-height:44px;min-width:44px;line-height:1.4;color:#54331e;background:#fff8ed;border:1px solid #c09c7d;border-radius:18px;padding:9px 12px;box-sizing:border-box;margin:6px 0;text-align:center;width:100%}
+#galGrid .frPlay{font-size:15px;padding:6px 4px;border-radius:12px;width:calc(100% - 10px);margin:4px auto}
+#galPane .friendEntry{margin:0 0 10px}
+.friendsSheet{box-sizing:border-box;max-height:calc(100dvh - 32px);width:min(92vw,420px);padding:0 16px 12px;background:#fffaf3;color:#432c1b;border:none;border-radius:24px;font:inherit;font-size:16px;line-height:1.5;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text}
+.friendsSheet::backdrop{background:rgba(42,26,12,.62)}
+.friendsSheet header{display:flex;gap:8px;align-items:center;position:sticky;top:0;background:#fffaf3;z-index:1}
+.friendsSheet header h2{font-size:20px;line-height:1.35;margin:10px 0;flex:1;text-align:start}
+.friendsSheet .frClose{font-size:24px;flex:none;width:44px;height:44px;padding:0;border-radius:50%}
+.friendsSheet canvas{display:block;width:100%;aspect-ratio:680/382;height:auto;position:static;border-radius:16px;background:#f3e4d3}
+.friendsSheet p{margin:8px 0}
+.friendsSheet .frChoices:not([hidden]){display:flex;flex-wrap:wrap;gap:5px}
+.frChoices button{flex:1 1 max-content;padding:7px 9px;margin:0;text-wrap:balance}
+.friendsSheet .frSend,#galView .frPlay,.friendsSheet button[aria-pressed=true]{background:#64351c;border-color:#64351c;color:#fff}
+.friendsSheet button:disabled{opacity:.65}
+.friendsSheet .frFresh{display:block;background:#fce6d7;color:#91311c;padding:12px;border-radius:14px}
+.friendsSheet article{display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid #e6d1be;text-align:start}
+.friendsSheet article img{width:100%;border-radius:10px}
+.friendsSheet article p{margin:4px 0}
+.friendsSheet .frRemove{color:#932d25;background:#fff;border-color:#ceaaa3}
+.friendsSheet .frReplay{font-size:15px}
+@media(prefers-reduced-motion:no-preference){.frFresh{animation:frWelcome .42s ease-out both}@keyframes frWelcome{from{transform:translateY(7px);opacity:.35}to{transform:none;opacity:1}}}
+
+#mk.galmode .tabs button{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;min-height:44px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;padding:5px;font-size:15px;color:#65442c;text-wrap:balance}
+#mk.galmode .tabs button[aria-selected=true]{color:#fff}
+#mk.galmode .tabs button.mkX{flex-shrink:0;max-width:35%;min-width:44px}
+#mk.galmode .tabs button .ic{display:none}
+#mk.galmode .note{font-size:15px;color:#6c4a32;margin:8px 0}
+#mk.galmode .main{background:#7c3c21}
+#mk.galmode #galEmpty{font-size:16px;color:#60432e}
+#mk.galmode #galGrid .gi .gn{flex:0 0 auto}
+#mk.galmode #galGrid{align-items:start}
