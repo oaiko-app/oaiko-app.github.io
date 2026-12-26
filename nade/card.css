@@ -125,3 +125,19 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 #ed .edtabs{padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
 
 #ed .edbtn[hidden]{display:none}
+/* 掲載先と任意の名前を小さい端末でも確認できるようにする */
+#ed #edDoneSheet .edsc>*{min-width:0;overflow-wrap:anywhere;white-space:normal}
+#ed #edDoneSheet .edbtn{font-size:16px;line-height:1.4;height:auto;padding:10px 12px}
+#ed #edDoneSheet .edbtn.main,#ed #edDoneSheet #edPost{background:#ffbe83;color:#331d11}
+#ed #edDoneSheet .ednote,#ed #edDoneSheet .edown,.edsc .edth{color:#fff2e0;font-size:15px;line-height:1.5;opacity:1}
+#ed #edDoneSheet .edown input{min-height:46px;font-size:16px;min-width:0}
+#ed #edDoneSheet #edJump{border:1px solid #edba89;color:#ffdeb9}
+#edJump:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);width:8px;height:8px;flex:none}
+#ed #edDoneSheet button:focus-visible{outline:2px solid white;outline-offset:-3px}
+#ed #edDoneSheet button:disabled{opacity:.72}
+#ed #edDoneSheet .edth input{flex:none}
+#ed .edsc:has(#edJump) .edlike{display:none}
+@media(max-height:620px){
+ #edZoom[aria-pressed=false] img{max-height:26dvh}
+ #ed #edDoneSheet .edsc{gap:7px}
+}

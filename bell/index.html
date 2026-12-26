@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf3e7">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Oaiko</title>
+<meta property="og:title" content="Oaiko">
+<meta property="og:image" content="https://oaiko-hamu.com/nade/keepsake/kinkuma0.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf3e7;color:#302820;font:500 1rem/1.48 -apple-system,BlinkMacSystemFont,"Hiragino Sans",system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+main{max-width:470px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+header,nav{display:flex;justify-content:space-between;gap:10px;align-items:center}
+header b{color:#215545;font-size:1.34rem;letter-spacing:.02em}
+select,button,a{color:#215545;font:inherit;font-weight:700;background:none;border:0;border-radius:16px;min-height:46px;touch-action:manipulation;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;padding:10px 12px}
+select{min-width:0;max-width:60%;padding:6px}
+button{background:#f0e3cd;color:#49372c}
+button,a,section{width:100%}
+.primary{background:#185747;color:white;min-height:54px;font-size:1.12rem}
+a{padding:5px;text-underline-offset:.22em}
+h1{font-size:clamp(1.35rem,5vw,1.65rem);line-height:1.35;margin:9px 0 15px;text-wrap:balance}
+figure{margin:0 auto 15px;position:relative;max-width:min(100%,47svh);padding:9px;background:#fffef9;border-radius:16px;box-shadow:0 3px 16px #60401d21}
+canvas,#print{display:block;width:100%;border-radius:10px;height:auto}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:330px;margin:auto;gap:8px}
+nav button{background:#fffdf7;padding:4px;border:1px solid #d5c4aa}
+nav img{object-fit:contain;width:100%;height:clamp(50px,9vh,72px)}
+#actions,#pair{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+#actions{max-width:400px;margin:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>*{flex:1 1 106px}
+p{margin:0 auto;color:#635346;text-wrap:pretty}
+:focus-visible{outline:3px solid #8f371a;outline-offset:3px}
+[hidden]{display:none!important}
+#link{color:#184f40;user-select:all;-webkit-user-select:all;direction:ltr}
+#message:empty{display:none}
+#answer svg{width:24px;height:24px;margin-inline-end:12px;flex:none}
+footer{display:flex;flex-wrap:wrap;gap:6px;padding-top:16px}
+footer a{flex:1 1 140px}
+#store{background:#fffdf7;text-decoration:none;border:1px solid #b0bdaa}
+</style>
+<main>
+<header><b id="brand">Oaiko</b><select id="language" aria-label="Language" dir="auto"></select></header>
+<h1 id="heading" tabindex="-1" aria-live="polite"></h1>
+<figure><canvas width="864" height="972" role="img"></canvas><img id="print" alt="" hidden></figure>
+<section id="actions">
+<button class="primary" id="answer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 3h4l2 5-2 2a15 15 0 0 0 6 6l2-2 5 2v4c-8 4-21-9-17-17Z"/></svg><span></span></button>
+<nav id="friends" hidden></nav>
+<div id="pair" hidden>
+<button class="primary" id="reply"></button>
+<div class="row"><button id="copy"></button><a id="save" download="oaiko.png"></a></div>
+<p id="link" hidden></p><p id="privacy"></p>
+<div class="row"><button id="again"></button><button id="select"></button></div>
+</div>
+<button hidden id="retry"></button><p role="status" id="message"></p>
+</section>
+<footer><a id="play"></a><a id="store">App Store</a></footer>
+</main>
+<script src="press-words.js"></script>
+<script src="bell.js"></script>
+</html>

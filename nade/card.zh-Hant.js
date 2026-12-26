@@ -444,10 +444,20 @@ async function finish(poster){
   $("#edPU").value=""; $("#edDoneSheet").hidden=false; for(const el of root.children)el.inert=el!==$("#edDoneSheet"); const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } zoom.parentNode.scrollTop=0; zoom.focus({preventScroll:true}); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="分享到「大家的倉鼠」";
   $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="分享"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
   const bt=$("#edPost"),check=$("#edCheck"),msg=$("#edMsg");
+  // 保存・共有だけでも終了できる。通常の編集からは掲載欄へ移動するだけで、送信はしない。
+  $("#edJump")?.remove();
+  if(!poster&&!record){
+    const jump=document.createElement("button");
+    jump.id="edJump";jump.className="edbtn";
+    jump.textContent=$(".edlike").textContent;
+    jump.setAttribute("aria-controls","edPost");
+    jump.onclick=()=>{bt.focus({preventScroll:true});bt.scrollIntoView({block:"center"})};
+    $("#edShare").after(jump)
+  }
   check.hidden=true;
   const busy=on=>{ $("#edBack").disabled=on;check.disabled=on;bt.disabled=on; };
   function success(id){
-    postedId=id;
+    $("#edJump")?.remove();postedId=id;
     try{localStorage.setItem(key,JSON.stringify({id}));}catch(e){}
     check.hidden=true;postedButton(bt,id);msg.textContent="這張卡片已經發佈了";
     bt.focus();
@@ -521,6 +531,11 @@ ED.preview=async img=>{
  const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
  canvas.getContext("2d").drawImage(img,0,0);
  $("#edBack").textContent="回到 App";$("#edBack").onclick=()=>ED.close();
+ // アプリで「みんなのハム」を選んだ人には、まず公開内容と匿名欄を表示する。
+ // 通常のカード作成は元の配置。確認・審査・取り下げの処理は共通。
+ $("#edPostNote").after($("#edSave"),$("#edShare"));
+ $("#edPost").classList.add("main");
+ $("#edSave").classList.remove("main");
  await finish(canvas)
 };
 ED.open=async(opt={})=>{ if(!root) build(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}

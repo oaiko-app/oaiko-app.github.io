@@ -599,7 +599,7 @@ const CH=(()=>{ try{ const v=(Q.get("src")||"").toLowerCase(); if(/^(tt|ig|th|x|
   const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), last=localStorage.getItem("oaiko_dau"); if(last===d) return;
   const had=last!==null || Object.keys(localStorage).some(k=>k.startsWith("oaiko_")&&k!=="oaiko_ch"); localStorage.setItem("oaiko_dau",d); EVQ.push("dau"); if(!had) EVQ.push("nu"); }catch(e){} })();
 function flushEv(){ if(!EVQ.length||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { EVQ.length=0; return; } const b=JSON.stringify({e:EVQ.splice(0),src:Q.get("app")==="1"?"app":"web",ch:CH});
-  try{ if(navigator.sendBeacon) navigator.sendBeacon("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",b); else fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:b,keepalive:true}); }catch(e){} }
+  try{ if(!navigator.sendBeacon?.("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",b)) fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:b,keepalive:true}); }catch(e){} }
 addEventListener("visibilitychange",()=>{ if(document.hidden) flushEv(); }); setTimeout(()=>track("view"),800); addEventListener("pagehide",flushEv); setInterval(flushEv,30000);
 function toApp(m){ if(!INAPP) return; try{ parent.postMessage(Object.assign({src:"nade"},m),"*"); }catch(e){} }
 // 外のページを開く：アプリの中では、アプリに頼んでSafari/Xアプリで開く（画面ごと外に飛ばない）
@@ -2192,12 +2192,12 @@ $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); 
 let edLoading=null,edCSS=null;
 function loadEd(){
   if(!edCSS) edCSS=new Promise((res,rej)=>{
-    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=15";
+    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=1226";
     l.onload=res;l.onerror=()=>{edCSS=null;l.remove();rej(Error())};document.head.appendChild(l);
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.id.js?v=1";
+    const sc=document.createElement("script");sc.src="card.id.js?v=1226";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2248,7 +2248,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     if(ids.includes(id))return;
     store.set("mkPosts",ids.concat(id).slice(-20));toApp({t:"posted",id});
   }
-  ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:o.anonymous?"Hamsterku":life.name||"Hamsterku",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
+  ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:o.anonymous?"Oaiko":life.name||"Hamsterku",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
     if(!await confirmPost()) return {msg:"Unggahan dibatalkan"};
     if(!await confirmPostItem(P,o.preview||jpg)) return {msg:"Unggahan dibatalkan. Kartumu tetap seperti semula"};
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"Unggahan kartu berfoto sedang disiapkan. Tunggu sebentar lagi, ya."}; }catch(e){ return {msg:"Gagal terhubung"}; } }
@@ -2257,7 +2257,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     if(!rid)return {msg:"Tempat penyimpanan draf tidak bisa dicek. Simpan gambarnya, lalu coba lagi."};
     try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){
-        if(!d.existing){track("post");if(P.th)track("theme_join");}
+        if(!d.existing){track("post");if(P.th)track("theme_join");flushEv();}
         rememberPost(d.id);haptic("medium");return {id:d.id};
       }
       if(!d.error||r.status>=500)return {unknown:true};
