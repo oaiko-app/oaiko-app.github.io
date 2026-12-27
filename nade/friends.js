@@ -116,7 +116,7 @@ async function scene(canvas,left,right,kind,current,level=1){
 }
 'use strict';
 // 旧版のいいねと共通で一投稿に一回。外へ送るのは投稿番号と定型のしぐさだけ。
-window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,present})=>{
+window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,present,track=()=>{}})=>{
  const $=s=>document.querySelector(s), lang=document.documentElement.lang;
  const words=()=>window.oaikoCircle(lang), w=words();
  let appPort=null,appSeen={};
@@ -207,6 +207,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    if(data.ok!==true)throw Error('受付不可');
    gal.liked.add(id);store.set('galLiked',[...gal.liked].slice(-300));
    const x=nodes.get(id);if(x&&!data.dup)x.lk=(x.lk||0)+1;
+   if(!data.dup)track(gesture==='heart'?'gal_heart':'duo_sent');
    haptic('light');
    const action=$('#galView[data-post="'+id+'"] .frPlay');
    const tile=$('.gi[data-id="'+id+'"] .frPlay');
@@ -226,7 +227,24 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
   if(familiar.has(id))showReturn(id,true);
   v.inert=false;renderLike(id)
  }
+ // 新着の先頭は動かさない。非表示・自分・既読を除外した後、同じページで一作だけを紹介する。
+ function welcome(items,id){
+   if(!valid(id)||gal.s!=='new'||gal.th||gal.focus||mine.has(id)||gone.has(id)||gal.liked.has(id))return;
+   const index=items.findIndex(x=>x.id===id);
+   if(index<2||items[index].lk)return;
+   items.splice(1,0,...items.splice(index,1))
+ }
+ function emptyGallery(){
+  if(!duo?.emptyGallery)return;
+  const el=$('#galEmpty');
+  el.textContent=duo.emptyGallery;
+  if(gal.th)el.append(btn(duo.seeAll,()=>{
+    gal.th='';gal.focus=null;topicOpen=false;reload();
+    ($('#foldTopic')||$('#tabGal')).focus()
+  },'friendEntry'))
+ }
  function cards(items,reset){
+  emptyGallery();
   if(reset){nodes.clear();familiar.clear()}
   for(const x of items){
    nodes.set(x.id,x);renderLike(x.id);
@@ -235,7 +253,10 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    img.tabIndex=0;img.setAttribute('role','button');
    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
    if(!mine.has(x.id)&&(duo||!gal.liked.has(x.id))){
-    img.parentElement.append(btn(gal.liked.has(x.id)?duo.again:w.play,()=>play(x),'frPlay'));
+    const tile=img.parentElement,button=btn(gal.liked.has(x.id)?duo.again:w.play,()=>play(x),'frPlay');
+    const name=tile.querySelector('.gn b');
+    if(name?.textContent){name.id='guest-'+x.id;button.setAttribute('aria-describedby',name.id)}
+    tile.querySelector('.gb').before(button);
     markKnown(x.id)
    }
   }
@@ -247,7 +268,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
   const d=sheet(title),canvas=make('canvas'),choice=make('div',null,'frChoices'),status=make('p');
   status.setAttribute('role','status');canvas.width=680;canvas.height=382;canvas.setAttribute('role','img');
   d.append(canvas,status,choice);
-  let value,seq=0,level=resume?.level||0,recorded=!!resume,fixed=false;
+  let value,seq=0,level=resume?.level||0,recorded=!!(resume||replay),fixed=false;
   const ok=()=>d.open&&(replay||canPlay(post));
   const photo=btn(duo?.photo,()=>{
     if(!ok()||!present||photo.disabled)return;
@@ -321,6 +342,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    const current=()=>ticket===seq&&ok();
    scene(canvas,guest,post.sp,k,current,level).then(()=>{
     if(!current())return;
+    if(!recorded){recorded=true;track('duo_play')}
     status.textContent=replay?w[k]:local?(duo?.playOnly||w.already):w.invite;
     send.disabled=local;photo.disabled=false
    }).catch(()=>{if(ticket===seq)status.textContent=w.fail})
@@ -389,6 +411,8 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    pic.loading='lazy';pic.src=p.hidden?'keepsake/kinkuma0.webp':api+'/img/'+p.id;pic.alt=p.n||'';
    if(p.hidden)info.append(make('b','#'+p.id.slice(-6)));
    else info.append(make('b',p.n||''),make('p',w.likes+' '+(p.lk||0)+(n?'  (+'+n+')':'')));
+   if(n>0&&n===p.lk&&duo?.firstReply)info.append(make('strong',duo.firstReply,'frFirst'));
+   if(n&&duo?.replayHint&&typeList.some(k=>p.rx?.[k]>0))info.append(make('p',duo.replayHint,'frHint'));
    for(const k of typeList)if(p.rx?.[k]>0)info.append(btn(w[k]+' × '+p.rx[k],()=>play(p,k),'frReplay'));
    row.append(pic,info);
    const receipt=receipts.get(p.id)||store.get('mine_'+p.id,null);
@@ -421,6 +445,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
   store.set('circleSeen',seen);enter.textContent=w.mine;
   toApp({t:'mineSeen',counts})
  }
+ let topicOpen=false;
  function theme(t){
   const state=words(),wrap=$('#galTheme'), active=gal.th===t.id;
   if(gal.th&&!active&&gal.th!==state.prior)gal.th='';
@@ -431,13 +456,29 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    label.textContent=label.textContent.replace(/\d{1,2}\/\d{1,2}/,()=>when)
   }
   const only=$('#thOnly');only.setAttribute('aria-pressed',String(active));
-  const filter=id=>{gal.focus=null;gal.th=gal.th===id?'':id;reload()};
+  const filter=id=>{
+   gal.focus=null;gal.th=gal.th===id?'':id;topicOpen=true;reload();
+   $(id===t.id?'#thOnly':'#thPrior')?.focus({preventScroll:true})
+  };
   only.onclick=()=>filter(t.id);
   if(state.prior){
    const prior=btn(w.previous,()=>filter(state.prior),'t');
    prior.id='thPrior';prior.setAttribute('aria-pressed',String(gal.th===state.prior));wrap.append(prior)
   }
   if(ownIds().some(id=>(receipts.get(id)||store.get('mine_'+id,null))?.th===t.id))wrap.querySelector('div').append(make('strong',w.joined));
+  const join=$('#thJoin'),title=wrap.querySelector('b'),info=make('div'),fold=btn(title.textContent);
+  fold.id='foldTopic';info.id='topicInfo';const filters=make('div');filters.id='topicFilter';
+  fold.setAttribute('aria-controls',info.id+' '+filters.id);
+  const sync=()=>{
+    info.hidden=!topicOpen;
+    fold.setAttribute('aria-expanded',String(topicOpen));
+    filters.hidden=!topicOpen&&!gal.th
+  };
+  fold.onclick=()=>{topicOpen=!topicOpen;sync()};
+  // 題名と参加ボタンは常時残す。詳細には期間・ヒント・絞り込みだけを入れる。
+  title.remove();
+  for(const n of Array.from(wrap.children))if(n!==join)(n.matches('button')?filters:info).append(n);
+  wrap.prepend(fold);wrap.append(info,filters);sync();
  }
  if(inApp){
   addEventListener('message',e=>{
@@ -466,7 +507,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
   });
   toApp({t:'friendsReady'})
  }
- return {like,viewer,cards,remember,theme,clearPlay,visible:x=>valid(x.id)&&!gone.has(x.id)}
+ return {like,viewer,welcome,cards,remember,theme,clearPlay,visible:x=>valid(x.id)&&!gone.has(x.id)}
 };
 
 })();

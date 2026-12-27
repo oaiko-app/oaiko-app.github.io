@@ -69,3 +69,48 @@
 .friendsSheet .frSend{margin-top:9px}
 .friendsSheet .frRecord summary:focus-visible{outline-offset:-3px}
 #galGrid .frPlay.frKnown{background:#e2f0e5;border-color:#729589;color:#1c493a}
+
+/* みんなのハム。遊ぶ入口を写真の直下に置き、お題の説明は必要なときだけ開く。 */
+#galTheme:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,max-content);align-items:center;padding:4px 6px;gap:5px}
+#galTheme #thJoin{min-width:0;max-width:106px;padding:5px 10px}
+#galTheme #foldTopic{font:inherit;font-size:15px;font-weight:750;color:#55341c;min-height:44px;line-height:1.3;display:flex;gap:7px;align-items:center;text-align:start;background:none;border:none;min-width:0;padding:2px 6px;border-radius:12px}
+#foldTopic:before{content:"";display:block;width:7px;height:7px;flex:none;transform:rotate(45deg);border-bottom:2px solid;border-right:2px solid;margin-top:-3px}
+#foldTopic[aria-expanded=true]:before{transform:rotate(225deg);margin-top:3px}
+#topicInfo,#topicFilter{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;text-align:start}
+#topicInfo[hidden],#topicFilter[hidden]{display:none}
+#topicInfo:not([hidden]),#topicFilter:not([hidden]){display:flex;flex-flow:row wrap;gap:6px;padding:7px 3px}
+#galGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#galGrid .gi .gn{min-height:1.4em;margin:5px 8px 4px}
+#galGrid .gi .frPlay{margin-bottom:1px}
+#galGrid .gi .frPlay:not(.frKnown){color:#fff;background:#255747;border-color:#255747}
+#galGrid .gi .frPlay:focus-visible,#galTheme #thJoin:focus-visible,#galTheme .t[aria-pressed=true]:focus-visible{outline:3px solid #ffda91;outline-offset:-5px;box-shadow:inset 0 0 0 2px #412d1e}
+#galGrid .gi .frPlay.frKnown:focus-visible{outline-color:#255747}
+.frInbox .frFirst{display:block;margin:5px 0;color:#255747;line-height:1.45;font-size:max(15px,.94rem)}
+@media(max-height:700px){
+ #mk.galmode .scard{padding-block-start:8px;gap:6px}
+ #mk.galmode .tabs{top:-8px;padding:2px 0}
+ #galPane .friendEntry{margin-bottom:4px}
+ #galTheme{margin:2px 0 8px}
+ #galGrid .gi .frPlay{margin-top:1px}
+ #galGrid .gi .gb{padding-block:1px}
+ #galSort{padding-bottom:2px}
+}
+#galGrid .gi .gn :is(b,small){white-space:normal;overflow:visible;overflow-wrap:anywhere;unicode-bidi:plaintext}
+#galGrid .gi .gn small{font-size:max(14px,.875rem);color:#71503c;line-height:1.45}
+#mk.galmode .tabs button,#galTheme #foldTopic,#galTheme .t,#galTheme :is(small,span),#galSort button,#galGrid .gi :is(.gn,.frPlay,.gb button){font-size:max(15px,.94rem)}
+#galPane .friendEntry{font-size:max(16px,1rem)}
+#galPane :is(button,img){scroll-margin-block:6rem 8px}
+#galPane #galGrid .gi .gb button{padding-inline:6px;max-width:100%}
+#mk.galmode :is(.tabs button,#galSort button)[aria-selected=true]:focus-visible,#galSort button[aria-pressed=true]:focus-visible{outline:3px solid #ffda91;outline-offset:-5px}
+#galEmpty .friendEntry{margin-top:10px}
+.frInbox .frHint{font-size:max(15px,.94rem);color:#5a4030;line-height:1.55}
+#mk.galmode .scard{container:gallery / inline-size}
+@container gallery (width < 15rem){
+ #mk.galmode .tabs{position:static;flex-wrap:wrap}
+ #mk.galmode .tabs button{flex:1 1 max-content;hyphens:auto}
+ #mk.galmode .tabs button.mkX{flex-shrink:1;max-width:none}
+ #galTheme:not([hidden]){grid-template-columns:1fr;gap:1px}
+ #galTheme #thJoin{max-width:none}
+ #galGrid .gi .frPlay{hyphens:auto}
+ #galPane :is(button,img){scroll-margin-block:10px}
+}

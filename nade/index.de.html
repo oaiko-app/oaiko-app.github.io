@@ -407,7 +407,7 @@
 #worldHelp output{font-size:15px;text-align:end}
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
-#tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227">
+#tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227b">
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px sans-serif;color:#3b2a20;background:#fbf5ec">Schalte JavaScript ein, um auf dieser Seite den Hamster zu streicheln.</p></noscript>
@@ -576,8 +576,8 @@
 </script>
 <script src="circle.js"></script>
 <script src="souvenir.js?v=1227"></script>
-<script src="reunion.js?v=1227"></script>
-<script src="friends.js?v=1227"></script>
+<script src="reunion.js?v=1227b"></script>
+<script src="friends.js?v=1227b"></script>
 <script>
 {
 // アプリ（おあいこ）で選べる種類と同じにする（ウェブとアプリで、会える子をそろえる）
@@ -2238,7 +2238,7 @@ function openMk(tab){ if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=fa
   $("#mk").hidden=false; mkChips(); setTab(tab||"mk"); openDlg($("#mk"),$("#mkBtnTop"),closeMk);
   $("#mkPrev").removeAttribute("src"); snapCard(sn=>{ mk.snap=sn; mkRender(); }); }
 function closeMk(){ closeDlg(); $("#mk").hidden=true; document.documentElement.classList.remove("galonly"); if(GAL_ONLY){ GAL_ONLY=false; save(); toApp({t:"close"}); } }
-function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",String(!g)); $("#tabGal").setAttribute("aria-selected",String(g)); $("#mkPane").hidden=g; $("#galPane").hidden=!g; $("#mk").classList.toggle("galmode",g); if(g){ track("gal_open"); renderTheme(); galLoad(true); setTimeout(()=>$("#tabGal").focus({preventScroll:true}),80); } }
+function setTab(t){ const g=t==="gal"; $("#tabMk").setAttribute("aria-selected",String(!g)); $("#tabGal").setAttribute("aria-selected",String(g)); $("#mkPane").hidden=g; $("#galPane").hidden=!g; $("#mk").classList.toggle("galmode",g); if(g){ track("gal_open"); renderTheme(); galLoad(true); setTimeout(()=>{const top=$("#mk");if(!top.hidden&&top.classList.contains("galmode")&&!document.querySelector("dialog[open]")&&!$("#galPane").contains(document.activeElement))$("#tabGal").focus({preventScroll:true})},80); } }
 $("#tabMk").onclick=()=>{ openEd(); }; $("#tabGal").onclick=()=>setTab("gal"); $("#galMake").onclick=()=>{ openEd(); };
 $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); $("#mkClose").onclick=closeMk; $("#mkX").onclick=closeMk;
 // うちの子カード v2（エディタ）。はじめて開くときだけ読みこむ
@@ -2306,6 +2306,7 @@ async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(
   ED.post=async(jpg,txt,ph,uname,o)=>{ o=o||{}; const P={u:String(uname||"").trim().slice(0,8),n:o.anonymous?"Oaiko":life.name||"Mein Hamster",l:String(txt||""),th:!!o.th&&curTheme()?curTheme().id:""};
     if(!await confirmPost()) return {msg:"Posten abgebrochen"};
     if(!await confirmPostItem(P,o.preview||jpg)) return {msg:"Posten abgebrochen. Deine Karte bleibt, wie sie ist"};
+    if(from==="duo"||from==="find"||from==="photo")track(from+"_confirm");
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"Karten mit Fotos lassen sich noch nicht posten. Warte bitte noch ein bisschen."}; }catch(e){ return {msg:"Verbindung fehlgeschlagen"}; } }
     // 確認の取消や写真機能の事前確認では受付を作らない。
     const rid=o.begin();
@@ -2404,15 +2405,16 @@ const galHide=new Set(store.get("galHide",[])), galBlock=new Set(store.get("galB
 let GAL_ONLY=INAPP&&Q.get("gal")==="1"; // アプリのホームから「みんなのハム」だけ見にきたとき：とじたらアプリにもどる
 const gal={s:"new",next:0,busy:false,focus:Q.get("g")||null,liked:new Set(store.get("galLiked",[]))};
 function refreshGallery(){if(!$("#mk").hidden){renderTheme();galLoad(true)}}
-const friends=window.oaikoCircle&&window.oaikoFriends?.({gal,api:GAL_URL,store,toApp,inApp:INAPP,breed:()=>Q.get("sp")||sp,haptic,toast,reload:refreshGallery,present:presentProof});
+const friends=window.oaikoCircle&&window.oaikoFriends?.({gal,api:GAL_URL,store,toApp,inApp:INAPP,breed:()=>Q.get("sp")||sp,haptic,toast,reload:refreshGallery,present:presentProof,track});
 let galSeq=0;
 async function galLoad(reset){ if(gal.busy&&!reset) return; const stamp=++galSeq;gal.busy=true; const grid=$("#galGrid");
   grid.setAttribute("aria-busy","true");
   if(reset){ gal.next=0; if(!grid.querySelector(".gi")) grid.innerHTML=`<p class="note" role="status">Karten werden geladen…</p>`; $("#galEmpty").hidden=true; } // 読みなおすときは、前のカードを残したまま入れかえる（画面がチラつかないように）
   try{ let items=[];
     if(reset && gal.focus && !gal.th){ const r=await fetch(`${GAL_URL}/list?id=${encodeURIComponent(gal.focus)}`); if(!r.ok)throw Error(); const d=await r.json(); if(stamp!==galSeq)return;items=items.concat((d.items||[]).map(x=>Object.assign(x,{hl:1}))); }
-    const r=await fetch(`${GAL_URL}/list?s=${gal.s}&c=${gal.next||0}${gal.th?"&th="+gal.th:""}`); if(!r.ok)throw Error(); const d=await r.json(); if(stamp!==galSeq||!Array.isArray(d.items)){if(stamp!==galSeq)return;throw Error()}
+    const r=await fetch(`${GAL_URL}/list?s=${gal.s}&c=${gal.next||0}${reset&&gal.s==="new"&&!gal.focus&&!gal.th?"&hello=1":""}${gal.th?"&th="+gal.th:""}`); if(!r.ok)throw Error(); const d=await r.json(); if(stamp!==galSeq||!Array.isArray(d.items)){if(stamp!==galSeq)return;throw Error()}
     items=items.concat((d.items||[]).filter(x=>!items.some(y=>y.id===x.id))); gal.next=d.next; items=items.filter(x=>(!friends||friends.visible(x))&&!galHide.has(x.id)&&!(x.a&&galBlock.has(x.a)));
+    if(reset) friends?.welcome?.(items,d.hello);
     if(reset) grid.innerHTML=""; grid.insertAdjacentHTML("beforeend",items.map(x=>`<div class="gi ${x.hl?"hl":""}" data-id="${x.id}" data-a="${esc(x.a||"")}"><img loading="lazy" src="${GAL_URL}/img/${x.id}" alt="Karte von ${esc(x.n)}"><p class="gn"><b>${esc(x.n||"")}</b>${x.u?`<small>Hamster von ${esc(x.u)}</small>`:""}</p><div class="gb"><button class="lk ${gal.liked.has(x.id)?"on":""}" data-lk="${x.id}" aria-label="Gefällt mir">♡ <b>${x.lk||0}</b></button><span></span><button data-rp="${x.id}" aria-label="Zu diesem Beitrag (melden oder ausblenden)">…</button></div></div>`).join(""));
     friends?.cards(items,reset);
     $("#galEmpty").hidden=!!grid.children.length; $("#galMore").hidden=d.next==null;
