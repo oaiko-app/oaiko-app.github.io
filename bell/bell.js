@@ -7,6 +7,24 @@ const labels={"ar": [["kinkuma", "ذهبي"], ["djungarian", "سيبيري"], ["
 const $=id=>document.getElementById(id);
 const card=document.querySelector('canvas'),pen=card.getContext('2d');
 const picker=$('language');
+// 共有先が読むのは固定の見本だけ。ページの説明にURLの中身や個別の写真を使わない。
+const about={
+ ja:'いっしょに遊ぶハムを選んで、ふたりの記念写真を作れます。登録はいりません。',
+ en:'Pick a playmate for your hamster and take a photo of the two together. No sign-up needed.',
+ ko:'함께 놀 햄스터를 고르고 둘만의 기념사진을 만들어 보세요. 가입할 필요 없어요.',
+ 'zh-Hant':'選一隻倉鼠當玩伴，幫牠們拍張合照。不用註冊。',
+ 'zh-Hans':'选一只仓鼠当玩伴，给它们拍张合照。不用注册。',
+ es:'Elige un compañero de juegos y haz una foto de los dos hámsteres. No hace falta registrarse.',
+ 'pt-BR':'Escolha um amiguinho para brincar e tire uma foto dos dois hamsters. Não precisa de cadastro.',
+ fr:'Choisissez un compagnon de jeu et prenez les deux hamsters en photo. Sans inscription.',
+ de:'Such einen Spielgefährten aus und mach ein Foto von den beiden Hamstern. Ganz ohne Anmeldung.',
+ it:'Scegli un compagno di giochi e scatta una foto ai due criceti. Non serve registrarsi.',
+ th:'เลือกเพื่อนเล่นให้แฮมสเตอร์ แล้วถ่ายรูปคู่กันได้เลย ไม่ต้องสมัครสมาชิก',
+ id:'Pilih teman bermain untuk hamstermu, lalu buat foto mereka berdua. Tanpa perlu mendaftar.',
+ vi:'Chọn bạn chơi cho bé hamster rồi chụp ảnh hai bé cùng nhau. Không cần đăng ký.',
+ ar:'اختر رفيق لعب للهامستر والتقط لهما صورة معًا. لا حاجة إلى التسجيل.',
+ hi:'हैम्स्टर के लिए एक साथी चुनें और दोनों की साथ में फ़ोटो लें। खाता बनाने की ज़रूरत नहीं है।'
+};
 const raw=navigator.language.toLowerCase(),base=raw.split('-')[0];
 let lang=base==='zh'?(/hant|tw|hk|mo/.test(raw)?'zh-Hant':'zh-Hans'):base==='pt'?'pt-BR':Object.hasOwn(names,base)?base:'en';
 for(const [code,name] of Object.entries(names))picker.add(new Option(name,code));
@@ -54,6 +72,7 @@ function render(){
  const root=document.documentElement;root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
  $('brand').textContent=lang==='ja'?'おあいこ':'Oaiko';
  document.title=words.call+' · '+$('brand').textContent;
+ document.querySelector('meta[name="description"]')?.setAttribute('content',about[lang]||about.en);
  const text=words[scene==='call'?'call':scene==='friends'?'choose':'together'];
  $('heading').textContent=text;card.setAttribute('aria-label',text);$('print').alt=text;
  $('answer').querySelector('span').textContent=words.answer;
