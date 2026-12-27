@@ -2165,7 +2165,9 @@ if(INAPP && Q.get("wear")){ setTimeout(()=>$("#wearNote").classList.add("show"),
 // テスト用の設定は #test のときだけ出す
 if(location.hash==="#test" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) app.classList.add("test");
 // はじめて来た人には、昼でも少しのあいだ起きて待っている
-if(!store.get("seen",false)){ wakeUntil=Date.now()+4*60e3; store.set("seen",true); }
+// 初回案内からなでる時は、Web訪問後や読み直しでも起きて待つ。いつもの昼寝は変えない。
+const firstPet=INAPP&&location.hash==="#first-pet"&&!PRINT_ONLY&&!Q.has("card")&&!Q.has("gal");
+if(firstPet||!store.get("seen",false)){ wakeUntil=Date.now()+4*60e3; store.set("seen",true); }
 else if(isDaytime()){ /* 昼はすやすや。2回つつくと起きる */ }
 // 会えない日が続くと、なつき度が少しずつ戻る
 { const days=(Date.now()-life.visit)/(24*H); if(days>1){ life.bond=Math.max(5,life.bond-Math.floor(days)*2); save(); } }
