@@ -228,5 +228,5 @@ window.oaikoFitting=(()=>{
    else compare();
    return page
  }
- return {entry,mount,decode,link,breeds,clothes,list,languages:Object.keys(book||{})}
+ return {entry,mount,decode,link,breeds,clothes,list,title:()=>words(book)('title'),languages:Object.keys(book||{})}
 })();
