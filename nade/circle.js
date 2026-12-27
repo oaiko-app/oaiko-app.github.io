@@ -19,13 +19,32 @@ hi|साथ खेलें|हाई फ़ाइव|एक बीज दे�
  const [lang,...parts]=line.split('|');
  return [lang,{...Object.fromEntries(fields.map((f,i)=>[f,parts[i]])),topics:parts.slice(fields.length)}]
 }));
+// 同じ週の応募を分けないよう、通常の週IDは変えずに、お題と言葉だけを替える。
+// 母の日と春、新生活は日本語の企画。ほかの地域では季節や家族構成を決めつけない。
+const weeks=['2027-01-22','2027-02-12','2027-03-12','2027-04-02','2027-05-07'];
+const specials=Object.fromEntries(`ja|うちの子の一面|今日の顔に、新聞みたいな見出しをどうぞ。|ほっぺに、好きのぶんだけ|バレンタイン。大事な子に種をひとつ、贈るなら？|小さな春みつけた|鼻をくんくん。何を見つけたのかな。|はじめてのひと休み|新生活のおともに、いちばん落ち着くポーズを。|小さなありがとう|母の日に。お母さんにも、いつもそばにいる人にも。
+en|Front-page fluff|Give today’s pose a headline of its own.|A cheekful of love|Who gets the seed your hamster saved?|A tiny discovery|A nose in the air. What did it find?|A cozy new corner|Show how your hamster settles into a new place.|A little thank-you|Pick a pose for someone who’s been there for you.
+ko|오늘의 햄스터 1면|오늘의 표정에 신문 제목을 붙여 보세요.|볼 가득 담은 마음|아껴 둔 씨앗 한 알을 누구에게 줄까요?|작은 발견|코를 킁킁, 뭘 찾았을까요?|새로운 보금자리|새집에서 가장 편한 자세를 보여 주세요.|작은 고마움|곁을 지켜 준 사람에게 전하고 싶은 표정을 골라 보세요.
+zh-Hant|今天的頭版主角|幫今天的表情下一個新聞標題吧。|臉頰裝滿了愛|偷偷留的那顆種子，要送給誰呢？|小小的發現|鼻子動了動，發現什麼了呢？|新家的小角落|在新家，哪個姿勢最放鬆？|小小的謝意|選一個表情，送給一直陪著你的人。
+es|¡En portada!|Ponle un titular a la pose de hoy.|Mejillas llenas de cariño|¿Para quién guardó esa semilla tu hámster?|Un pequeño hallazgo|Esa naricita se mueve. ¿Qué habrá encontrado?|Un rincón acogedor|¿Cómo se acomoda tu hámster en su nuevo hogar?|Un pequeño gracias|Elige una pose para quien siempre está a tu lado.
+pt-BR|Capa do jornal|Dê uma manchete à pose de hoje.|Bochechas cheias de amor|Para quem será a sementinha que ele guardou?|Uma pequena descoberta|Olha o focinho se mexendo. O que será que achou?|Um cantinho aconchegante|Mostre como seu hamster se ajeita na casa nova.|Um gesto de gratidão|Escolha uma pose para quem sempre esteve ao seu lado.
+th|ข่าวหน้าหนึ่งของเจ้าตัวจิ๋ว|ตั้งพาดหัวข่าวให้ท่าทางของวันนี้กัน|แก้มที่เต็มไปด้วยรัก|น้องเก็บเมล็ดนี้ไว้ให้ใครนะ|สิ่งเล็ก ๆ ที่ค้นพบ|จมูกขยับดุ๊กดิ๊ก เจออะไรนะ|มุมใหม่แสนสบาย|น้องชอบพักท่าไหนในบ้านใหม่|คำขอบคุณเล็ก ๆ|เลือกท่าที่อยากส่งให้คนที่อยู่เคียงข้างคุณ
+fr|À la une du journal|Donne un titre à la pose du jour.|Des joues pleines d’amour|Pour qui ton hamster garde-t-il cette graine ?|Une petite découverte|Le museau frétille. Qu’a-t-il trouvé ?|Un nouveau nid douillet|Montre comment ton hamster prend ses aises chez lui.|Un petit merci|Choisis une pose pour quelqu’un qui a été là pour toi.
+de|Auf der Titelseite|Gib der heutigen Pose eine Schlagzeile.|Backen voller Liebe|Für wen hat dein Hamster diesen Kern aufgehoben?|Eine kleine Entdeckung|Das Näschen zuckt. Was hat es entdeckt?|Ein gemütlicher Neuanfang|Wie macht es sich dein Hamster im neuen Zuhause bequem?|Ein kleines Dankeschön|Wähle eine Pose für jemanden, der für dich da war.
+it|In prima pagina|Dai un titolo da giornale alla posa di oggi.|Guance piene d’affetto|Per chi ha tenuto da parte quel semino?|Una piccola scoperta|Il nasino si muove. Cosa avrà trovato?|Un nuovo angolino|Mostra come si mette comodo nella nuova casa.|Un piccolo grazie|Scegli una posa per chi ti è stato vicino.
+zh-Hans|今天的头版主角|给今天的表情起个新闻标题吧。|脸颊装满了爱|悄悄留的那颗种子，要送给谁呢？|小小的发现|鼻子动了动，发现什么了？|新家的小角落|在新家，哪个姿势最放松？|小小的谢意|选一个表情，送给一直陪伴你的人。
+id|Berita utama hari ini|Beri judul berita untuk pose hari ini.|Pipi penuh kasih|Untuk siapa si kecil menyimpan biji itu?|Penemuan kecil|Hidungnya mengendus. Apa yang ia temukan?|Sudut baru yang nyaman|Tunjukkan pose santai si kecil di rumah baru.|Terima kasih kecil|Pilih pose untuk orang yang selalu ada untukmu.
+vi|Lên trang nhất|Đặt tựa báo cho dáng vẻ hôm nay của bé nhé.|Má đầy yêu thương|Bé để dành hạt này cho ai nhỉ?|Một khám phá nhỏ|Chiếc mũi đang hít hà. Bé tìm thấy gì thế?|Góc nhỏ ấm áp|Ở nhà mới, bé nằm thế nào là thoải mái nhất?|Một lời cảm ơn|Chọn một dáng vẻ để gửi đến người luôn bên bạn.
+ar|نجم الصفحة الأولى|اختر عنوانًا صحفيًا لصورة اليوم.|خدّان مليئان بالحب|لمن ادّخر الهامستر هذه البذرة؟|اكتشاف صغير|أنفه يتحرك. ماذا وجد يا ترى؟|ركن جديد ومريح|كيف يسترخي الهامستر في بيته الجديد؟|كلمة شكر|اختر وضعية تهديها لمن وقف بجانبك.
+hi|पहले पन्ने की ख़बर|आज की तस्वीर के लिए एक सुर्ख़ी लिखें।|गालों में भरा प्यार|आपके हैम्स्टर ने यह बीज किसके लिए बचाया है?|एक छोटी सी खोज|नाक फड़क रही है। क्या मिला होगा?|एक नया आरामदायक कोना|दिखाएँ कि आपका हैम्स्टर नए घर में कैसे आराम करता है।|दिल से शुक्रिया|उस इंसान के लिए एक मुद्रा चुनें जिसने आपका साथ दिया।`.split('\n').map(line=>{const [code,...v]=line.split('|');return [code,v]}));
 const start=Date.UTC(2027,0,8),day=86400000;
 const ymd=t=>new Date(t).toISOString().slice(0,10);
 window.oaikoCircle=(lang,when=Date.now())=>{
  const w=rows[lang]||rows.en, now=when+9*3600000, today=ymd(now);
  const n=Math.floor((now-start)/(7*day)), from=start+n*7*day;
  const key=t=>'w'+ymd(t).replaceAll('-','');
- const theme=n<0?null:{id:key(from),from:ymd(from),to:ymd(from+6*day),name:w.topics[n%w.topics.length],hint:w.prompt,tag:lang==='ja'?'#おあいこ #ハムスター':'#Oaiko'};
+ const i=weeks.indexOf(ymd(from)), special=specials[lang]||specials.en;
+ const theme=n<0?null:{id:key(from),from:ymd(from),to:ymd(from+6*day),name:i<0?w.topics[n%w.topics.length]:special[i*2],hint:i<0?w.prompt:special[i*2+1],tag:lang==='ja'?'#おあいこ #ハムスター':'#Oaiko'};
  return {...w,today,theme,prior:n>0?key(from-7*day):n===0?'oshogatsu':today>='2026-12-26'?'xmas':''}
 };
 })();

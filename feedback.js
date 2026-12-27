@@ -100,7 +100,7 @@ a{color:#246152}#done{text-align:center;padding:28px 0}#done img{width:158px;hei
    }
   }catch{
    if(!removed)select(topic);
-   msg.textContent=removed?'取り消しを確認できません。もう一度お試しください。':'送信を確認できません。入力は残っています。もう一度お試しください。'
+   (removed?msg:$('notice')).textContent=removed?'取り消しを確認できません。もう一度お試しください。':'送信を確認できません。入力は残っています。もう一度お試しください。'
   }finally{clearTimeout(timer);lock(false)}
  }
  for(const b of $('choices').children)b.onclick=()=>{
@@ -113,7 +113,7 @@ a{color:#246152}#done{text-align:center;padding:28px 0}#done img{width:158px;hei
  $('undo').onclick=()=>send(true);
  $('finish').onclick=()=>dlg.close();
  $('back').onclick=()=>{if($('form').hidden||!topic)dlg.close();else if(sent)page(true);else select('')};
- $('privacy').textContent=here+'からの感想として、選択内容と入力した文を運営に送ります。日記や名前は自動で送りません。保存は最長30日。';
+ $('privacy').textContent=here+'から選択内容と入力した文を運営に送ります。運営のAIも確認し、Slackに通知します。最長30日保存。日記や名前は自動で送りません。';
  dlg.oncancel=e=>{if(busy)e.preventDefault()};
  dlg.onclose=()=>host.remove();
  dlg.showModal();select('')
