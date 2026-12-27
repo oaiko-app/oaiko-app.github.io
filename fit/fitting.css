@@ -1,0 +1,58 @@
+.wardBody .ftTools{display:grid;gap:9px;margin:12px 0 16px}
+.wardBody .ftEntry,.wardBody .fnEntry{
+ width:100%;box-sizing:border-box;display:flex;align-items:center;gap:13px;padding:11px 13px;
+ background:#fffaf1;border:1px solid #d8b891;color:#442d22;text-align:start;font-size:1rem;
+ border-radius:18px;overflow-wrap:anywhere;line-height:1.5
+}
+.wardBody .ftEntry b,.wardBody .ftEntry b+span,.wardBody .fnEntry b,.wardBody .fnEntry b+span{display:block;min-width:0;line-height:1.55}
+.wardBody .ftEntry b+span,.wardBody .fnEntry b+span{margin-top:2px;color:#705139;font-size:max(15px,.94rem);font-weight:600}
+.wardBody .ftMini{width:34%;max-width:120px;display:flex;justify-content:center;flex:none}
+.wardBody .ftMini img{display:block;object-fit:contain;width:62%;aspect-ratio:1;min-width:0}
+.wardBody .ftMini img:first-child{margin-inline-end:-13%;transform:translateY(-5%)}
+.wardBody .ftMini img+img{transform:translateY(6%)}
+.oaPocket .ftPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.oaPocket .ftCol{display:flex;flex-direction:column;gap:5px}
+.oaPocket .ftCol>.ftCard{flex:1 0 auto}
+.oaPocket .ftCard{
+ background:#fffcf6;border:1px solid #d9c5ac;border-radius:19px;display:flex;
+ flex-direction:column;align-items:center;justify-content:flex-start;
+ width:100%;padding:5px 5px 10px;gap:7px;
+}
+.oaPocket button.ftCard{box-shadow:0 2px 0 #d9c4a6}
+.oaPocket .ftCard[aria-pressed=true]{border-color:#215947;box-shadow:inset 0 0 0 2px #215947;background:#f3f9f2}
+.oaPocket .ftLabel{font-size:max(15px,.97rem);font-weight:800;line-height:1.45;text-align:center;text-wrap:balance;padding-inline:4px;margin:auto 0}
+.oaPocket .ftMat{
+ display:block;width:100%;aspect-ratio:1;position:relative;isolation:isolate;border-radius:14px;
+ background:#f4e5c9;perspective:550px
+}
+.oaPocket .ftMat:before,.oaPocket .ftMat:after{content:"";position:absolute;z-index:-1;border-radius:50%;inset:12% 11% 6%;background:#fff6e4}
+.oaPocket .ftMat:after{inset:87% 23% 6%;background:#5b301c35;filter:blur(3px)}
+.oaPocket .ftMat>img{position:absolute;inset:7% 1.5% 0;width:97%;height:93%;transform-origin:50% 92%;filter:drop-shadow(0 2px 1px #5629121e)}
+.oaPocket .ftLetter{display:grid;place-items:center;position:absolute;inset-block-start:5px;inset-inline-start:5px;width:1.76em;height:1.76em;font:800 max(.97rem,16px)/1 var(--body,system-ui);border-radius:50%;color:#fff;background:#215947}
+.oaPocket button.ftChange{border:0;background:transparent;font-size:max(15px,.94rem);text-decoration:underline;text-underline-offset:.24em;color:#75461f;padding:7px 4px}
+.oaPocket .ftWinner{width:min(100%,340px,46dvh);align-self:center}
+.oaPocket .ftWinner .ftMat{aspect-ratio:1}
+.oaPocket .ftReply{width:min(100%,340px,40dvh);margin:auto;border-radius:7px;box-shadow:0 2px 7px #452a141a;pointer-events:auto;user-select:auto;-webkit-touch-callout:default}
+.oaPocket .opBody .ftUrl{white-space:pre-wrap;overflow-wrap:anywhere;resize:none;min-height:4.25em;font-size:max(16px,.95rem);padding:9px;color:#255747;border-width:0;background:#eef3ea;-webkit-touch-callout:default}
+.oaPocket .ftMat.ftMissing{display:grid;place-items:center;padding:6px}
+.oaPocket .ftMissing:before,.oaPocket .ftMissing:after{display:none}
+.oaPocket .ftMissing .opError{font-size:max(15px,.94rem)}
+@media(prefers-reduced-motion:no-preference){
+ .oaPocket .ftNod img{animation:ftBow 1.16s cubic-bezier(.38,.03,.32,.99) .17s both}
+ .oaPocket .ftNod .ftMat:after{animation:ftSettle 1.16s ease .17s both}
+ @keyframes ftBow{
+  0%,100%{transform:rotateX(0) rotateZ(0)}
+  17%{transform:rotateX(-4deg) rotateZ(-1deg)}
+  50%,57%{transform:rotateX(17deg) rotateZ(4deg)}
+  83%{transform:rotateX(-3deg) rotateZ(-1deg)}
+ }
+ @keyframes ftSettle{50%,57%{transform:scaleX(1.09);opacity:.8}}
+}
+@media(max-width:365px){
+ .oaPocket .ftPair{gap:7px}
+ .oaPocket .ftCard{gap:5px}
+}
+@media(forced-colors:active){.oaPocket .ftCard[aria-pressed=true]{outline:3px solid Highlight}}
+.oaPocket .opActions button[aria-pressed=true]{background:#e2f1e9;border-color:#215947;box-shadow:inset 0 0 0 2px #215947;color:#163b2e}
+.oaPocket .opActions:has(#ftOption0){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.oaPocket .ftCard .ftLabel:lang(ja){overflow-wrap:anywhere;line-break:strict;word-break:normal}

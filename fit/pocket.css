@@ -1,0 +1,49 @@
+/* おへや・きもちの手元の画面 */
+.oaPocket{
+  color-scheme:light;--opInk:#3c2b20;--opFaint:#685345;--opPaper:#f9f4eb;--opLine:#ddcebc;--opLeaf:#215947;
+  box-sizing:border-box;font:600 1rem/1.55 var(--body,system-ui);color:var(--opInk);
+  background:var(--opPaper);text-align:start;overflow-wrap:anywhere;line-break:strict;
+  width:min(100%,520px);padding:0;margin:auto;scroll-padding-block:16px 26px;
+}
+dialog.oaPocket{border:0;max-width:none;max-height:100dvh;height:fit-content;overflow:auto;overscroll-behavior:contain;border-radius:25px}
+dialog.oaPocket::backdrop{background:#31221691}
+body:has(dialog.oaPocket[open]){overflow:hidden}
+.oaPocket *{box-sizing:border-box;min-width:0;margin:0}
+.oaPocket :is(h1,h2,h3,p){color:inherit;font:inherit;letter-spacing:normal;line-height:1.55;text-align:start}
+.oaPocket .opHead{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.oaPocket .opHead :is(h1,h2){font-weight:850;line-height:1.34;font-size:clamp(1.24rem,5vw,1.55rem);text-wrap:pretty}
+.oaPocket .opHead :is(h1,h2):focus{outline:0}
+.oaPocket .opBody{display:flex;flex-direction:column;gap:14px;padding:4px 18px 20px}
+.oaPocket .opBody h3{font-size:1.09rem;font-weight:800;line-height:1.45}
+.oaPocket :is(.opNote,.opLive){color:var(--opFaint);font-size:max(15px,.94rem);line-height:1.6}
+.oaPocket .opLive:not(:empty){padding:0 18px 18px;text-align:center;white-space:pre-wrap}
+.oaPocket img{display:block;max-width:100%;height:auto;object-fit:contain;pointer-events:none}
+.oaPocket button,.oaPocket :is(a.opLink,input,textarea,select){
+  font:inherit;font-weight:700;font-size:max(16px,1rem);line-height:1.4;text-align:center;white-space:normal;
+  min-height:46px;text-wrap:balance;color:inherit;border:1px solid #c7b5a0;background:#fffdf9;padding:10px 13px;
+  border-radius:16px;box-shadow:none;touch-action:manipulation;overflow-wrap:anywhere;text-decoration:none;cursor:pointer;max-width:100%
+}
+.oaPocket button:active{transform:none;scale:1}
+.oaPocket :is(button:disabled,[aria-disabled=true]){opacity:1;color:#73634f;border-color:#cabaa6;background:#eee5d8;cursor:default}
+.oaPocket :is(.opBack,.opBare){padding:8px 10px;border:0;color:#73431d;background:none;text-decoration:underline;text-underline-offset:4px}
+.oaPocket .opBack{max-width:38%;flex:none;padding:6px 9px;font-size:max(15px,.94rem);text-decoration:none;background:#ede2d2;min-width:46px}
+.oaPocket :is(button.opPrimary,a.opPrimary){color:#fff;background:var(--opLeaf);border-color:var(--opLeaf);border-radius:16px;font-weight:800}
+.oaPocket :is(button.opDelete,a.opDelete){color:#8c3025;border-color:#c99085}
+.oaPocket :is(button,a,input,summary,textarea,select):focus-visible{outline:3px solid #824618;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.oaPocket button:not(:disabled):active{filter:brightness(.93)}
+.oaPocket [hidden]{display:none!important}
+.oaPocket .opActions{display:flex;flex-wrap:wrap;gap:8px}
+.oaPocket .opActions>*{flex:1 0 7rem}
+.oaPocket .opActions .opPrimary{flex-grow:2}
+.oaPocket .opBlock{display:grid;gap:8px;background:#fffdf8;border-radius:20px;padding:12px;border:1px solid var(--opLine)}
+.oaPocket .opError{color:#8f2e24;line-height:1.55;white-space:pre-line}
+.oaPocket .opError:empty{display:none}
+.oaPocket .opBody :is(input,textarea){font-weight:600;cursor:text;white-space:pre-wrap;text-align:start;line-height:1.55;width:100%;-webkit-user-select:text;user-select:text}
+.oaPocket :is(input,textarea)::placeholder{color:#77604e}
+@media(max-width:360px),(max-height:620px){
+ .oaPocket .opHead{padding:10px 13px 8px;gap:8px}
+ .oaPocket .opBody{padding:4px 13px 16px;gap:10px}
+ .oaPocket button{padding:9px}
+}
+@media(max-width:520px){dialog.oaPocket{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.oaPocket *{animation:none!important;transition:none!important}}

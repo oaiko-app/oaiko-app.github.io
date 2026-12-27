@@ -1,0 +1,11 @@
+@font-face{font-family:Nunito;src:url(/world/fonts/Nunito.ttf);font-display:swap;font-weight:200 1000}
+:root{--body:Nunito,"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#3c2b20;background:#f9f4eb}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) max(24px,env(safe-area-inset-bottom)) env(safe-area-inset-left);font:650 1rem/1.55 var(--body)}
+.fitBrand{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 4px;margin:auto;max-width:520px;box-sizing:border-box}
+.fitBrand>span{display:flex;gap:9px;align-items:center;font-size:1.22rem;letter-spacing:.01em}
+.fitBrand img{border-radius:11px}
+.fitBrand select{font:inherit;font-size:1rem;color:inherit;max-width:48%;background:#fffcf5;padding:8px 10px;border-radius:16px;min-height:44px;border:1px solid #c7b5a0}
+.fitBrand select:focus-visible{outline:3px solid #824618;outline-offset:2px}
+#fitRoom h1{font-size:clamp(1.45rem,5.2vw,1.85rem)}
+@media(max-height:660px){.fitBrand{padding:8px 13px 2px}}
+@media(min-width:650px){body{padding-top:max(2vh,14px)}}
