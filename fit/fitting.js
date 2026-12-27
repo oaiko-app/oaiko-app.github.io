@@ -40,8 +40,20 @@ window.oaikoFitting=(()=>{
    const safe=t=>page.opened()&&version===t;
    const note=x=>make('p',say(x),'opNote');
    const action=(id,handler,style='opPrimary')=>button(say(id),handler,style,'ft-'+id);
+   // 絵が欠けたまま選んだり共有したりできないようにする。
+   function checkPair(){
+     const photos=body.querySelectorAll('.ftCol .ftMat img');
+     const blocked=photos.length!==2||[...photos].some(p=>!p.complete||!p.naturalWidth);
+     for(const b of body.querySelectorAll('.ftCol button[data-side],#ft-ask,#ft-sendLink,#ft-copy'))b.disabled=blocked;
+   }
    function framed(who,item,side){
      const space=make('span',null,'ftMat'),photo=art(src(who,item,web)),stamp=version;
+     const letter=side?make('span',side,'ftLetter'):null;
+     photo.addEventListener('load',()=>{
+       if(!safe(stamp)||!photo.isConnected)return;
+       const tile=space.closest('button');if(tile)tile.disabled=false;
+       if(space.closest('.ftCol'))checkPair()
+     });
      photo.onerror=()=>{
        if(!safe(stamp)||!photo.isConnected)return;
        const tile=space.closest('button');
@@ -50,18 +62,21 @@ window.oaikoFitting=(()=>{
        space.replaceChildren(warn);space.classList.add('ftMissing');space.removeAttribute('aria-hidden');
        const retry=button(say('retry'),()=>{
           space.classList.remove('ftMissing');space.setAttribute('aria-hidden','true');retry.remove();
-          if(tile)tile.disabled=false;space.replaceChildren(photo);photo.src=src(who,item,web)
+         space.replaceChildren(photo);if(letter)space.append(letter);
+         photo.src=src(who,item,web)
        },'opBare');
-       (tile||space).after(retry)
+       (tile||space).after(retry);
+       if(space.closest('.ftCol'))checkPair()
      };
      space.setAttribute('aria-hidden','true');space.append(photo);
-     if(side)space.append(make('span',side,'ftLetter'));
+     if(letter)space.append(letter);
      return space
    }
    function card(who,item,side,fn,label){
      const el=fn?button('',fn,'ftCard'):make('div',null,'ftCard');
      el.dataset.look=item;
      el.append(framed(who,item,side),make('span',label||say(item),'ftLabel'));
+     if(fn)el.disabled=!el.querySelector('img').naturalWidth;
      if(side&&fn)el.setAttribute('aria-label',side+' · '+say(item));
      return el
    }
@@ -91,6 +106,7 @@ window.oaikoFitting=(()=>{
        if(!web)bar.append(action('just',()=>privateView(0),'opBare'));
        body.append(bar)
      }
+     checkPair();
      if(focus)body.querySelector(focus)?.focus()
    }
    function privateView(i,shift=false){
@@ -143,7 +159,8 @@ window.oaikoFitting=(()=>{
      body.append(action('copy',async()=>{
        try{await navigator.clipboard.writeText(address);if(safe(stamp))sayNow.textContent=say('copied')}
        catch{if(safe(stamp)){url.focus();url.select();sayNow.textContent=say('press')}}
-     },'opBare'))
+     },'opBare'));
+     checkPair()
    }
    function guestLinks(){
      const store=make('a',say('store'),'opLink opBare');store.href='/store/?lang='+lang;
@@ -185,7 +202,7 @@ window.oaikoFitting=(()=>{
      }
      body.append(grid)
    }
-   async function replyPhoto(i,image){
+   function replyPhoto(i,image){
      const side=i?'B':'A',item=clothes[pair[i]],back=()=>bow(i);
      view('photo',back);
      const stamp=version;
@@ -203,18 +220,23 @@ window.oaikoFitting=(()=>{
        g.fillStyle='#3f2c24';g.font='700 45px system-ui';g.direction=lang==='ar'?'rtl':'ltr';
        g.fillText(say('chosen'),360,680,612);
        g.fillStyle='#685541';g.font='700 30px system-ui';g.fillText(lang==='ja'?'おあいこ':'Oaiko',360,747);
-       const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
-       if(!safe(stamp))return;
-       if(!blob)throw Error('写真が作れません');
+       // 表示・保存・共有は同じ1枚。2回圧縮したり、端末の空き時間を待ったりしない。
        const data=c.toDataURL('image/png'),name='Oaiko-'+side+'.png';
+       if(!safe(stamp))return;
+       if(!data.startsWith('data:image/png;base64,'))throw Error('写真が作れません');
        const photo=art(data,side+' · '+say(item));photo.className='ftReply';
        sayNow.textContent='';body.append(photo,note('route'));
        const bar=make('div',null,'opActions');
        const save=make('a',say('download'),'opLink');save.download=name;save.href=data;
        bar.append(save);
-       const files=typeof File!=='undefined'?[new File([blob],name,{type:blob.type})]:[];
-       let supported=false;
-       try{supported=!!(files.length&&navigator.share&&navigator.canShare?.({files}))}catch{}
+       let files,supported=false;
+       if(typeof File!=='undefined'&&navigator.share&&navigator.canShare)try{
+         const raw=atob(data.slice(data.indexOf(',')+1));
+         const bytes=new Uint8Array(raw.length);
+         for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
+         files=[new File([bytes],name,{type:'image/png'})];
+         supported=navigator.canShare({files})
+       }catch{}
        if(supported)bar.prepend(action('sendLink',async b=>{
          b.disabled=true;
          try{await navigator.share({files})}
