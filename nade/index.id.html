@@ -408,6 +408,8 @@
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
 #tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227b">
+<link rel="stylesheet" href="pet-entry.css?v=1227">
+<script defer src="pet-entry.js?v=1227"></script>
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px sans-serif;color:#3b2a20;background:#fbf5ec">Nyalakan JavaScript untuk bisa mengelus hamster di halaman ini.</p></noscript>
@@ -1636,7 +1638,7 @@ let touched=false;
 (function demo(){
   let t0=0, cyc=0;
   function step(ts){
-    if(touched || cyc>=6){ if(!touched){ hideHand(0); FUR.down=false; } return; }
+    if(touched || cyc>=2 || matchMedia("(prefers-reduced-motion: reduce)").matches){ if(!touched){ hideHand(0); FUR.down=false; } return; }
     if(!t0) t0=ts; const t=(ts-t0)/1000;
     const r=box.getBoundingClientRect(), sr=stage.getBoundingClientRect(), B=life.body;
     if(asleep() || $("#loading").classList.contains("hide")===false){ if(FUR.down){ FUR.down=false; hideHand(150); } t0=0; requestAnimationFrame(step); return; }
@@ -2176,7 +2178,10 @@ const startScene=SCENES.some(([i])=>i!=="room"&&i!=="kagami"&&i===Q.get("scene")
 const visitSp=location.hash.slice(7);
 const startSp=!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
 fetch("v/meta.json").then(r=>r.json()).then(m=>{META=m;}).catch(()=>{}); // 切り替えのタイミング用。読み終わるのを待たずにハムを出す
-(()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{ const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP&&!ANDROID)setTimeout(()=>{if(fromQR())$("#applink").onclick(new Event("click"));else toast("Kode tidak terbaca. Buat ulang di perangkat asal.")},1200); })();
+(()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{
+  // 最初の子の準備ができた時だけアプリの読み込み画面を閉じる。個人の記録や計測値は渡さない。
+  if(INAPP&&!PRINT_ONLY&&!Q.has("card")&&!Q.has("gal"))toApp({t:"petReady"});
+  const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP&&!ANDROID)setTimeout(()=>{if(fromQR())$("#applink").onclick(new Event("click"));else toast("Kode tidak terbaca. Buat ulang di perangkat asal.")},1200); })();
 renderSecList();
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t={card:()=>secCur&&secretCard(secCur.x,secCur.img),req:s=>request(s),sleep:()=>{manualSleep=true;app.classList.add("sleeping")},wake:()=>{manualSleep=false;app.classList.remove("sleeping")},sec:()=>{secSeen.clear();goDoku(0)},doku:k=>goDoku(k),unl:id=>unlock(SECRET[id]),seen:()=>[...secSeen],foc:id=>focusables(document.getElementById(id)),graph:t=>graph(t),al:()=>{store.set("alX",0);showAL()},sp:()=>sp,ev:f=>eval("("+f+")")()};
 

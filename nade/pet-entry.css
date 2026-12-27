@@ -1,0 +1,32 @@
+/* なで方は顔から離し、目と指先が同時に見えるようにする。 */
+#app.uib #hint{
+  font-size:15px;font-weight:700;line-height:1.48;
+  background:rgba(56,34,19,.86);color:#fffdfa;box-shadow:0 3px 10px #4628141c;
+  text-wrap:balance;pointer-events:none;overflow-wrap:anywhere
+}
+#app.uib #hint span{font-size:14px!important}
+@media (orientation:portrait){
+  #app.uib #hint{
+    top:calc(env(safe-area-inset-top) + 94px);bottom:auto!important;
+    max-width:calc(100% - 32px);left:50%;transform:translateX(-50%);padding:8px 14px
+  }
+  #app.uib:not(.inapp):has(#appPill) #hint{top:calc(env(safe-area-inset-top) + 108px)}
+  #app.uib:not(.inapp) #nyPill:not([hidden]){left:12px;right:auto;top:calc(env(safe-area-inset-top) + 85px)}
+  #app.uib:not(.inapp):has(#nyPill:not([hidden])) #hint{top:calc(env(safe-area-inset-top) + 130px)}
+  #app.uib.inapp #hint{top:calc(env(safe-area-inset-top) + 70px)}
+}
+#app.uib.inapp #close,#app.uib #bar #seed{min-height:44px;font-size:15px;padding:9px 14px}
+#app.uib #bar #seed{background:#9b461d!important}
+#app.uib #tabbar{height:68px;align-items:stretch;left:7px;right:7px;padding:3px;box-sizing:border-box}
+#app.uib #tabbar :is(button,#bodyBtn){
+  flex:1 1 auto!important;min-width:44px;min-height:44px!important;border-radius:18px;
+  margin:0;gap:4px;padding:3px 2px!important;font-size:clamp(14px,3.9vw,16px)!important;
+  line-height:1.18;white-space:normal;overflow-wrap:normal;word-break:normal;
+  color:#634637!important;text-align:center;text-wrap:balance
+}
+#app.uib #tabbar :is(button,#bodyBtn).on{color:#923715!important;background:#f8e6d3}
+#app.uib #tabbar button:focus-visible,#app.uib #close:focus-visible,#app.uib #seed:focus-visible{outline:3px solid #254e3a;outline-offset:-3px}
+#app.uib #chg{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+@media (prefers-reduced-motion:reduce){
+  #app.uib #hand,#app.uib #hint{transition:none}
+}
