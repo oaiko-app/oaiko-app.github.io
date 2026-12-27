@@ -2166,7 +2166,7 @@ if(PRINT_ONLY){
    finishedPoster=im;posterSource=["find","photo"].includes(e.data.purpose)?e.data.purpose:"";await openEd()
   }catch{toApp({t:"close"})}
  });
- toApp({t:"posterReady"})
+ toApp({t:"posterReady",cleanImage:1})
 }
 if(!PRINT_ONLY&&Q.get("card")==="1") setTimeout(()=>{ if($("#loading").classList.contains("hide")) openEdW(); else { const iv=setInterval(()=>{ if($("#loading").classList.contains("hide")){ clearInterval(iv); openEdW(); } },400); } },600);
 function openEdW(){ if(!APPH||APP_HAM) return openEd(); let n=0; const iv=setInterval(()=>{ if(APP_HAM||++n>12){ clearInterval(iv); openEd(); } },250); }
