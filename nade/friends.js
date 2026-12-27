@@ -255,7 +255,10 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
     const inView=$('#galView:not([hidden]) .frPlay');
     const origin=inView||$('.gi[data-id="'+id+'"] .frPlay');
     d.close();
-    present({title:duo.photo,alt:duo.alt,source:'duo',caption:duo.alt+'\n#おあいこ #ハムスター',
+    // 送る文は選んだしぐさと言語だけで作る。相手や自分の入力は含めない。
+    const action=extra.includes(kind)?duo[kind]:w[kind];
+    const tags=window.oaikoPicture?.t?.('tags')||(lang==='ja'?'#おあいこ #ハムスター':'#Oaiko #hamster');
+    present({title:duo.photo,alt:duo.alt+' '+action,source:'duo',caption:(duo['note_'+kind]||duo.alt)+'\n'+tags,
       picture:()=>pairPhoto(owner,post.sp,kind,level,()=>canPlay(post)),
       after:()=>{
         if(!canPlay(post))return;
