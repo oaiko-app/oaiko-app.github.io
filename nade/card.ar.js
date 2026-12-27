@@ -524,13 +524,24 @@ const noGest=e=>{ if(root&&!root.hidden) e.preventDefault(); };
 let opener=null, inerted=[];
 function setInert(on){ if(on){ inerted=[...document.body.children].filter(x=>x!==root&&x.tagName!=="SCRIPT"&&!x.inert); inerted.forEach(x=>x.inert=true); } else { inerted.forEach(x=>x.inert=false); inerted=[]; } }
 // 同梱版で仕上げた画像を、下書きの読込・書換えをせず共通の掲載確認に渡す。
-ED.preview=async img=>{
+let exitPreview=null;
+ED.preview=async (img,local=false)=>{
  if(!root)build();
+ // 一度編集した後に完成画像を見た場合も、下書き・編集中の履歴・フォーカスを変えない。
+ const prev=S,was=sel,session=ED._sess,back=$("#edBack"),action=back.onclick,label=back.textContent;
+ const warning=$("#edWarning"),warn=warning.hidden;
+ warning.hidden=true;ED._sess=null;
+ exitPreview=()=>{
+   S=prev;sel=was;ED._sess=session;warning.hidden=warn;
+   back.onclick=action;back.textContent=label;
+   back.before($("#edSave"));back.after($("#edShare"));$("#edPost").classList.remove("main");$("#edSave").classList.add("main");
+   $("#edOut").removeAttribute("src");outPng=null;
+ };
  S=blank();opener=document.activeElement;root.hidden=false;setInert(true);
  document.documentElement.classList.add("edopen");
  const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
  canvas.getContext("2d").drawImage(img,0,0);
- $("#edBack").textContent="العودة إلى التطبيق";$("#edBack").onclick=()=>ED.close();
+ $("#edBack").textContent="العودة إلى التطبيق";if(local)back.textContent=window.oaikoPicture.t("close");$("#edBack").onclick=()=>ED.close();
  // アプリで「みんなのハム」を選んだ人には、まず公開内容と匿名欄を表示する。
  // 通常のカード作成は元の配置。確認・審査・取り下げの処理は共通。
  $("#edPostNote").after($("#edSave"),$("#edShare"));
@@ -545,7 +556,7 @@ ED.open=async(opt={})=>{ if(!root) build(); opener=opt.opener||document.activeEl
   setTimeout(()=>{ const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
   root.querySelector(".eddraft")?.remove(); if(restored||hist.length>1) draftBar();
   tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); loadFonts().then(draw); setTimeout(fit,60); };
-ED.close=()=>{ finishSeq++; if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
+ED.close=()=>{ finishSeq++; if(exitPreview){exitPreview();exitPreview=null} if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
 ED.reset=()=>{ S=null; localStorage.removeItem("oaiko_ed"); };
 ED._state=()=>S;
 })();

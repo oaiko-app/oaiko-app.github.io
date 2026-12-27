@@ -141,3 +141,10 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
  #edZoom[aria-pressed=false] img{max-height:26dvh}
  #ed #edDoneSheet .edsc{gap:7px}
 }
+
+/* 小さい端末でも、完成をタップするときにやり直しと混同しない高さと濃さを保つ。 */
+#ed .edtop>.ib{flex:none}
+#ed .edgo{min-height:44px;color:#351b0e!important;background:#ffb674;font-size:16px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#ed .edtop #edDone{min-width:56px;max-width:40%;padding:7px 12px}
+#ed .edtop .edt{min-width:0}
+#ed .edsc .edlike{font-weight:600}

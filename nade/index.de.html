@@ -260,7 +260,15 @@
   .scard .slv{margin:0;font-size:28px;text-align:center;line-height:1.25;font-weight:800;color:var(--ink)}
   .scard .slv small{display:block;font-size:13px;font-weight:400;color:#8a7262;margin-top:6px;line-height:1.6}
   .scard button{border:0;border-radius:16px;min-height:48px;font:inherit;font-size:15px;font-weight:700}
-  #sShare{background:var(--accent);color:#fff}
+  #secret .scard{width:min(100%,414px);gap:10px;scroll-padding-block:8px 68px;line-height:1.5;overflow-wrap:anywhere}
+  #secret .scard>*{flex:none}
+  #secret .smuted,#secret .slv small,#secret #sNote,#secret #sFound,#secret #sAppNote{color:#674838!important;font-size:max(15px,.95rem)!important}
+  #secret #sCount{color:#8b4e28!important}
+  #secret #sImg{width:min(62%,29dvh);object-fit:contain}
+  #secret .scard button{font-size:max(16px,1rem);line-height:1.45;padding:10px;white-space:normal}
+  #secret .scard #sShare{background:#65412b;color:#fffaf2}
+  #secret #sClose{color:#533927;font-weight:700}
+  #secret .scard :focus-visible{outline:3px solid #82421e;outline-offset:-2px}
   #app.inapp #bN,#app.inapp label[for=bN]{display:none}
   #sClose,#mvClose{background:transparent;color:#8a7262;font-weight:400}
   #padBtn{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:11;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,250,240,.55);font-size:18px;opacity:.55;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -567,6 +575,7 @@
 })();
 </script>
 <script src="circle.js"></script>
+<script src="souvenir.js?v=1227"></script>
 <script src="friends.js"></script>
 <script>
 {
@@ -798,57 +807,96 @@ function showSecret(x,img,replay){ if(x&&!x.img&&!x.tint) saveSecImg(x.id,img); 
   $("#sCount").textContent=lastN?`So sieht’s nach ${lastN}-mal Streicheln aus`:(x.how?`${x.how} – so sah das Ergebnis aus`:"");
   $("#sNote").textContent=x.tint?TINT_NOTE:""; $("#sNote").hidden=!x.tint;
   $("#sFound").textContent=`Versteckte Posen auf dieser Seite ${SEC_ALL.filter(y=>secSeen.has(y.id)).length}/${SEC_ALL.length}`;
-  secCur={x,img}; $("#sNo").textContent=`Versteckte Pose Nr. ${x.no}`; $("#sName").textContent=x.name; $("#sDesc").textContent=x.desc;
+  secCur={x,img,n:lastN}; if(window.oaikoPicture)$("#sShare").textContent=window.oaikoPicture.t("open");
+  $("#sNo").textContent=`Versteckte Pose Nr. ${x.no}`; $("#sName").textContent=x.name; $("#sDesc").textContent=x.desc;
   const im=$("#sImg"); if(img){ im.src=img; im.style.display=""; } else im.style.display="none";
   if(replay){ const sc=$("#sCmd"); if(sc) sc.hidden=true; } else cmdOnSecret(x);
-  const el=$("#secret"); el.hidden=false; requestAnimationFrame(()=>el.classList.add("show")); haptic("medium");
+  const el=$("#secret"); el.hidden=false;
+  el.querySelector(".scard").scrollTop=0;
+  // 発見した瞬間の回数と見た目を端末内で仕上げる。通信は不要。
+  secCur.print=secretCard(x,img,secCur.n).catch(()=>null); requestAnimationFrame(()=>el.classList.add("show")); haptic("medium");
 }
 function hideSecret(){ closeDlg(); if(!INAPP) setTimeout(showAL,1500); const el=$("#secret"); el.classList.remove("show"); setTimeout(()=>{ el.hidden=true; },350); }
 // 図鑑のカード（シェア用の画像）
-function fitText(g,t,x,y,maxW,size,weight,minSize){ let s=size; const F=z=>`${weight} ${z}px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; g.font=F(s); while(s>minSize&&g.measureText(t).width>maxW){ s-=2; g.font=F(s); } g.fillText(t,x,y); }
+function fitText(g,t,x,y,maxW,size,weight,minSize){ let s=size; const F=z=>`${weight} ${z}px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; g.font=F(s); while(s>minSize&&g.measureText(t).width>maxW){ s-=2; g.font=F(s); } g.fillText(t,x,y,maxW); }
 function wrapText(g,t,x,y,maxW,size,weight,maxLines){ const F=z=>`${weight} ${z}px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; let s=size, lines;
-  const split=()=>{ const out=[]; let cur=""; for(const ch of graph(t)){ if(g.measureText(cur+ch).width>maxW&&cur){ out.push(cur); cur=/^[、。」）]$/.test(ch)?(out[out.length-1]+=ch,""):ch; } else cur+=ch; } if(cur) out.push(cur); return out; };
-  do{ g.font=F(s); lines=split(); if(lines.length<=maxLines) break; s-=2; }while(s>24);
-  const lh=s*1.4; lines.forEach((l,i)=>g.fillText(l,x,y+i*lh)); }
-function secretCard(x,img){
-  return new Promise(res=>{
+  // 空白のある言語は単語ごと、長い語は書記素ごとに折り返す。
+  const split=()=>{
+    const out=[];let cur="";
+    const words=/\s/.test(t)?t.match(/\s+|\S+/gu):graph(t);
+    for(const part of words){
+      if(cur&&g.measureText(cur+part).width>maxW&&!/^[、。」）]/.test(part)){
+        out.push(cur.trim());cur="";
+      }
+      if(!cur&&!part.trim())continue;
+      for(const c of graph(part)){
+        if(cur&&g.measureText(cur+c).width>maxW&&!/^[、。」）]/.test(c)){out.push(cur.trim());cur=""}
+        cur+=c
+      }
+    }
+    if(cur.trim())out.push(cur.trim());return out;
+  };
+  do{ g.font=F(s); lines=split(); if(lines.length<=maxLines) break; s-=2; }while(s>=24);
+  const lh=Math.min(s*1.35,100/Math.max(1,lines.length-1));lines.forEach((l,i)=>g.fillText(l,x,y+i*lh,maxW)); }
+function secretCard(x,img,n=lastN){
+  return new Promise((res,fail)=>{
+    if(!img)return fail(Error());
     const c=document.createElement("canvas"); c.width=1080; c.height=1350; const g=c.getContext("2d");
-    g.fillStyle="#fbf5ec"; g.fillRect(0,0,1080,1350);
+    g.fillStyle="#fffaf0"; g.fillRect(0,0,1080,1350);
+    g.direction=document.documentElement.lang==="ar"?"rtl":"ltr";
+    g.strokeStyle="#dfc6a5";g.lineWidth=3;g.beginPath();g.roundRect(23,23,1034,1304,56);g.stroke();
     const fin=()=>{
-      g.fillStyle="#8a7262"; g.textAlign="center"; g.font="500 34px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"; g.fillText(`Versteckte Pose Nr. ${x.no}`,540,95);
-      const top=lastN?`So sieht’s nach ${lastN}-mal Streicheln aus`:(x.how?`${x.how} – so sah das Ergebnis aus`:""); if(top){ g.fillStyle="#b8743c"; fitText(g,top,540,170,980,54,800,30); }
-      if(x.tint){ g.fillStyle="#a8927f"; g.font="400 26px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"; fitText(g,"*Der Farbwechsel ist nur ein Spieleffekt. Er ist kein Zeichen für Stress oder eine Verletzung.",540,1200,1000,26,400,18); }
-      g.fillStyle="#3b2a20"; fitText(g,x.name,540,1035,980,92,800,48);
-      g.fillStyle="#8a7262"; wrapText(g,x.desc,540,1100,960,38,400,2);
-      g.fillStyle="#b8743c"; g.font="700 34px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"; g.fillText("Hamster streicheln auf oaiko-hamu.com/nade",540,1260);
-      res(c.toDataURL("image/png"));
+      g.fillStyle="#624837"; g.textAlign="center"; g.font="500 34px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"; g.fillText(`Versteckte Pose Nr. ${x.no}`,540,95,960);
+      const top=n?`So sieht’s nach ${n}-mal Streicheln aus`:(x.how?`${x.how} – so sah das Ergebnis aus`:""); if(top){ g.fillStyle="#854c28"; fitText(g,top,540,170,980,54,800,30); }
+      if(x.tint){ g.fillStyle="#715545"; g.font="400 26px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"; fitText(g,"*Der Farbwechsel ist nur ein Spieleffekt. Er ist kein Zeichen für Stress oder eine Verletzung.",540,1200,1000,26,400,18); }
+      g.fillStyle="#3b2a20"; fitText(g,x.name,540,1011,954,82,800,40);
+      g.fillStyle="#624837"; wrapText(g,x.desc,540,1076,948,38,500,3);
+      g.fillStyle="#854c28"; g.font="700 34px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"; g.fillText("Hamster streicheln auf oaiko-hamu.com/nade",540,1260,965);
+      try{res(c.toDataURL("image/png"))}catch(e){fail(e)}
     };
-    if(!img){ fin(); return; }
-    const im=new Image(); im.onload=()=>{ g.save(); const r=60,X=190,Y=210,S=700; g.beginPath(); g.moveTo(X+r,Y); g.arcTo(X+S,Y,X+S,Y+S,r); g.arcTo(X+S,Y+S,X,Y+S,r); g.arcTo(X,Y+S,X,Y,r); g.arcTo(X,Y,X+S,Y,r); g.closePath(); g.clip(); g.drawImage(im,X,Y,S,S); g.restore(); fin(); }; im.onerror=fin; im.src=img;
+    const im=new Image();
+    im.onload=()=>{try{
+      const side=700,k=Math.min(side/im.naturalWidth,side/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+      g.save();g.fillStyle="#f3e4cf";g.beginPath();g.roundRect(190,210,side,side,54);g.fill();g.clip();
+      g.drawImage(im,540-w/2,560-h/2,w,h);g.restore();fin()
+    }catch(e){fail(e)}};
+    im.onerror=fail;im.src=img;
   });
 }
-// シェアのリンクを、その子の画像がサムネに出るページにする（X・LINEで画像つきのカードになる）。だめなら、ふつうのURL
-// 画像をそのまま添付できるとき（アプリ・スマホ）は、リンクは oaiko-hamu.com のまま。添付できないときだけ、サムネ用のページ（workers.dev）を使う
 const SITE="https://oaiko-hamu.com/nade/index.de.html";
 const canFile=()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"x.png",{type:"image/png"})]})); }catch(e){ return false; } };
-async function shareUrl(png,title){ const def="https://oaiko-hamu.com/nade/index.de.html";
-  try{ const im=new Image(); im.src=png; await im.decode();
-    const c=document.createElement("canvas"); c.width=1200; c.height=630; const x=c.getContext("2d");
-    x.fillStyle="#f6e3cb"; x.fillRect(0,0,1200,630); x.save(); x.filter="blur(28px)"; const k=Math.max(1200/im.width,630/im.height); x.drawImage(im,(1200-im.width*k)/2,(630-im.height*k)/2,im.width*k,im.height*k); x.restore();
-    x.fillStyle="rgba(255,246,234,.35)"; x.fillRect(0,0,1200,630); const h=590, w=im.width*h/im.height; x.drawImage(im,(1200-w)/2,20,w,h);
-    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),6000);
-    const r=await fetch(GAL_URL+"/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({og:c.toDataURL("image/jpeg",.82),t:title}),signal:ctl.signal});
-    const j=await r.json(); return j&&j.url?j.url:def; }catch(e){ return def; } }
-async function shareSecret(){
-  if(!secCur) return; const {x,img}=secCur;
-  const text=(lastN?`Nach ${lastN} Streicheleinheiten wurde mein Hamster zu „${x.name}“. Wie oft hast du gestreichelt?`:x.how?`${x.how} wurde mein Hamster zu „${x.name}“. Wie viele versteckte Posen fehlen noch?`:`Zu viel gestreichelt, da wurde mein Hamster zu „${x.name}“.`)+`\n${x.tag} #Oaiko #Hamster`; let url=SITE;
-  const png=await secretCard(x,img); if(!INAPP && !canFile()) url=await shareUrl(png,`${NM()} wurde zu „${x.name}“`);
-  const full=`${text}\n${url}\n`; // URLのあとにも改行を入れて、次の文とくっつかないようにする
-  if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
-  try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-nade.png",{type:"image/png"});
-    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; }
-    if(navigator.share){ await navigator.share({text:text+"\n",url}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
-  openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url));
+// 同じ仕上げ画面から、保存・個人宛・匿名の掲載確認へ。端末の下書きと混ぜない。
+function presentProof({title,alt,picture,source,caption,after}){
+  let seen=false;
+  if(!window.oaikoPicture){toast(window.oaikoCircle(document.documentElement.lang).fail);return}
+  const open=(draw,body)=>window.oaikoPicture.show({
+    title,alt,picture:draw,caption:body,after,
+    native:INAPP?(img,text)=>toApp({t:"share",img,text}):null,
+    mark:step=>{
+      if(step==="ready"){if(seen)return;seen=true}
+      track(source+"_"+step);
+      if(step!=="ready")flushEv()
+    },
+    prepare:loadEd,restore:(png,draft)=>open(()=>png,draft),
+    post:async(png,back)=>{
+      const img=new Image();img.src=png;await img.decode();
+      const prev=DLG;
+      if(prev)closeDlg(true);
+      const resume=()=>{
+        if(prev&&!prev.el.hidden)openDlg(prev.el,prev.opener,prev.onClose);
+        back()
+      };
+      try{await openEd({img,source,resume})}
+      catch(e){if(prev&&!prev.el.hidden)openDlg(prev.el,prev.opener,prev.onClose);throw e}
+    }
+  });
+  open(picture,caption)
+}
+function shareSecret(){
+  if(!secCur||document.querySelector("dialog.pictureFrame[open]"))return;
+  const {x,img,print}=secCur,count=secCur.n??lastN;
+  const text=(count?`Nach ${count} Streicheleinheiten wurde mein Hamster zu „${x.name}“. Wie oft hast du gestreichelt?`:x.how?`${x.how} wurde mein Hamster zu „${x.name}“. Wie viele versteckte Posen fehlen noch?`:`Zu viel gestreichelt, da wurde mein Hamster zu „${x.name}“.`)+`\n${x.tag} #Oaiko #Hamster`;
+  presentProof({alt:x.name,picture:async()=>await print||secretCard(x,img,count),source:"find",caption:text+"\n"+SITE});
 }
 $("#sShare").onclick=shareSecret;
 $("#sApp").onclick=()=>{ track("s_app"); hideSecret(); setTimeout(()=>$("#applink").onclick(new Event("click")),380); };
@@ -2091,7 +2139,7 @@ if(INAPP) addEventListener("message",e=>{ if(e.source!==window.parent) return; c
   if(typeof m.img!=="string"||!/^data:image\/(png|webp);base64,/.test(m.img)||m.img.length>3e6) return;
   APP_HAM={id:"apphome",sp:"app",src:m.img,name:"Dein Hamster in der App",ey:typeof m.ey==="number"?m.ey:.3,asp:typeof m.asp==="number"?m.asp:null}; ED_ASSETS.ham.unshift(APP_HAM); });
 const PRINT_ONLY=CARD_ONLY&&Q.get("poster")==="1";
-let finishedPoster=null;
+let finishedPoster=null,posterSource="";
 if(PRINT_ONLY){
  let begun=false;
  addEventListener("message",async e=>{
@@ -2102,7 +2150,7 @@ if(PRINT_ONLY){
   try{
    const im=new Image();im.src=url;await im.decode();
    if(im.naturalWidth<480||im.naturalWidth>1200||im.naturalHeight>1920||im.naturalHeight<480)throw Error();
-   finishedPoster=im;await openEd()
+   finishedPoster=im;posterSource=["find","photo"].includes(e.data.purpose)?e.data.purpose:"";await openEd()
   }catch{toApp({t:"close"})}
  });
  toApp({t:"posterReady"})
@@ -2195,18 +2243,18 @@ $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); 
 let edLoading=null,edCSS=null;
 function loadEd(){
   if(!edCSS) edCSS=new Promise((res,rej)=>{
-    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=1226";
+    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=1227";
     l.onload=res;l.onerror=()=>{edCSS=null;l.remove();rej(Error())};document.head.appendChild(l);
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.de.js?v=1226";
+    const sc=document.createElement("script");sc.src="card.de.js?v=1227";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
   return Promise.all([edCSS,edLoading]);
 }
-async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
+async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
   try{ await loadEd(); }catch(e){
     bt.disabled=false;
     $("#cardCover")?.remove();
@@ -2214,10 +2262,11 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     box.style.cssText="position:fixed;inset:0;z-index:10000;background:#302822;color:white;display:grid;align-content:center;gap:16px;padding:24px";
     box.innerHTML="<p role=\"alert\">Der Karteneditor ließ sich nicht laden</p><button class=\"btn\">Noch mal</button><button class=\"btn\">Zurück ins Zimmer</button>";
     document.body.appendChild(box);
-    box.children[1].onclick=()=>{box.remove();openEd()};
+    box.children[1].onclick=()=>{box.remove();openEd(view)};
     box.children[2].onclick=()=>{box.remove();if(CARD_ONLY)toApp({t:"close"});else bt.focus()};
     box.children[1].focus(); return;
   } bt.disabled=false; const ED=window.OAIKO_ED;
+  const from=view?.source||posterSource;
   ED.setAssets(ED_ASSETS);
   ED.name=()=>life.name||"Mein Hamster";
   ED.secrets=()=>{ const saved=store.get("secimg",{})||{}, TP={doku:{h:95,s:150,b:95},doku_game:{h:160,s:220,b:105},doku_aka:{h:25,s:200,b:95},doku_mido:{h:-90,s:140,b:92},doku_yami:{h:100,s:60,b:45}};
@@ -2234,7 +2283,7 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
     const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
   };
-  ED.share=async(png,postId)=>{ const nm=PRINT_ONLY?"Mein Hamster":life.name||"Mein Hamster"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE; const text=postId?`Ich habe „${nm}“ in die Gemeinsame Galerie gestellt\nSchau dir auch die anderen Hamster an #Oaiko #Hamster${ED._th&&th?" "+th.tag:""}`:`Ich habe eine Karte von meinem Hamster „${nm}“ gemacht\nMach auch eine Karte von deinem Hamster #Oaiko #Hamster`, full=`${text}\n${url}\n`;
+  ED.share=async(png,postId)=>{ const nm=PRINT_ONLY||view?"Mein Hamster":life.name||"Mein Hamster"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE; const text=postId?`Ich habe „${nm}“ in die Gemeinsame Galerie gestellt\nSchau dir auch die anderen Hamster an #Oaiko #Hamster${ED._th&&th?" "+th.tag:""}`:`Ich habe eine Karte von meinem Hamster „${nm}“ gemacht\nMach auch eine Karte von deinem Hamster #Oaiko #Hamster`, full=`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
@@ -2259,16 +2308,16 @@ async function openEd(){ track("card_open"); if(!$("#pad").hidden) closePad(); h
     // 確認の取消や写真機能の事前確認では受付を作らない。
     const rid=o.begin();
     if(!rid)return {msg:"Der Speicher für Entwürfe konnte nicht überprüft werden. Speichere das Bild und versuch es dann noch mal."};
-    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,og:await ogImage(jpg).catch(()=>""),a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
+    try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){
-        if(!d.existing){track("post");if(P.th)track("theme_join");flushEv();}
+        if(!d.existing){track("post");if(from)track(from+"_post");if(P.th)track("theme_join");flushEv();}
         rememberPost(d.id,rid,P.th);haptic("medium");return {id:d.id};
       }
       if(!d.error||r.status>=500)return {unknown:true};
       return {msg:d.error==="photo"?"Auf dem Foto könnte ein Gesicht, eine Adresse oder etwas Persönliches zu sehen sein. Versuch es mit einem anderen Foto.":d.error==="ng"?"Der Text auf der Karte enthält wohl Wörter, die nicht gepostet werden dürfen":d.error==="limit"?"Du hast heute schon 10-mal gepostet. Bis morgen":"Das Posten hat nicht geklappt. Warte kurz und versuch es dann noch mal."}; }catch(e){ return {unknown:true,msg:"Ob es gepostet wurde, ist nicht bekannt. Schau erst in der Gemeinsamen Galerie nach, bevor du noch mal sendest."}; } };
-  ED.onClose=()=>{if(!$("#mk").hidden){openDlg($("#mk"),$("#mkBtnTop"),closeMk);renderTheme();galLoad(true)}};
+  ED.onClose=()=>{if(view){view.resume();return}if(!$("#mk").hidden){openDlg($("#mk"),$("#mkBtnTop"),closeMk);renderTheme();galLoad(true)}};
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
-  if(PRINT_ONLY){
+  if(view){await ED.preview(view.img,true)}else if(PRINT_ONLY){
     if(!finishedPoster||!ED.preview){toApp({t:"close"});return}
     await ED.preview(finishedPoster);toApp({t:"posterShown"})
   }else ED.open({opener:$("#mkBtnTop")}); const cv=$("#cardCover"); if(cv) setTimeout(()=>cv.remove(),250); }
@@ -2336,14 +2385,7 @@ function confirmPostItem(P,img){ return new Promise(res=>{ const w=document.crea
   showQuestion(w,res); }); }
 async function confirmPost(){ if(store.get("galOk2",0)) return true; const ok=await askDlg("Regeln der Gemeinsamen Galerie\n\n· Kartenbild, Name und Nachricht werden auf einer Seite veröffentlicht, die jeder sehen kann\n· Nichts, was eine Person erkennen lässt: keine echten Namen, Adressen, Schulen, Social-Media-IDs oder Gesichter\n· Keine Beleidigungen, anstößigen Inhalte oder Werbung. Wenn wir so etwas entdecken, löschen wir es.\n· Fotos oder Zeichnungen anderer nur mit Erlaubnis verwenden\n\nHältst du dich an die Regeln und möchtest posten?","Versprochen – posten"); if(ok) store.set("galOk2",1); return ok; }
 $("#mkApp").onclick=()=>{ closeMk(); setTimeout(()=>$("#applink").onclick(new Event("click")),80); };
-// SNSで出る絵（1200×630）：カードを真ん中に、うしろはぼかし
-function ogImage(jpg){ return new Promise((ok,ng)=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=1200; c.height=630; const g=c.getContext("2d");
-  const k=Math.max(1200/im.width,630/im.height); g.filter="blur(28px) saturate(1.2)"; g.drawImage(im,(1200-im.width*k)/2,(630-im.height*k)/2,im.width*k,im.height*k); g.filter="none"; g.fillStyle="rgba(40,26,16,.35)"; g.fillRect(0,0,1200,630);
-  const h=560, w=h*im.width/im.height, x=90, y=35; g.save(); g.shadowColor="rgba(0,0,0,.35)"; g.shadowBlur=30; g.shadowOffsetY=10; g.fillStyle="#fff"; g.fillRect(x-10,y-10,w+20,h+20); g.restore(); g.drawImage(im,x,y,w,h);
-  const tx=x+w+60, F="'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif"; g.fillStyle="#fff"; g.textBaseline="top";
-  g.font=`800 34px ${F}`; g.fillText("Gemeinsame Galerie",tx,150); g.font=`900 64px ${F}`; const nm=`「${(life.name||"Mein Hamster").slice(0,8)}」`; g.fillText(nm.length>6?nm.slice(0,6)+"…」":nm,tx-14,205);
-  g.font=`700 30px ${F}`; g.fillText("Streichle einen Hamster und",tx,330); g.fillText("mach deine eigene Hamsterkarte",tx,374); g.font=`800 28px ${F}`; g.fillStyle="#ffd6a8"; g.fillText("#Oaiko",tx,450);
-  ok(c.toDataURL("image/jpeg",.82)); }catch(e){ ng(e); } }; im.onerror=ng; im.src=jpg; }); }
+// 共有画像にはサーバーで審査したカードだけを使う。名前入りの別画像は送らない。
 // 今週のお題
 const THEMES=[
   {id:"fuyu",from:"2026-11-26",to:"2026-12-03",name:"Winterhamster",tag:"#冬じたくハム",hint:"Mit Strickmütze oder Schal kuschelig einpacken"},
