@@ -51,3 +51,21 @@
 #mk.galmode #galEmpty{font-size:16px;color:#60432e}
 #mk.galmode #galGrid .gi .gn{flex:0 0 auto}
 #mk.galmode #galGrid{align-items:start}
+
+/* 同じカードの子とは何度でも。個別のしぐさを送る操作と、ふたりの写真は分ける。 */
+.friendsSheet .frPhoto{background:#235447;color:#fffdf6;border-color:#235447;margin-top:10px}
+.friendsSheet :is(.frPhoto,.frSend):disabled{opacity:1;background:#f3ece3;color:#685948;border-color:#bda78e}
+.friendsSheet .frRecord{margin-top:10px;border-top:1px solid #ddc6ae}
+.friendsSheet .frRecord summary{font-size:max(15px,.94rem);cursor:pointer;padding:12px 2px;min-height:44px;text-align:start;box-sizing:border-box;font-weight:700}
+.friendsSheet .frRecord p{margin:0 0 12px;text-align:start;font-size:max(15px,.94rem);line-height:1.6}
+.friendsSheet .frForget{color:#8f3e2d;background:white}
+.friendsSheet [hidden]{display:none!important}
+.friendsSheet:has(.frRecord){font-size:max(16px,1rem)}
+.friendsSheet:has(.frRecord) button:not(.frClose){font-size:inherit}
+.friendsSheet:has(.frRecord) header h2{font-size:max(19px,1.1rem);min-width:0;text-wrap:balance}
+.friendsSheet:has(.frRecord) :focus-visible{outline:3px solid #235447;outline-offset:2px;scroll-margin-top:90px}
+.friendsSheet .frChoices button[data-extra]{background:#f1e4d2}
+.friendsSheet .frChoices button[data-extra][aria-pressed=true]{background:#64351c}
+.friendsSheet .frSend{margin-top:9px}
+.friendsSheet .frRecord summary:focus-visible{outline-offset:-3px}
+#galGrid .frPlay.frKnown{background:#e2f0e5;border-color:#729589;color:#1c493a}

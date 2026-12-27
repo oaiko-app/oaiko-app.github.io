@@ -407,7 +407,7 @@
 #worldHelp output{font-size:15px;text-align:end}
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
-#tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css">
+#tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227">
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px sans-serif;color:#3b2a20;background:#fbf5ec">JavaScript를 켜면 이 페이지에서 햄스터를 쓰다듬을 수 있어요.</p></noscript>
@@ -576,7 +576,8 @@
 </script>
 <script src="circle.js"></script>
 <script src="souvenir.js?v=1227"></script>
-<script src="friends.js"></script>
+<script src="reunion.js?v=1227"></script>
+<script src="friends.js?v=1227"></script>
 <script>
 {
 // アプリ（おあいこ）で選べる種類と同じにする（ウェブとアプリで、会える子をそろえる）
@@ -880,6 +881,7 @@ function presentProof({title,alt,picture,source,caption,after}){
     prepare:loadEd,restore:(png,draft)=>open(()=>png,draft),
     post:async(png,back)=>{
       const img=new Image();img.src=png;await img.decode();
+      if(source==="duo")document.querySelector("#galView:not([hidden]) .gvx")?.click();
       const prev=DLG;
       if(prev)closeDlg(true);
       const resume=()=>{
@@ -2402,7 +2404,7 @@ const galHide=new Set(store.get("galHide",[])), galBlock=new Set(store.get("galB
 let GAL_ONLY=INAPP&&Q.get("gal")==="1"; // アプリのホームから「みんなのハム」だけ見にきたとき：とじたらアプリにもどる
 const gal={s:"new",next:0,busy:false,focus:Q.get("g")||null,liked:new Set(store.get("galLiked",[]))};
 function refreshGallery(){if(!$("#mk").hidden){renderTheme();galLoad(true)}}
-const friends=window.oaikoCircle&&window.oaikoFriends?.({gal,api:GAL_URL,store,toApp,inApp:INAPP,breed:()=>Q.get("sp")||sp,haptic,toast,reload:refreshGallery});
+const friends=window.oaikoCircle&&window.oaikoFriends?.({gal,api:GAL_URL,store,toApp,inApp:INAPP,breed:()=>Q.get("sp")||sp,haptic,toast,reload:refreshGallery,present:presentProof});
 let galSeq=0;
 async function galLoad(reset){ if(gal.busy&&!reset) return; const stamp=++galSeq;gal.busy=true; const grid=$("#galGrid");
   grid.setAttribute("aria-busy","true");
@@ -2452,8 +2454,8 @@ $("#galGrid").addEventListener("click",async e=>{ const lk=e.target.closest("[da
     if(k<0) return;
     if(k===0){ fetch(GAL_URL+"/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})}).catch(()=>{}); galHide.add(id); toast("알려 주셔서 고마워요. 신고를 접수했고 이 게시물은 더 이상 보이지 않아요"); }
     if(k===1){ galHide.add(id); toast("이 게시물은 더 이상 보이지 않아요"); }
-    if(k===2){ galBlock.add(a); store.set("galBlock",[...galBlock].slice(-300)); $("#galGrid").querySelectorAll(".gi").forEach(x=>{ if(x.dataset.a===a) x.remove(); }); toast("이 사람의 게시물은 더 이상 보이지 않아요"); }
-    store.set("galHide",[...galHide].slice(-500)); if(it) it.remove(); $("#galEmpty").hidden=!!$("#galGrid").children.length; } });
+    if(k===2){ galBlock.add(a); store.set("galBlock",[...galBlock].slice(-300)); $("#galGrid").querySelectorAll(".gi").forEach(x=>{ if(x.dataset.a===a){friends?.clearPlay?.(x.dataset.id);x.remove()} }); toast("이 사람의 게시물은 더 이상 보이지 않아요"); }
+    store.set("galHide",[...galHide].slice(-500)); if(k!==2)friends?.clearPlay?.(id); if(it) it.remove(); $("#galEmpty").hidden=!!$("#galGrid").children.length; } });
 addEventListener("pageshow",()=>{if(!$("#mk").hidden&&$("#mk").classList.contains("galmode"))refreshGallery()});
 if(Q.get("g")||Q.get("gal")==="1") setTimeout(()=>openMk("gal"),GAL_ONLY?0:1500); // アプリの「みんなのハム」からは、なでる画面を見せずにすぐ開く
 // 自分の投稿に、いいねがついたら知らせる（前に見たときからふえた分）

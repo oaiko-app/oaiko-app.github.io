@@ -28,7 +28,10 @@ async function animal(breed,keys,pen){
   frames[key]=(at,floor,width,reverse=false)=>{
    const scale=Math.min(width/(w*(r-l)/144),(floor-32)/(h*(b-t)/144));
    pen.save();pen.translate(at,floor);if(reverse)pen.scale(-1,1);
-   pen.fillStyle='#40210745';pen.beginPath();pen.ellipse(0,0,width*.45,width*.055,0,0,Math.PI*2);pen.fill();
+   pen.save();pen.scale(width*.55,width*.086);
+   const shade=pen.createRadialGradient(0,0,0,0,0,1);
+   shade.addColorStop(0,'#32180bb0');shade.addColorStop(.56,'#40210760');shade.addColorStop(1,'#40210700');
+   pen.fillStyle=shade;pen.fillRect(-1,-1,2,2);pen.restore();
    pen.drawImage(pic,x,y,w,h,-cx*w*scale,-feet*h*scale,w*scale,h*scale);pen.restore()
   }
   probe.width=probe.height=0
@@ -37,12 +40,44 @@ async function animal(breed,keys,pen){
 }
 
 const breeds='kinkuma black campbell cream djungarian longhair normal panda pearl robo satin'.split(' ');
-async function scene(canvas,left,right,kind,current){
+const extra=['roll','wash'];
+const themes=(kind,level)=>{
+ const choices={paw:['flowers','beach','party'],seed:['cafe','flowers','tatami'],rest:['night','party','tatami'],
+   roll:['tatami','tatami','flowers'],wash:['flowers','flowers','beach']};
+ return 'ed/bg_'+choices[kind][Math.max(0,Math.min(2,(level||1)-1))]+'.jpg'
+};
+// 公開カードそのものは複写しない。品種の絵と選んだしぐさだけで二匹を並べる。
+async function pairPhoto(left,right,kind,level,current){
+ const sheet=document.createElement('canvas');sheet.width=1080;sheet.height=1350;
+ const pen=sheet.getContext('2d'),pose={paw:['hello','hello'],seed:['take3','eat2'],rest:['curl3','curl3'],roll:['roll2','roll3'],wash:['wash2','wash1']}[kind];
+ const load=(s,i)=>animal(breeds.includes(s)?s:'kinkuma',[pose[i]],pen);
+ try{
+  const [a,b,bg]=await Promise.all([load(left,0),load(right,1),image(themes(kind,level))]);
+  if(!current())throw Error();
+  pen.fillStyle='#fff9ed';pen.fillRect(0,0,1080,1350);
+  pen.imageSmoothingQuality='high';
+  pen.save();pen.translate(40,40);
+  pen.beginPath();pen.rect(0,0,1000,1190);pen.clip();
+  const scale=Math.max(1000/bg.width,1190/bg.height);
+  pen.drawImage(bg,(1000-bg.width*scale)*.5,(1190-bg.height*scale)*.6,bg.width*scale,bg.height*scale);
+  // 少し奥にいる一匹が手前の一匹と近づく。足の影と余白は実際の輪郭に合わせる。
+  a[pose[0]](270,909,435);
+  b[pose[1]](720,969,458,true);
+  pen.restore();
+  pen.fillStyle='#6a492f';pen.font='600 34px "Avenir Next",system-ui,sans-serif';pen.textAlign='center';pen.direction='ltr';
+  pen.fillText('oaiko-hamu.com',540,1302);
+  const data=sheet.toDataURL('image/png');
+  if(!data.startsWith('data:image/png;base64,'))throw Error();
+  return data
+ }finally{sheet.width=sheet.height=0}
+}
+async function scene(canvas,left,right,kind,current,level=1){
  const pen=canvas.getContext('2d'), seed=kind==='seed',rest=kind==='rest';
  const posesFor=group=>[0,1,2,3].map(n=>group+n);
- const steps=rest?posesFor('curl'):seed?posesFor('take'):['turn1','turn2','peek3','hello'];
+ const special=extra.includes(kind);
+ const steps=special?posesFor(kind):rest?posesFor('curl'):seed?posesFor('take'):['turn1','turn2','peek3','hello'];
  const load=(s,extra)=>animal(breeds.includes(s)?s:'kinkuma',['peek3',...steps,...extra],pen);
- const [a,b,bg]=await Promise.all([load(left,[]),load(right,seed?posesFor('eat'):[]),image('ed/bg_'+(rest?'night':seed?'cafe':'flowers')+'.jpg')]);
+ const [a,b,bg]=await Promise.all([load(left,[]),load(right,seed?posesFor('eat'):[]),image(themes(kind,level))]);
  if(!current())return;
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches, start=performance.now();
  function draw(now){
@@ -51,8 +86,12 @@ async function scene(canvas,left,right,kind,current){
   const scale=Math.max(680/bg.width,382/bg.height);
   pen.drawImage(bg,(680-bg.width*scale)/2,(382-bg.height*scale)*.68,bg.width*scale,bg.height*scale);
   const key=v=>v<0?'peek3':steps[Math.min(3,Math.floor(v*4))];
-  const bounce=!seed&&!rest?Math.sin(Math.PI*s)*18:0;
-  if(!seed&&!rest){
+  const bounce=!special&&!seed&&!rest?Math.sin(Math.PI*s)*18:0;
+  if(special){
+   const aKey=key((t-.02)*1.18),bKey=key((t-.12)*1.18);
+   a[aKey](180+s*29,329,242);
+   b[bKey](500-s*29,342,252,true)
+  }else if(!seed&&!rest){
    const pose=t<.45?key(t*1.62):'hello';
    a[pose](170+s*54,338-bounce,238);
    b[pose](510-s*54,338-bounce,238,true)
@@ -77,7 +116,7 @@ async function scene(canvas,left,right,kind,current){
 }
 'use strict';
 // 旧版のいいねと共通で一投稿に一回。外へ送るのは投稿番号と定型のしぐさだけ。
-window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
+window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,present})=>{
  const $=s=>document.querySelector(s), lang=document.documentElement.lang;
  const words=()=>window.oaikoCircle(lang), w=words();
  let appPort=null,appSeen={};
@@ -85,6 +124,49 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
  const nodes=new Map(),pending=new Set(), gone=new Set(), mine=new Set();
  const ownIds=()=>[...mine].filter(k=>!gone.has(k));
  const valid=id=>typeof id==='string'&&/^[a-z0-9]{4,24}$/.test(id);
+ const duo=window.oaikoDuoLabels?.[lang]||window.oaikoDuoLabels?.en;
+ const days=window.oaikoFriendDays;
+ let counter=0,linked=false;
+ const familiar=new Set();
+ const jobs=new Map();
+ function levelOf(id,op){
+  if(!days||!valid(id)||mine.has(id))return Promise.resolve(0);
+  if(!linked||!appPort)return Promise.resolve(days.act(id,op));
+  // アプリでは親の専用ポートを使い、段階だけを受け取る。投稿者番号を紐づけない。
+  const port=appPort,request=++counter;
+  return new Promise(resolve=>{
+    function finish(level){
+      clearTimeout(timer);
+      jobs.delete(request);
+      resolve([-1,0,1,2,3].includes(level)?level:0)
+    }
+    const timer=setTimeout(()=>finish(0),1600);
+    jobs.set(request,finish);
+    try{port.postMessage({t:'meetCard',request,id,op})}catch{finish(0)}
+  })
+ }
+ function showReturn(id,on){
+   if(!duo||mine.has(id))return;
+   if(on)familiar.add(id);else familiar.delete(id);
+   for(const b of document.querySelectorAll('.gi[data-id="'+id+'"] .frPlay,#galView[data-post="'+id+'"] .frPlay')){
+     b.textContent=on||gal.liked.has(id)?duo.again:w.play;
+     b.classList.toggle('frKnown',on)
+   }
+ }
+ function markKnown(id){
+   if(!duo||!valid(id)||mine.has(id))return;
+   const post=nodes.get(id);
+   levelOf(id,'known').then(level=>{
+     if(nodes.get(id)===post)showReturn(id,level===1)
+   })
+ }
+ function clearPlay(id){
+   if(valid(id)){showReturn(id,false);levelOf(id,'forget')}
+ }
+ function canPlay(post){
+   return post&&valid(post.id)&&!mine.has(post.id)&&!gone.has(post.id)&&!post.hidden&&
+     nodes.get(post.id)===post&&!!$('#galGrid .gi[data-id="'+post.id+'"]')&&!$('#mk').hidden
+ }
  const addIds=a=>{if(Array.isArray(a))for(const id of a)if(valid(id)&&!gone.has(id))mine.add(id)};
  addIds(store.get('mkPosts',[])); addIds(store.get('myGallery',[]));
  const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el};
@@ -127,8 +209,8 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
    const x=nodes.get(id);if(x&&!data.dup)x.lk=(x.lk||0)+1;
    haptic('light');
    const action=$('#galView[data-post="'+id+'"] .frPlay');
-   if(action){action.disabled=true;action.textContent=w.already}
-   $('.gi[data-id="'+id+'"] .frPlay')?.remove();
+   const tile=$('.gi[data-id="'+id+'"] .frPlay');
+   for(const b of [action,tile])if(b){b.disabled=!duo;b.textContent=duo?.again||w.already}
    return data.dup?w.already:w.sent
   }catch{if(gesture==='heart')toast(w.fail);return null}
   finally{pending.delete(id);renderLike(id)}
@@ -137,56 +219,122 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
   v.dataset.post=id;
   const action=v.querySelector('.frPlay')||btn('',null,'frPlay');
   v.querySelector('.gvb').before(action);
-  action.disabled=!mine.has(id)&&gal.liked.has(id);
-  action.textContent=mine.has(id)?w.mine:action.disabled?w.already:w.play;
+  action.disabled=!mine.has(id)&&(!canPlay(nodes.get(id))||!!(!duo&&gal.liked.has(id)));
+  action.textContent=mine.has(id)?w.mine:gal.liked.has(id)?duo?.again||w.already:w.play;
   action.onclick=()=>mine.has(id)?inbox():play(nodes.get(id));
+  action.classList.remove('frKnown');
+  if(familiar.has(id))showReturn(id,true);
   v.inert=false;renderLike(id)
  }
  function cards(items,reset){
-  if(reset)nodes.clear();
+  if(reset){nodes.clear();familiar.clear()}
   for(const x of items){
    nodes.set(x.id,x);renderLike(x.id);
    const img=$('.gi[data-id="'+x.id+'"] img');
    if(!img)continue;
    img.tabIndex=0;img.setAttribute('role','button');
    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
-   if(!mine.has(x.id)&&!gal.liked.has(x.id)){
-    img.parentElement.append(btn(w.play,()=>play(x),'frPlay'))
+   if(!mine.has(x.id)&&(duo||!gal.liked.has(x.id))){
+    img.parentElement.append(btn(gal.liked.has(x.id)?duo.again:w.play,()=>play(x),'frPlay'));
+    markKnown(x.id)
    }
   }
  }
- function play(post,replay){
-  if(!post)return;
-  const d=sheet(replay?w.likes:w.play),canvas=make('canvas'), choice=make('div',null,'frChoices'), status=make('p');
+ function play(post,replay,resume){
+  if(!post||!replay&&!canPlay(post))return;
+  const id=post.id,had=gal.liked.has(id),owner=breeds.includes(breed())?breed():'kinkuma';
+  const title=replay?w.likes:had&&duo?duo.again:w.play;
+  const d=sheet(title),canvas=make('canvas'),choice=make('div',null,'frChoices'),status=make('p');
   status.setAttribute('role','status');canvas.width=680;canvas.height=382;canvas.setAttribute('role','img');
   d.append(canvas,status,choice);
-  let value,seq=0;
+  let value,seq=0,level=resume?.level||0,recorded=!!resume,fixed=false;
+  const ok=()=>d.open&&(replay||canPlay(post));
+  const photo=btn(duo?.photo,()=>{
+    if(!ok()||!present||photo.disabled)return;
+    const kind=value;
+    const inView=$('#galView:not([hidden]) .frPlay');
+    const origin=inView||$('.gi[data-id="'+id+'"] .frPlay');
+    d.close();
+    present({title:duo.photo,alt:duo.alt,source:'duo',caption:duo.alt+'\n#おあいこ #ハムスター',
+      picture:()=>pairPhoto(owner,post.sp,kind,level,()=>canPlay(post)),
+      after:()=>{
+        if(!canPlay(post))return;
+        const trigger=origin?.getClientRects().length?origin:$('.gi[data-id="'+id+'"] .frPlay');
+        trigger?.focus({preventScroll:true});
+        play(post,null,{level,kind})
+      }})
+  },'frPhoto');
   const send=btn(w.send,async()=>{
-   send.disabled=true;
-   choice.inert=true;
-   const result=await like(post.id,value);
+   if(!ok()||!typeList.includes(value)||gal.liked.has(id))return;
+   send.disabled=photo.disabled=true;choice.inert=true;about.inert=true;
+   const result=await like(id,value);
    if(!d.open)return;
-   choice.inert=false;
-   if(!result){status.textContent=gal.liked.has(post.id)?w.already:w.fail;send.disabled=gal.liked.has(post.id);return}
-   choice.hidden=true;status.textContent=result;send.textContent=w.close;send.onclick=()=>d.close();send.disabled=false;send.focus()
+   choice.inert=false;about.inert=false;photo.disabled=!ok();
+   if(!result){status.textContent=gal.liked.has(id)?w.already:w.fail;send.disabled=gal.liked.has(id);return}
+   fixed=true;choice.hidden=true;status.textContent=result;send.textContent=w.close;send.onclick=()=>d.close();send.disabled=false;send.focus()
   },'frSend');
-  if(!replay)d.append(send);
+  const about=make('details',null,'frRecord'),forget=btn(duo?.forget,async()=>{
+   if(!ok())return;
+   forget.disabled=true;
+   const result=await levelOf(id,'forget');
+   if(!d.open)return;
+   if(result!==-1){status.textContent=duo.temp;forget.disabled=false;return}
+   level=0;forget.remove();showReturn(id,false);
+   for(const b of choice.querySelectorAll('[data-extra]'))b.remove();
+   d.querySelector('h2').textContent=title;
+   if(!fixed)select(typeList.includes(value)?value:'paw');
+   about.querySelector('p').textContent=duo.ok;
+   about.querySelector('summary').focus()
+  },'frForget');
+  if(!replay&&!had)d.append(send);
+  photo.disabled=true;
+  if(!replay&&duo){
+    if(present)d.append(photo);
+    about.append(make('summary',duo.about),make('p',duo.how));
+    d.append(about)
+  }
+  const add=k=>{
+    const b=btn(replay?w.retry:extra.includes(k)?duo[k]:w[k],()=>select(k));
+    if(extra.includes(k))b.dataset.extra='true';
+    b.dataset.gesture=k;choice.append(b)
+  };
+  const update=()=>{
+    if(!duo||replay||!d.open)return;
+    if(!level){about.querySelector('p').textContent=duo.temp;return}
+    showReturn(id,true);
+    d.querySelector('h2').textContent=[title,duo.first,duo.second,duo.third][level];
+    about.append(forget);
+    for(const k of extra.slice(0,level-1))if(!choice.querySelector('[data-gesture='+k+']'))add(k)
+  };
   const select=k=>{
    const ticket=++seq;value=k;
-   send.disabled=true;
+   const local=extra.includes(k)||gal.liked.has(id);
+   send.disabled=photo.disabled=true;
+   send.hidden=local;
    for(const b of choice.children)b.setAttribute('aria-pressed',String(b.dataset.gesture===k));
-   canvas.setAttribute('aria-label',w[k]);status.textContent=w.loading;
+   canvas.setAttribute('aria-label',extra.includes(k)?duo[k]:w[k]);status.textContent=w.loading;
    // リプレイの相手は匿名の訪問役。送信者の種類・名前・画像は保存しない。
-   const guest=replay?(post.sp==='kinkuma'?'robo':'kinkuma'):breed();
-   scene(canvas,guest,post.sp,k,()=>ticket===seq&&d.open).then(()=>{
-    if(ticket!==seq||!d.open)return;
-    status.textContent=replay?w[k]:w.invite;send.disabled=gal.liked.has(post.id)
+   const guest=replay?(post.sp==='kinkuma'?'robo':'kinkuma'):owner;
+   const current=()=>ticket===seq&&ok();
+   scene(canvas,guest,post.sp,k,current,level).then(()=>{
+    if(!current())return;
+    status.textContent=replay?w[k]:local?(duo?.playOnly||w.already):w.invite;
+    send.disabled=local;photo.disabled=false
    }).catch(()=>{if(ticket===seq)status.textContent=w.fail})
   };
-  for(const k of replay?[replay]:typeList){
-   const b=btn(replay?w.retry:w[k],()=>select(k));b.dataset.gesture=k;choice.append(b)
+  for(const k of replay?[replay]:typeList)add(k);
+  // 見に行ったカードについてだけ、1日1回まで覚える。いいね・投稿とは独立。
+  if(!replay&&duo&&!recorded){
+    status.textContent=w.loading;choice.inert=true;send.disabled=true;
+    canvas.setAttribute('aria-label',title);
+    levelOf(id,'meet').then(n=>{
+      if(!ok())return;
+      level=n>0?n:0;choice.inert=false;update();select('paw')
+    })
+  }else{
+    update();
+    select(replay||resume?.kind||'paw')
   }
-  select(replay||'paw')
  }
  function remember(id,rid,a,th){
   if(!valid(id))return;
@@ -294,7 +442,13 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
    addIds(e.data.ids);
    appSeen=e.data.seen||{};
    // 受付の返送はアプリが渡した専用の通信口だけ。保存済みの番号を親へ送り返さない。
-   if(e.ports[0]&&['null','file://','https://local.test'].includes(e.origin))appPort=e.ports[0];
+   if(e.ports[0]&&['null','file://','https://local.test'].includes(e.origin)){
+     appPort=e.ports[0];linked=e.data.meetCard===1;
+     appPort.onmessage=reply=>{
+      const data=reply.data;
+      if(data?.t==='meetLevel')jobs.get(data.request)?.(data.level)
+     }
+   }
    if(Array.isArray(e.data.receipts))for(const pair of e.data.receipts.slice(-300)){
     if(!Array.isArray(pair))continue;
     const [id,r]=pair;
@@ -303,12 +457,13 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload})=>{
     }
    }
    for(const id of mine){renderLike(id);$('.gi[data-id="'+id+'"] .frPlay')?.remove()}
+   if(linked)for(const id of nodes.keys())markKnown(id);
    if(e.data.unread)enter.textContent=w.mine+'  ·  '+w.fresh;
    if(e.data.open)inbox()
   });
   toApp({t:'friendsReady'})
  }
- return {like,viewer,cards,remember,theme,visible:x=>valid(x.id)&&!gone.has(x.id)}
+ return {like,viewer,cards,remember,theme,clearPlay,visible:x=>valid(x.id)&&!gone.has(x.id)}
 };
 
 })();
