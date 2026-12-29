@@ -408,7 +408,7 @@
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
 #tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227b">
-<link rel="stylesheet" href="pet-entry.css?v=1227">
+<link rel="stylesheet" href="pet-entry.css?v=1229">
 <script defer src="pet-entry.js?v=1227"></script>
 </head>
 <body>
@@ -1968,7 +1968,7 @@ const graph=t=>SEG?[...SEG.segment(t)].map(x=>x.segment):[...t];
 function nameCount(){ const n=graph($("#bN").value).length, el=$("#bNcount"); el.textContent=n>=8?"Até 8 caracteres":`${n}/8 caracteres`; el.classList.toggle("max",n>=8); }
 $("#bN").addEventListener("compositionend",e=>$("#bN").oninput(e));
 $("#bN").oninput=e=>{ if(e.isComposing) return; const g=graph(e.target.value); if(g.length>8){ e.target.value=g.slice(0,8).join(""); } life.name=e.target.value.trim(); save(); nameCount(); nameChanged(); if(/^(はむぷたー|ハムプター|はむぷた|hampter)$/i.test(life.name)) unlock(SECRET.hampter,{wait:900}); };
-function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.contains("show")) $("#alT").textContent=`Com ${NM()}, amanhã também →`; if(!$("#move").hidden) $("#mvName").textContent=NM(); }
+function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.contains("show")) $("#alT").textContent=life.name?`Com ${NM()}, amanhã também →`:AL0; if(!$("#move").hidden) $("#mvName").textContent=NM(); }
 // アプリへの引き継ぎ：ひきつぎコード（サーバーなし。中身は名前・種類・からだ・なつき・図鑑だけ）
 function moveCode(){
   if(fromQR()) return HASHCODE;
@@ -2130,7 +2130,8 @@ if(!INAPP) SPECIES.forEach(([id,name])=>{ const b=document.createElement("button
 if(ANDROID && !INAPP){ const a=$("#applink"); $("#alT").textContent="O app para Android está em preparação"; const sm=a.querySelector("small"); if(sm) sm.textContent="A versão web vai continuar gratuita para sempre"; a.onclick=e=>{ e.preventDefault(); location.href="https://oaiko-hamu.com/"; }; }
 $("#petBtn").onclick=()=>{ touched=true; if(asleep()){ sayText("……Zzz (dormindo)"); return; } onStroke({dx:80,dy:0,t:performance.now(),z:{head:90}},600); if(gStroke){ gStroke=false; nadeCount++; countNade(); } FUR.down=false; };
 function countNade(){ track("nade",1); life.nade=(life.nade||0)+1; save(); secOnNade(); cmdBond(); if(!sound&&!INAPP&&!store.get("sndTip",false)&&life.nade>=2){ store.set("sndTip",true); const t=$("#sndTip"); t.classList.add("show"); try{ const a=t.getBoundingClientRect(), b=$("#snd").getBoundingClientRect(); t.style.setProperty("--ax",Math.max(10,Math.min(a.width-22,a.right-(b.left+b.width/2)-6))+"px"); }catch(e){} setTimeout(()=>t.classList.remove("show"),5000); } if(life.nade===8) setTimeout(()=>{if(!DLG&&!document.hidden)showAL()},2000); }
-function showAL(){ if(!$("#pad").hidden||INAPP||$("#applink").classList.contains("show")) return; if(Date.now()-(store.get("alX",0)||0)<3*864e5) return; if(!ANDROID) $("#alT").textContent=`Com ${NM()}, amanhã também →`; $("#applink").classList.add("show"); app.classList.add("alshow"); }
+const AL0=$("#alT").textContent; // 名前がないときは、ページに書いてある文のまま
+function showAL(){ if(!$("#pad").hidden||INAPP||$("#applink").classList.contains("show")) return; if(Date.now()-(store.get("alX",0)||0)<3*864e5) return; if(!ANDROID) $("#alT").textContent=life.name?`Com ${NM()}, amanhã também →`:AL0; $("#applink").classList.add("show"); app.classList.add("alshow"); }
 if($("#alX")) $("#alX").onclick=e=>{ e.preventDefault(); e.stopPropagation(); $("#applink").classList.remove("show"); app.classList.remove("alshow"); store.set("alX",Date.now()); };
 $("#applink").addEventListener("pointerdown",e=>e.stopPropagation());
 if(!INAPP) setTimeout(()=>{if(touched&&!DLG&&!document.hidden)showAL()},45000);
