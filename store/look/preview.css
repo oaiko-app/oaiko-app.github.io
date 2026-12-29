@@ -1,0 +1,44 @@
+/* 遊ぶ場所を狭めず、日付の横から手元のアプリの様子を見られるようにする。 */
+#iphone-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 12px;min-width:0}
+#iphone-line #date{flex:0 1 auto;min-inline-size:min(6em,100%);width:max-content;font-size:15px;letter-spacing:.035em;overflow-wrap:anywhere;line-height:1.28;text-wrap:balance}
+#iphone-jump,#iphone-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;overflow-wrap:anywhere;color:#1f5749;font-weight:850;line-height:1.25;text-decoration:none}
+#iphone-jump{max-width:70%;border:1px solid #acc9b7;background:#f3f8ef;padding:5px 10px 5px 8px;border-radius:24px;font-size:16px;flex:0 0 auto}
+#iphone-jump img{border-radius:9px;flex:none}
+#iphone-jump svg,#iphone-back svg,.iphone-pics svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#oaiko-store{scroll-margin-top:max(12px,env(safe-area-inset-top))}
+#iphone-back{margin:10px auto -3px;display:flex;padding:6px;text-decoration:underline;text-underline-offset:4px;max-width:100%}
+#iphone-back svg{width:18px;height:18px;transform:rotate(180deg)}
+.iphone-example{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:18px;margin:15px 0 20px}
+#oaiko-store .iphone-example p{flex:1 0 min(100%,8.1em);margin:0;min-width:0;text-wrap:pretty}
+.iphone-pics{display:flex;gap:9px;align-items:center;max-width:45%;flex:none}
+.iphone-pics button{display:block;position:relative;min-width:0;width:82px;padding:0;border-radius:12px;border:1px solid #c8a887;overflow:hidden;box-shadow:0 3px 8px #5d43241c;cursor:zoom-in}
+#oaiko-store .iphone-pics img{width:100%;height:auto;border-radius:10px}
+.iphone-pics svg{position:absolute;bottom:3px;inset-inline-end:3px;color:white;background:#2c251fe6;padding:4px;width:25px;height:25px;border-radius:50%}
+#iphone-zoom{margin:auto;width:min(94vw,430px);height:auto;max-height:94vh;max-height:94dvh;background:#fffaf0;border-radius:22px;padding:6px 10px 10px;overflow:auto}
+#iphone-zoom[open]{display:flex;align-items:stretch;flex-direction:column;overscroll-behavior:contain}
+#iphone-zoom::backdrop{background:#2e211ccf}
+#iphone-zoom>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:0 1px 6px 4px;overflow-wrap:anywhere}
+#iphone-zoom strong{font-size:18px;line-height:1.32}
+#iphone-zoom>div>button[type]{border-radius:15px;min-height:44px;min-width:48px;max-width:47%;margin:0;padding:7px 10px;width:auto;flex:none;font-size:16px;background:#205849;color:#fff;overflow-wrap:anywhere}
+html:has(#iphone-zoom[open]){overflow:hidden}
+#iphone-zoom img{align-self:center;min-height:0;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:13px;aspect-ratio:390/844}
+@media(hover:hover){#iphone-jump:hover{border-color:#205849;background:#e0efe5}.iphone-pics button:hover{border-color:#205849}}
+@media(max-width:780px){
+ #iphone-line{justify-content:center;gap:6px 14px}
+ #iphone-line #date{flex:1 1 6em;max-width:100%;font-size:14px;letter-spacing:.02em}
+ .intro:has(#iphone-line){padding-top:9px}
+}
+@media(max-width:480px){
+ .iphone-example{gap:13px}
+ .iphone-pics{max-width:42%;gap:6px}
+}
+@media(max-width:365px){
+ .iphone-example{gap:9px}
+ #iphone-line{gap:4px 8px}
+ #iphone-jump{gap:4px;padding:4px 7px}
+ #iphone-jump img{width:24px;height:24px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #iphone-zoom img{width:min(100%,350px);min-height:auto;flex:none}
+ #iphone-zoom>div{position:sticky;top:-6px;padding:5px 0;background:#fffaf0}
+}
