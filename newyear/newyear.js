@@ -11,7 +11,18 @@ const WORDS=[
 ];
 const HEAD=[['あけまして','おめでとう'],['寒中お見舞い','申し上げます']];
 const PINE=[0,627,1254,627]; // しめ飾りは winter_pine.webp の下半分
-const SITE='https://oaiko-hamu.com/',STORE='https://apps.apple.com/jp/app/id6836835986';
+const SITE='https://oaiko-hamu.com/';
+// 年賀状のことばは日本語でも、受け取る人のストアは別に選べるようにする。
+function visitor(){
+ let locale;
+ try{locale=new Intl.Locale(navigator.language)}catch{}
+ const code=locale?.language,region=locale?.region;
+ const lang=code==='zh'?((locale.script==='Hant'||['TW','HK','MO'].includes(region))?'zh-Hant':'zh-Hans'):
+  code==='pt'?'pt-BR':['ja','ko','es','th','fr','de','it','id','vi','ar','hi'].includes(code)?code:'en';
+ const store=lang==='ja'&&region==='JP'?'https://apps.apple.com/jp/app/id6836835986':'/store/?lang='+lang;
+ const room=lang==='ja'?'/nade/':'/nade/index.'+lang+'.html';
+ return {store,pet:breed=>room+(breed>=0&&breed<SHOWN?'#visit-'+BREEDS[breed]:'')};
+}
 
 /* ---------- 番号：4けた＋たしかめの1けた ---------- */
 const GAP=[140,200,270,350,450,580,760,1000];
@@ -186,6 +197,7 @@ button:active{transform:translateY(1px)}
 .stack{display:grid;gap:11px;margin-top:18px}
 .quiet{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:5px;font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>#again:only-child{grid-column:1/-1}
 .top{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-top:env(safe-area-inset-top)}
 .top a,.top button{width:auto;border:0;background:transparent;font-weight:700;padding:8px 4px;min-height:44px;font-size:16px;text-decoration:none;display:flex;align-items:center}
 .top a{font-family:${FACE};font-weight:400;font-size:20px;color:#9c3325}
@@ -367,8 +379,11 @@ function open(host,o){
  async function pose(el,name,breed){ // 次の姿を読み終えてから入れ替える
   const box=$('.ham',el),src=o.img(name,BREEDS[breed]);let im=box.querySelector(`img[data-p="${name}"]`);
   if(!im){im=new Image();im.alt='';im.draggable=false;im.dataset.p=name;im.src=src;box.append(im)}
-  try{await im.decode()}catch{}
-  for(const x of box.children)x.classList.toggle('on',x===im)
+  // 通信が遅いとき、先に頼んだ寝姿で新しい姿を隠さない。次の絵が届かない間は今の姿を保つ。
+  box.dataset.pose=name;
+  const show=()=>{if(box.dataset.pose===name&&im.naturalWidth)for(const x of box.children)x.classList.toggle('on',x===im)};
+  let timer;
+  try{await Promise.race([im.decode().then(show,show),new Promise(r=>{timer=setTimeout(r,2200)})])}finally{clearTimeout(timer)}
  }
  const hop=el=>{const h=$('.ham',el);h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')};
  function leaves(el,cold,seed){ // 梅の花びらと金ぱくが、ひとしきり舞う。寒中お見舞いは雪、お年玉はひまわりの種
@@ -390,7 +405,8 @@ function open(host,o){
   hit.addEventListener('click',e=>{if(e.detail===0)fn(e)},opt)
  }
  const measure=el=>{const f=()=>{if(el.clientWidth)el.parentElement.style.setProperty('--u',el.clientWidth/100+'px')};f();size?.disconnect();size=new ResizeObserver(f);size.observe(el)};
- const promo=breed=>app?'':`<div class="app"><img src="${o.img('05_cheeks',BREEDS[breed<SHOWN?breed:0])}" alt=""><b>このハムと、くらしてみる</b><small>${ios?'<i>iPhoneアプリ</i>・<i>基本無料</i>・<i>登録なし</i>':'<i>ブラウザでも、</i><i>なでられます</i>'}</small><a class="b go" href="${ios?STORE:'/nade/'}">${ios?'App Storeでみる':'ハムをなでる'}</a></div>`;
+ const visit=app?null:visitor();
+ const promo=breed=>app?'':`<div class="app"><img src="${o.img('05_cheeks',BREEDS[breed<SHOWN?breed:0])}" alt=""><b>明日も、ハムと。</b><small>${ios?'<i>iPhoneアプリ</i><br><i>基本無料・登録なし</i>':'<i>ブラウザでも、</i><i>なでられます</i>'}</small><a class="b go" rel="noreferrer" href="${ios?visit.store:visit.pet(breed)}">${ios?'iPhone版を見る':'ハムをなでる'}</a></div>`;
 
  /* ---------- 届いた年賀状 ---------- */
  function read(d,own,trial){ // own：アプリの元日。あて名の面はなく、自分のハムが起きる。trial：送る前の見本
@@ -409,23 +425,32 @@ function open(host,o){
   if(!own){const c=$('.addr .paper'),k=Math.min(devicePixelRatio||1,2.5);c.width=flip.clientWidth*k;c.height=c.width*1.48;paper(c.getContext('2d'),c.width,c.height,d.kind)}
   el.dataset.s=0;card(d,el); // 先に夜にしておく（あとからだと、できあがりの絵が一瞬見える）
   const poses=['25_doze','02_sit','20_kashige',finalPose(d)];pose(el,poses[0],d.breed);poses.slice(1).forEach(p=>load(o.img(p,BREEDS[d.breed])).catch(()=>{}));
-  let step=own?0:-1,busy=false,gone=false;live=()=>{gone=true};
+  let step=own?0:-1,busy=false,gone=false,queued=false,started=0;
+  live=()=>{gone=true;queued=false};
+  const less=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 絵が動いている間の次のひとなでだけ、動き終わりに渡す。連打で何段も飛び越えさせない。
+  function ready(){
+   busy=false;
+   if(queued&&!gone){queued=false;pet()}
+  }
   async function pet(){
-   if(busy||step>=3)return;busy=true;buzz(12);
-   if(step<0){flip.classList.add('back');step=0;await wait(1000);if(gone)return;hint.textContent=said[0];hit.setAttribute('aria-label','ハムをなでる');busy=false;return}
+   if(gone||step>=3)return;
+   if(busy){if(performance.now()-started>=180)queued=true;return}
+   started=performance.now();busy=true;buzz(12);
+   if(step<0){flip.classList.add('back');step=0;await wait(less?190:1000);if(gone)return;hint.textContent=said[0];hit.setAttribute('aria-label','ハムをなでる');ready();return}
    step++;el.dataset.s=step;await pose(el,poses[step],d.breed);if(gone)return;hop(el);
-   if(step<3){hint.textContent=said[step];await wait(520);busy=false;return}
+   if(step<3){hint.textContent=said[step];await wait(less?240:520);ready();return}
    hint.textContent='';hit.hidden=true;stage.style.touchAction='auto';leaves(el,d.kind);try{o.chime?.()}catch{}buzz(30);
-   await wait(1500);if(gone)return;el.dataset.s=4;await wait(900);if(gone)return;finish()
+   await wait(less?260:1500);if(gone)return;el.dataset.s=4;await wait(less?160:900);if(gone)return;finish()
   }
   async function finish(){
    const word=WORDS[d.kind][d.word].replace('\n','');hint.hidden=true;$('h1').textContent=own?'あけまして、おめでとう':d.kind?'ハムからの、お便り':'ハムからの、年賀状';
    const after=$('.after');after.hidden=false;
    after.innerHTML=own?`<div class="stack">${o.gift?'<button type="button" class="go" id="gift">お年玉をうけとる</button>':''}<button type="button" class="go" id="draw" ${o.gift?'hidden':''}>ハムみくじをひく</button><div class="two" ${o.gift?'hidden':''}><button type="button" id="write">年賀状をおくる</button><button type="button" id="home">おへやへ</button></div></div>`
     :trial?`<div class="stack"><button type="button" class="go" id="post">${d.kind?'このお便りをおくる':'この年賀状をおくる'}</button><button type="button" id="edit">もどって、えらびなおす</button></div>`
-    :`<div class="stack"><button type="button" class="go" id="write">${d.kind?'お返事をつくる':'お返しの年賀状をつくる'}</button><div class="two"><button type="button" id="again">もう一度見る</button>${d.kind?'<button type="button" id="pet">ハムをなでる</button>':'<button type="button" id="draw">ハムみくじ</button>'}</div></div>${promo(d.breed)}<p class="note">名前や連絡先は、届いていません。</p>`;
+    :`<div class="stack"><button type="button" class="go" id="write">${d.kind?'お返事をつくる':'お返しの年賀状をつくる'}</button><div class="two"><button type="button" id="again">もう一度見る</button>${!d.kind?'<button type="button" id="draw">ハムみくじ</button>':ios?'<button type="button" id="pet">ハムをなでる</button>':''}</div></div>${promo(d.breed)}<p class="note">名前や連絡先は、届いていません。</p>`;
    const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
-   on('#post',()=>send(d));on('#edit',()=>make({keep:d}));on('#again',()=>read(d,own));on('#write',()=>o.go?o.go('nenga'):make({breed:mine,kind:d.kind}));on('#draw',()=>o.go?o.go('mikuji'):location.assign('/omikuji/'));on('#pet',()=>location.assign('/nade/'));on('#home',()=>o.close?.());
+   on('#post',()=>send(d));on('#edit',()=>make({keep:d}));on('#again',()=>read(d,own));on('#write',()=>o.go?o.go('nenga'):make({breed:mine,kind:d.kind}));on('#draw',()=>o.go?o.go('mikuji'):location.assign('/omikuji/'));on('#pet',()=>location.assign(visit?.pet(d.breed)||'/nade/'));on('#home',()=>o.close?.());
    if(own&&o.gift){
     const p=document.createElement('button');p.type='button';p.className='pochi';p.tabIndex=-1;p.setAttribute('aria-hidden','true');
     p.innerHTML=`${POCHI}<b><span>お</span><span>年</span><span>玉</span></b>`;$('.stage').append(p);
@@ -530,7 +555,7 @@ function open(host,o){
    <p class="note" style="color:#3b2a20">一日一回。凶は、入っていません。<br>つぎは、また明日。</p>${promo(turn)}</div>`,'shrine');
   bye();$('.bg').style.backgroundImage=`url("${o.deco.jinja}")`;
   const text=`きょうのハムみくじは【${RANK[r]}】\n「${a}${b}」\n#ハムみくじ #おあいこ`,url=SITE+'omikuji/';
-  const tw=$('#tw');if(tw)tw.href='https://x.com/intent/post?text='+encodeURIComponent(text+'\n'+url);
+  const tw=$('#tw');if(tw)tw.href='https://x.com/intent/post?text='+encodeURIComponent(text+' #ハムスター\n'+url);
   $('#s2').onclick=e=>picture(e.currentTarget,()=>slipImage(o,id,turn,today),'hamu-mikuji.jpg',text+'\n'+url);
   $('#write').onclick=()=>o.go?o.go('nenga'):location.assign('/nenga/');
   if(!again&&(r===0||rare))leaves($('.rain'));

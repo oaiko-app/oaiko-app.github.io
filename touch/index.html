@@ -303,10 +303,12 @@ function render(){
  if(focus&&document.activeElement===document.body)($(focus)||a.firstElementChild)?.focus({preventScroll:true});
 }
 // 公開サイトで、受け取ったあとだけに置くアプリの入口。アプリの中・届いた直後・作る画面・Android（アプリは準備中）では出さない。
-// 日本語はそのままApp Storeへ、ほかの言語は国を選ぶ /store/ へ。
+// 表示言語と配信地域を分ける。端末の地域が日本で日本語のときだけ直接開く。
 function home(before,visit){
  const box=document.createElement('section');box.id='home';box.setAttribute('aria-labelledby','homeTitle');
- const store=lang==='ja'?'https://apps.apple.com/jp/app/id6836835986':'/store/?lang='+lang;
+ let region;
+ try{region=new Intl.Locale(navigator.language).region}catch{}
+ const store=lang==='ja'&&region==='JP'?'https://apps.apple.com/jp/app/id6836835986':'/store/?lang='+lang;
  box.innerHTML='<h2 id="homeTitle">'+t('homeT')+'</h2><p>'+t('homeP').replace('\n','<br>')+'</p><div class="row"><a href="'+store+'" rel="noreferrer">'+t('homeB')+'</a></div>';
  button(box.lastChild,'visit',t('visit'),visit);before.before(box);
 }

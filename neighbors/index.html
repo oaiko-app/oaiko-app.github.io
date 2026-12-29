@@ -28,7 +28,7 @@ dialog{width:min(94%,490px)}dialog::backdrop{background:#24181088}dialog h2{marg
 <meta property="og:title" content="ハムたちの小さな社会"><meta property="og:description" content="3匹のハムスターが暮らす小さなおへや。1匹をなでると、ほかの子も動きだします。ブラウザですぐに遊べます。">
 <meta property="og:image" content="https://oaiko-hamu.com/neighbors/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="敷物を囲む3匹のハムスター">
 <meta name="twitter:card" content="summary_large_image">
-<style>#home{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding:18px 22px;border:1px solid var(--line);border-radius:24px}#home h2,#home p{margin:0}#home a{flex-shrink:0;padding:11px 24px;border:2px solid var(--green);background:#fffdf8;color:var(--green)}
+<style>#home{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding:18px 22px;border:1px solid var(--line);border-radius:24px}#home h2,#home p{margin:0;overflow-wrap:anywhere;text-wrap:pretty}#home h2{font-size:clamp(18px,1.24rem,28px);line-height:1.35;text-wrap:balance}#home p{font-size:1rem;line-height:1.55}#home span{display:inline-block}#home a{box-sizing:border-box;font-size:1rem;flex-shrink:0;min-height:46px;line-height:1.4;text-align:center;border-radius:22px;padding:11px 24px;border:2px solid var(--green);background:#fffdf8;color:var(--green)}
 @media(max-width:780px){#home{display:block;margin-top:12px;padding:16px 14px;text-align:center}#home p{margin:4px 0 12px}#home a{display:block;max-width:320px;margin:auto}}</style>
 <main><header><a href="/nade/">‹ なでる</a><div class="row"><select id="light" aria-label="時間帯"><option>昼</option><option>夕方</option><option>夜</option><option>今の時間</option></select><button id="pause">一時停止</button></div></header>
 <div class="grid"><div><div id="room"><canvas width="900" height="960" aria-label="3匹が遊ぶ部屋"></canvas><div id="scene"><div id="say" role="status">おへやの準備中…</div><button id="snap">写真</button></div><div id="flash" hidden role="status"></div></div>
@@ -39,8 +39,11 @@ dialog{width:min(94%,490px)}dialog::backdrop{background:#24181088}dialog h2{marg
 <div class="stories"><button id="dig">穴掘り</button><button id="seat">席を譲る</button><button id="hush">忍び足</button></div>
 <h2>うちの子の習慣</h2><p id="routine"></p>
 <h2>ふたりの間柄</h2><ul id="pairs"></ul><button id="day">日がたったら？</button></aside></div>
-<section id="home" aria-labelledby="homeTitle"><div><h2 id="homeTitle">今度は、あなたの一匹と。</h2><p>なでて、話して、いっしょに暮らす<br>iPhoneアプリ。基本無料です。</p></div><a href="https://apps.apple.com/jp/app/id6836835986" rel="noreferrer">iPhone版を見る</a></section>
-<script>if(/Android/i.test(navigator.userAgent))document.getElementById('home').remove()</script>
+<section id="home" aria-labelledby="homeTitle"><div><h2 id="homeTitle"><span>今度は、</span><span>あなたの一匹と。</span></h2><p><span>なでて、話して、</span><span>いっしょに暮らす。</span><br><span>iPhoneで基本無料。</span></p></div><a href="/store/?lang=ja" rel="noreferrer">iPhone版を見る</a></section>
+<script>
+if(/Android/i.test(navigator.userAgent))document.getElementById('home').remove();
+else try{if(new Intl.Locale(navigator.language).region==='JP')document.querySelector('#home a').href='https://apps.apple.com/jp/app/id6836835986'}catch{}
+</script>
 <div class="row"><h2 id="albumTitle" tabindex="-1">小さな写真帳</h2><label><input id="auto" type="checkbox" checked> 自動で撮る</label></div>
 <p id="notice">このブラウザに新しい順で9枚まで。外には送りません。</p><div id="album"></div>
 <p>物語の中のおへやです。実際の飼育方法を示すものではありません。</p></main>

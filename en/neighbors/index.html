@@ -23,6 +23,8 @@ dialog{width:min(94%,490px)}dialog::backdrop{background:#24181088}dialog h2{marg
 #album:not(:has(button)){display:block}
 [hidden]{display:none!important}header .row{flex-wrap:nowrap}#tools button,.stories button{white-space:normal}button,a,select{overflow-wrap:anywhere}#scene{pointer-events:none}#snap{pointer-events:auto}
 @media(max-width:540px){#say{font-size:15px}.stories button{font-size:15px}#tools button{padding:5px 1px;font-size:15px}} </style>
+<style>#home{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding:18px 22px;border:1px solid var(--line);border-radius:24px}#home h2,#home p{margin:0;overflow-wrap:anywhere;text-wrap:pretty}#home h2{font-size:clamp(18px,1.24rem,28px);line-height:1.35;text-wrap:balance}#home p{font-size:1rem;line-height:1.55}#home span{display:inline-block}#home a{box-sizing:border-box;font-size:1rem;flex-shrink:0;min-height:46px;line-height:1.4;text-align:center;border-radius:22px;padding:11px 24px;border:2px solid var(--green);background:#fffdf8;color:var(--green)}
+@media(max-width:780px){#home{display:block;margin-top:12px;padding:16px 14px;text-align:center}#home p{margin:4px 0 12px}#home a{display:block;max-width:320px;margin:auto}}@media(max-width:540px){#say{font-size:15px}.stories button{font-size:15px}#tools button{padding:5px 1px;font-size:15px}} </style>
 <main><header><a href="/en/">‹ Oaiko</a><div class="row"><select id="light" aria-label="Time of day"><option>Day</option><option>Dusk</option><option>Night</option><option>Local time</option></select><button id="pause">Pause</button></div></header>
 <div class="grid"><div><div id="room"><canvas width="900" height="960" aria-label="A room with three hamsters"></canvas><div id="scene"><div id="say" role="status">Getting the room ready…</div><button id="snap">Photo</button></div><div id="flash" hidden role="status"></div></div>
 <div id="tools" class="row"><button id="watch">Surprise me</button><button id="memory">Album</button><button id="quiet" aria-pressed="false">Less motion</button></div><button id="clip" disabled>Make a clip of the last 6 seconds</button><button id="moment" hidden></button></div>
@@ -32,6 +34,8 @@ dialog{width:min(94%,490px)}dialog::backdrop{background:#24181088}dialog h2{marg
 <div class="stories"><button id="dig">Dig</button><button id="seat">Give up a seat</button><button id="hush">Tiptoe</button></div>
 <h2>Favorite things</h2><p id="routine"></p>
 <h2>How they get along</h2><ul id="pairs"></ul><button id="day">What changes over time?</button></aside></div>
+<section id="home" aria-labelledby="homeTitle"><div><h2 id="homeTitle">Meet a hamster of your own</h2><p>Pet one little friend, take breaks together, and keep a diary. Free to start on iPhone.</p></div><a href="/store/?lang=en" rel="noreferrer">Oaiko for iPhone</a></section>
+<script>if(/Android/i.test(navigator.userAgent))document.getElementById('home').remove()</script>
 <div class="row"><h2 id="albumTitle" tabindex="-1">Little photo album</h2><label><input id="auto" type="checkbox" checked> Auto capture</label></div>
 <p id="notice">The latest 9 photos stay in this browser. Nothing is uploaded.</p><div id="album"></div>
 <p>A make-believe room, not a guide to keeping hamsters.</p></main>

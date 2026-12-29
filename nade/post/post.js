@@ -77,6 +77,8 @@ h1{font-size:22px}
 nav{flex-wrap:wrap}
 #visit{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line)}
 #visit a, #retry{display:block;margin-top:8px}
+#visit p{text-wrap:balance;white-space:pre-line}#visit p span{display:inline-block}#visit b{font-size:1.125em;text-wrap:balance}
+#visit a{font-size:1em;line-height:1.45;text-wrap:balance;overflow-wrap:anywhere}
 #body .url{font-size:16px;letter-spacing:0;text-align:start;font-weight:400;user-select:text}
 #body img{height:auto}
 #body button:disabled{opacity:.6}
@@ -144,7 +146,7 @@ footer a{display:inline-block;margin-top:12px}
 <button id="action" class="primary"></button>
 <button id="keep">文箱にしまう</button><button id="reply">お返事を書く</button>
 <button id="sendPreview" hidden>この一通を届ける</button><button id="again">もう一度見る</button><button id="back" class="plain">編集に戻る</button>
-<div id="visit" hidden><b>今度は、おへやで。</b><p>Webでなでたり、アプリで一緒に暮らしたり。あなたの一匹に会いにいこう。</p><a href="../">Webでなでてみる</a><a href="https://apps.apple.com/jp/app/id6836835986" rel="noreferrer">iPhone版を見る</a></div>
+<div id="visit" hidden><b>今度は、おへやで。</b><p><span>なでて、話して、</span><span>いっしょに暮らす。</span><br><span>iPhoneで基本無料。</span></p><a href="../">Webでなでてみる</a><a href="/store/?lang=ja" rel="noreferrer">iPhone版を見る</a></div>
 </section>
 </main>
 <footer>名前・日記・気分は届きません。<br>文箱はこの端末だけに残ります。</footer>
@@ -156,15 +158,24 @@ if(app){
  root.querySelector('header b').textContent=tr('snapPost','お手紙')
 }else{
  const home=document.createElement('a');home.textContent='おあいこで遊ぶ';home.href='../';
- root.querySelector('footer').append(document.createElement('br'),home)
+ root.querySelector('footer').append(document.createElement('br'),home);
+ const iphone=$('visit').querySelectorAll('a')[1];
+ // ストアを日本へ決め打ちしない。日本語ページでも、地域が分からなければ選んでもらう。
+ if(!local){
+  try{if(new Intl.Locale(navigator.language).region==='JP')iphone.href='https://apps.apple.com/jp/app/id6836835986'}catch{}
+ }
+ if(/Android/i.test(navigator.userAgent)){
+  iphone.hidden=true;
+  $('visit').querySelector('p').hidden=true;
+ }
 }
 if(local){
  if(!app){
   root.querySelector('header b').textContent=local.snapPost;
-  $('visit').querySelector('b').textContent='Oaiko';
-  $('visit').querySelector('p').textContent=local.pet;
+  $('visit').querySelector('b').textContent=local.homeT||'Oaiko';
+  $('visit').querySelector('p').textContent=local.homeP||local.pet;
   const links=$('visit').querySelectorAll('a');
-  links[0].href='/world/';links[0].textContent='Web · Oaiko';links[1].textContent='iPhone · Oaiko';
+  links[0].href='/world/'+encodeURIComponent(lang.code)+'/';links[0].textContent=local.visit||local.pet;links[1].textContent=local.homeB||'iPhone · Oaiko';
   links[1].href='/store/?lang='+encodeURIComponent(lang.code);
  }
  host.lang=lang.code;host.dir=lang.code==='ar'?'rtl':'ltr';
