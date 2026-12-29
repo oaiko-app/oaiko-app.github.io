@@ -7,9 +7,10 @@ a#pause-door{display:flex;align-items:center;justify-content:flex-start;position
 #pause-door:focus-visible{outline:3px solid #165e88;outline-offset:3px}
 #pause-door:hover b{text-decoration:underline;text-underline-offset:4px}
 #pause-door::after{content:"";border-right:2.5px solid #2d5a48;border-top:2.5px solid #2d5a48;width:10px;height:10px;transform:rotate(45deg);margin-inline-start:auto;flex:none}
-#pause-door:lang(ar)::after{transform:rotate(-135deg)}
+#pause-door[dir="rtl"]::after,#pause-door:lang(ar)::after{transform:rotate(-135deg)}
 a#pause-door:lang(ja){width:min(620px,100% - 28px);margin-block:30px 12px;font-size:17px;line-height:1.55}
 #pause-door:lang(ja) :is(b,small){text-wrap:balance}
+.hero~a#pause-door{width:min(620px,100% - 28px)}
 @media(max-width:420px){
  a#pause-door{padding:10px;gap:10px}
  #pause-door img{width:48px;height:60px}
@@ -18,3 +19,25 @@ a#pause-door:lang(ja){width:min(620px,100% - 28px);margin-block:30px 12px;font-s
  #pause-door:lang(ja) b{word-break:keep-all;overflow-wrap:anywhere}
  #pause-door span{flex:1;min-width:0}
 }
+/* 日本語トップで海外の人が迷いやすい、最初と最後のボタンも同じ言語にする。 */
+header.hero #ol[lang]:not([hidden]){font-family:system-ui,sans-serif;letter-spacing:0;max-width:calc(100% - 16px);width:max-content;justify-content:center;top:69px;color:#1b5546;text-underline-offset:4px;line-height:1.35;font-size:max(16px,1rem);white-space:normal;text-align:center;overflow-wrap:anywhere}
+.hero:has(#ol:not([hidden])){padding-block-start:max(129px,6.7rem)}
+header.hero .ctas[lang],.ctas[lang],#bar[lang],#cta+p.note[lang],.hero~a#pause-door[lang]{font-family:system-ui,sans-serif;letter-spacing:0}
+.ctas[lang]{padding-inline:12px}
+.ctas[lang] .btn,#bar[lang] #barA{font-size:max(16px,1rem);line-height:1.44;text-wrap:balance;justify-content:center;overflow-wrap:anywhere;max-width:100%;min-height:48px;text-align:center;animation:none}
+.ctas[lang] .btn{padding:12px 20px}
+.ctas[lang] .free,#cta+p.note[lang]{font-size:max(16px,1rem);font-weight:600;line-height:1.52;text-wrap:pretty;color:#49372b}
+#cta+p.note[lang]{background:#fff9ee;border-radius:14px;padding:10px 14px;max-width:min(92%,570px);margin:12px auto;overflow-wrap:anywhere}
+body #bar .t b{white-space:nowrap}
+#bar:not([lang]) .t{min-width:max(4.12em,4.12rem)}
+#bar[lang] .t{flex:1;min-width:max(3.3em,3.3rem)}
+#bar[lang] .t small:empty{display:none}
+#bar[lang] #barA{padding:9px 15px}
+@media(max-width:570px){
+ #bar[data-intent="play"] .t,#bar[lang] img{display:none}
+ #bar[data-intent="play"] #barA{width:100%}
+ #bar[lang] #barA{padding-inline:10px}
+}
+body #bar[data-repeat]:not(:focus-within){visibility:hidden;pointer-events:none;transition:none}
+.ctas a,#barA,footer a{scroll-margin-block:90px 120px}
+@media(max-height:460px){body #bar.on:not(:focus-within){visibility:hidden;pointer-events:none}}

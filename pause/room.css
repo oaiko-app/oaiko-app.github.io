@@ -116,3 +116,18 @@ dialog::backdrop{background:#26170e91}
 }
 @media(max-height:480px){.bar{position:static}.photo{min-width:190px}}
 @media (prefers-reduced-motion:reduce){.solid:enabled:active{transform:none}}
+
+/* 言葉の途中で一文字が残る幅では、三つを縦に並べる。文字の設定も幅に反映する。 */
+.details{container:breaks / inline-size}
+@container breaks (max-width:18.5em){
+  .choices{grid-template-columns:1fr}
+  .choices button{flex-direction:row;justify-content:flex-start;text-align:start;padding:10px 16px;gap:14px;line-height:1.48}
+}
+@media(max-width:805px){
+  .extras,.more{justify-content:space-evenly;text-align:center}
+}
+html:lang(he){--body:Nunito,"Arial Hebrew","Segoe UI",Tahoma,Arial,sans-serif}
+html:lang(ur){--body:Nunito,"Geeza Pro","Segoe UI",Tahoma,sans-serif}
+:is(:lang(he),:lang(ur),:lang(ar)){letter-spacing:normal;line-break:auto}
+:is(:lang(bn),:lang(gu),:lang(ml),:lang(kn),:lang(mr),:lang(or),:lang(pa),:lang(ta),:lang(te),:lang(ur)){letter-spacing:normal;line-break:auto}
+html:is(:lang(bn),:lang(gu),:lang(ml),:lang(kn),:lang(mr),:lang(or),:lang(pa),:lang(ta),:lang(te),:lang(ur)) :is(h1,h2,.choices button,.language,.solid){line-height:1.52}

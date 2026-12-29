@@ -25,6 +25,17 @@ const panel=document.getElementById('oaiko-store');
 if(!panel)return;
 const standalone=panel.hasAttribute('data-standalone');
 const root=document.documentElement;
+// ひと休みだけで遊べる言語は、このページに入っている案内を使う。
+// iPhone版へのリンクは英語があることを確認した掲載先へ。販売地域は本人が選ぶ。
+function localWords(){
+ if(standalone||!panel.dataset.storeWords)return null;
+ try{
+  const words=JSON.parse(panel.dataset.storeWords);
+  if(Array.isArray(words)&&words.length===6&&words.every(w=>typeof w==='string'&&w.trim()))return words;
+ }catch{}
+ return null
+}
+const local=localWords();
 const valid=code=>Object.prototype.hasOwnProperty.call(messages,code)?code:'en';
 if(standalone){
  root.lang=valid(new URLSearchParams(location.search).get('lang'));
@@ -40,7 +51,7 @@ function suggested(){
 let region=suggested();
 function render(){
  const lang=valid(root.lang);
- const [title,copy,label,prompt,open,hint,play]=messages[lang];
+ const [title,copy,label,prompt,open,hint,play]=local||messages[lang];
  const section=document.createElement('div');
  section.innerHTML='<div class="os-name"><img src="/icon.png" width="58" height="58" alt=""><h2></h2></div><p></p><label for="os-region"></label><div class="os-actions"><select id="os-region" aria-describedby="os-hint"></select><a class="os-open" rel="noreferrer" hidden></a></div><p id="os-hint"></p>';
  const get=s=>section.querySelector(s);
@@ -50,9 +61,9 @@ function render(){
  const select=get('select'),link=get('a');
  select.add(new Option(prompt,''));
  let names;
- try{names=new Intl.DisplayNames([lang],{type:'region'})}catch{}
+ try{names=new Intl.DisplayNames([local?root.lang:lang],{type:'region'})}catch{}
  const choices=markets.map(cc=>[cc,names?.of(cc)||cc]);
- choices.sort((a,b)=>a[1].localeCompare(b[1],lang));
+ choices.sort((a,b)=>a[1].localeCompare(b[1],local?root.lang:lang));
  for(const [cc,name] of choices)select.add(new Option(name,cc));
  select.value=region;
  link.textContent=open;
