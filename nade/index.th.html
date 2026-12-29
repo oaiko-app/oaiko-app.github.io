@@ -408,7 +408,7 @@
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
 #tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227b">
-<link rel="stylesheet" href="pet-entry.css?v=1229">
+<link rel="stylesheet" href="pet-entry.css?v=1230">
 <script defer src="pet-entry.js?v=1227"></script>
 </head>
 <body>
@@ -442,7 +442,7 @@
   <div id="wearNote">ตอนให้ลูบ น้องถอดชุดอยู่นะ</div>
   <div id="applink"><a id="alGo" href="#"><span id="alT">พรุ่งนี้ก็อยู่กับน้องอีกนะ →</span><small>ดูชีวิตในห้องกับจดหมายภาพ</small></a><button id="alX" aria-label="ปิดคำแนะนำแอป">×</button></div>
   <div id="glow"></div>
-  <button type="button" hidden id="patQuick">ส่งการลูบหัว</button>
+  <button type="button" hidden id="patQuick"><b>ส่งการลูบหัว</b><small>ส่งจังหวะที่ลูบให้เพื่อน</small></button>
   <div id="hint"><span id="hintMain">ลองใช้นิ้วลูบน้องช้า ๆ</span><br><span style="font-size:12px;font-weight:400">ขนจะพลิ้วตามนิ้ว น้องชอบให้ลูบหัวแต่ไม่ชอบให้จับเท้า</span></div>
   <button id="close">‹ กลับ</button>
   <nav id="tabbar" aria-label="เมนู"><button type="button" data-tb="nade" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.6L4.4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg>ลูบ</button><button type="button" data-tb="chg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>เปลี่ยน</button><button type="button" data-tb="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>การ์ด</button><button type="button" data-tb="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>แกลเลอรีชุมชน</button></nav>
@@ -1845,7 +1845,7 @@ function patOpen(){
  const rhythm=patSeq.join('');
  if(INAPP){toApp({t:'patLetter',rhythm});return}
  const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
- location.assign('/touch/#draft-ja-'+breed+'-'+rhythm);
+ location.assign('/touch/#draft-'+document.documentElement.lang+'-'+breed+'-'+rhythm);
 }
 $('#neighborsLink').hidden=INAPP;
 $('#patBody').hidden=!patEnabled;

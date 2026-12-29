@@ -404,7 +404,7 @@
 <link rel="canonical" href="https://oaiko-hamu.com/nade/">
 <script>if(/[?&]gal=1(&|$)/.test(location.search)&&/[?&]app=1(&|$)/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("galonly")</script>
 <link rel="stylesheet" href="friends.css?v=1227b">
-<link rel="stylesheet" href="pet-entry.css?v=1229">
+<link rel="stylesheet" href="pet-entry.css?v=1230">
 <script defer src="pet-entry.js?v=1227"></script>
 </head>
 <body>
@@ -440,7 +440,7 @@
   <button type="button" hidden id="appPill"><i style="font-style:normal">iPhone</i>アプリ・基本無料</button>
   <a hidden id="nyPill" href="/nenga/">ハムの年賀状 ›</a>
   <div id="glow"></div>
-  <button type="button" hidden id="patQuick">なでなで便にする</button>
+  <button type="button" hidden id="patQuick"><b>なでなで便にする</b><small>なでたリズムを友だちに送る</small></button>
   <a id="worldTop" hidden href="/world/" lang="en" hreflang="en" style="position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 62px);right:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;background:#fffaf1;color:#205448;font-weight:bold;font-size:15px;text-decoration:none">Other languages</a>
   <div id="hint"><span id="hintMain">指で、ゆっくりなでてみて</span><br><span style="font-size:12px;font-weight:400">毛なみが指についてくる。頭がすき、足はいや</span></div>
   <button id="close">‹ もどる</button>
@@ -1845,7 +1845,7 @@ function patOpen(){
  const rhythm=patSeq.join('');
  if(INAPP){toApp({t:'patLetter',rhythm});return}
  const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
- location.assign('/touch/#draft-ja-'+breed+'-'+rhythm);
+ location.assign('/touch/#draft-'+document.documentElement.lang+'-'+breed+'-'+rhythm);
 }
 $('#neighborsLink').hidden=$('#worldLink').hidden=INAPP;if(INAPP||(navigator.languages||[navigator.language]).some(l=>/^ja/i.test(l)))$('#worldTop').remove();else $('#worldTop').hidden=false;
 $('#patBody').hidden=!patEnabled;

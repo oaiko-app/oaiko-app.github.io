@@ -17,6 +17,10 @@
   #app.uib:not(.inapp) #patQuick{top:calc(env(safe-area-inset-top) + 129px)}
   #app.uib.inapp #hint{top:calc(env(safe-area-inset-top) + 70px)}
 }
+/* 押すと何が起きるかを、ボタンの2行目に書く */
+#app.uib #patQuick{padding:5px 17px 6px;font-family:-apple-system,'Segoe UI',system-ui,sans-serif;line-height:1.28;text-align:start;max-width:calc(100% - 24px);box-sizing:border-box}
+#app.uib #patQuick :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis}
+#app.uib #patQuick small{font-size:13px;font-weight:600;color:#6b4a35}
 /* 「なでなで便にする」が出ている間は、なで方の説明を重ねない */
 #app.uib:has(#patQuick:not([hidden])) #hint{opacity:0!important;transition:none}
 /* 音の案内は「なつき」に、案内の帯は「Other languages」に重なるので、出ている間だけ引っこめる */

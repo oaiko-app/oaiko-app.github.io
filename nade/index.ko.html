@@ -408,7 +408,7 @@
 #worldHelp :focus-visible{outline:3px solid #28765c;outline-offset:1px}
 #worldHelp [aria-hidden],#worldHelp #whStatus:empty{display:none}
 #tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227b">
-<link rel="stylesheet" href="pet-entry.css?v=1229">
+<link rel="stylesheet" href="pet-entry.css?v=1230">
 <script defer src="pet-entry.js?v=1227"></script>
 </head>
 <body>
@@ -442,7 +442,7 @@
   <div id="wearNote">쓰다듬을 땐 옷을 벗고 있어요</div>
   <div id="applink"><a id="alGo" href="#"><span id="alT">내일도 이 아이와 함께 →</span><small>방에서 지내는 모습과 사진 소식지 보기</small></a><button id="alX" aria-label="앱 안내 닫기">×</button></div>
   <div id="glow"></div>
-  <button type="button" hidden id="patQuick">쓰다듬기 보내기</button>
+  <button type="button" hidden id="patQuick"><b>쓰다듬기 보내기</b><small>쓰다듬은 리듬을 친구에게 보내요</small></button>
   <div id="hint"><span id="hintMain">손가락으로 천천히 쓰다듬어 봐요</span><br><span style="font-size:12px;font-weight:400">손가락을 따라 털이 움직여요. 머리를 쓰다듬으면 좋아하고 발을 만지면 싫어해요</span></div>
   <button id="close">‹ 돌아가기</button>
   <nav id="tabbar" aria-label="메뉴"><button type="button" data-tb="nade" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.6L4.4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg>쓰다듬기</button><button type="button" data-tb="chg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>바꾸기</button><button type="button" data-tb="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>카드</button><button type="button" data-tb="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>모두의 햄스터</button></nav>
@@ -1845,7 +1845,7 @@ function patOpen(){
  const rhythm=patSeq.join('');
  if(INAPP){toApp({t:'patLetter',rhythm});return}
  const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
- location.assign('/touch/#draft-ja-'+breed+'-'+rhythm);
+ location.assign('/touch/#draft-'+document.documentElement.lang+'-'+breed+'-'+rhythm);
 }
 $('#neighborsLink').hidden=INAPP;
 $('#patBody').hidden=!patEnabled;
