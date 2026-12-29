@@ -193,9 +193,11 @@ ED.addHam=(h,o={})=>add(Object.assign({type:"ham",src:h.src,w:.62,y:H()*.56,tint
 // きせかえの高さ：その子の「目の高さ」から測る（b=下はし・t=上はし・c=まんなか・h=着ぐるみの顔の穴）
 function eyOff(it,ey,w,h){ const [v,m,asp]=it.ey, ih=(it.rel||.4)*w*asp, y=(ey-.5+v)*h; return m==="b"?y-ih/2:m==="t"?y+ih/2:m==="h"?y-.075*ih:y; }
 function hamEy(L){ const src=String(L&&L.src||"").split("?")[0]; const a=HAMS.find(h=>String(h.src).split("?")[0]===src); return a&&a.ey!=null?a.ey:(L&&L.type==="ham"?.23:null); }
+// ねぐせのように毛でできた物は、のせる子の毛色に合わせる
+function itemSrc(it,L){ const f=s=>String(s||"").split("?")[0], h=HAMS.find(x=>f(x.src)===f(L&&L.src)), sp=h&&(h.sp==="app"&&ED.breed?ED.breed():h.sp); return it.by&&it.by[sp]||it.src; }
 ED.addItem=it=>{ const L=selL(); const anchor=L&&L.type==="ham"?L:S.layers.slice().reverse().find(l=>l.type==="ham");
   let o={}; if(anchor && it.at){ const [w,h]=layerSize(anchor); const c=Math.cos(anchor.r||0), s=Math.sin(anchor.r||0); const aey=hamEy(anchor), ax=it.at[0]*w*(anchor.flip?-1:1), ay=(it.ey!=null&&aey!=null)?eyOff(it,aey,w,h):it.at[1]*h; o={x:anchor.x+ax*c-ay*s, y:anchor.y+ax*s+ay*c, w:(anchor.w||.6)*(it.rel||.4), r:anchor.r||0}; }
-  add(Object.assign({type:"item",src:it.src,w:it.w||.28},o)); };
+  add(Object.assign({type:"item",src:itemSrc(it,anchor),w:it.w||.28},o)); };
 ED.addText=(o={})=>{ add(Object.assign({type:"text",text:"Text",font:"Zen Maru Gothic",size:96,color:"#3b2a20",stroke:"#ffffff",bold:true,y:H()*.18},o)); editText(); };
 // ---------- UI ----------
 let root;
@@ -393,7 +395,7 @@ const TPLS=[
 const nm=()=>(ED.name&&ED.name())||"Mein Hamster";
 function ham(s,o){ const h=ED.curHam?ED.curHam():H0(); const L=Object.assign({id:uid(),type:"ham",src:h.src,w:.62,x:s.W/2,y:s.H*.55,r:0,tint:{h:0,s:100,b:100}},o); if(h.asp&&h.asp>1.45) L.w*=1.45/h.asp; return L; }
 function txt(s,t,o){ return Object.assign({id:uid(),type:"text",text:t,font:"Zen Maru Gothic",size:80,color:"#3b2a20",stroke:"#ffffff",bold:true,x:s.W/2,y:s.H*.2,r:0},o); }
-function itemOn(s,h,it){ const im=img(h.src); const w=h.w*s.W, hh=im?w*im.height/im.width:w; const e=hamEy(h); return {id:uid(),type:"item",src:it.src,x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
+function itemOn(s,h,it){ const im=img(h.src); const w=h.w*s.W, hh=im?w*im.height/im.width:w; const e=hamEy(h); return {id:uid(),type:"item",src:itemSrc(it,h),x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
 function applyTpl(t){ const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; t.f(s); s.tpl=TPLS.indexOf(t); S=s; sel=null; ED._pen=null; commit(); refresh(); }
 // ---------- 完成 ----------
 function exportCanvas(w){ const c=document.createElement("canvas"); c.width=W(); c.height=H(); const g=c.getContext("2d"); render(g,true);
@@ -522,7 +524,7 @@ function zoomLock(on){ const m=document.querySelector('meta[name="viewport"]'); 
 const noGest=e=>{ if(root&&!root.hidden) e.preventDefault(); };
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,noGest,{passive:false}));
 let opener=null, inerted=[];
-function setInert(on){ if(on){ inerted=[...document.body.children].filter(x=>x!==root&&x.tagName!=="SCRIPT"&&!x.inert); inerted.forEach(x=>x.inert=true); } else { inerted.forEach(x=>x.inert=false); inerted=[]; } }
+function setInert(on){ if(on){ root.inert=false; inerted=[...document.body.children].filter(x=>x!==root&&x.tagName!=="SCRIPT"&&!x.inert); inerted.forEach(x=>x.inert=true); } else { inerted.forEach(x=>x.inert=false); inerted=[]; } }
 // 同梱版で仕上げた画像を、下書きの読込・書換えをせず共通の掲載確認に渡す。
 let exitPreview=null;
 ED.preview=async (img,local=false)=>{

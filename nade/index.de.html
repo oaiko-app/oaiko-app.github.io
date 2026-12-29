@@ -571,7 +571,7 @@
 <script>
 // 不具合の知らせ（エラー内容とブラウザの種類だけ。1回の表示で3件まで）
 (function(){ var n=0, U="https://oaiko-ai.yukiya1013.workers.dev/gal/log", V="2026-11-26b";
-  function send(m,s){ if(n++>=3||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; try{ var b=JSON.stringify({m:String(m||"").slice(0,300),s:String(s||"").slice(0,200),l:V,p:location.search.slice(0,80)}); if(navigator.sendBeacon) navigator.sendBeacon(U,b); else fetch(U,{method:"POST",body:b,keepalive:true}); }catch(e){} }
+  function send(m,s){ if(n++>=3||navigator.webdriver||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; try{ var b=JSON.stringify({m:String(m||"").slice(0,300),s:String(s||"").slice(0,200),l:V,p:location.search.slice(0,80)}); if(navigator.sendBeacon) navigator.sendBeacon(U,b); else fetch(U,{method:"POST",body:b,keepalive:true}); }catch(e){} }
   addEventListener("error",function(e){ send(e.message,(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno); });
   addEventListener("unhandledrejection",function(e){ var r=e.reason; send("rej: "+(r&&r.message||r),r&&r.stack&&String(r.stack).split("\n")[1]); });
 })();
@@ -579,7 +579,7 @@
 <script src="circle.js"></script>
 <script src="souvenir.js?v=1227"></script>
 <script src="reunion.js?v=1227b"></script>
-<script src="friends.js?v=1227b"></script>
+<script src="friends.js?v=1229"></script>
 <script>
 {
 // アプリ（おあいこ）で選べる種類と同じにする（ウェブとアプリで、会える子をそろえる）
@@ -607,13 +607,13 @@ const CH=(()=>{ try{ const v=(Q.get("src")||"").toLowerCase(); if(/^(tt|ig|th|x|
 // 1日に来た人数（個人はわからない集計だけ）：その日はじめて開いたときに dau、この端末ではじめてなら nu も1回だけ送る
 (function(){ try{ if(Q.get("app")==="1"&&Q.has("nd")){ // アプリの中：1日1回かはアプリが決めて渡す。人数はほかの回数と分けてすぐ送り、サーバーが「保存した」と答えたらアプリに知らせる（アプリはそこでその日を記録する）
     const nd=Q.get("nd")==="1", nn=Q.get("nn")==="1", id=Q.get("ni")||"", d=Q.get("nk")||""; if(!nd&&!nn) return; const e=[]; if(nd) e.push("dau"); if(nn) e.push("nu");
-    if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    if(navigator.webdriver||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
     const go=n=>fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:JSON.stringify({e,src:"app",id,d}),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null)
       .then(j=>{ if(j&&j.saved){ if(window.parent!==window) try{ parent.postMessage({src:"nade",t:"counted",d,nu:nn},"*"); }catch(_){} } else if(n<2) setTimeout(()=>go(n+1),3000); });
     go(0); return; }
   const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), last=localStorage.getItem("oaiko_dau"); if(last===d) return;
   const had=last!==null || Object.keys(localStorage).some(k=>k.startsWith("oaiko_")&&k!=="oaiko_ch"); localStorage.setItem("oaiko_dau",d); EVQ.push("dau"); if(!had) EVQ.push("nu"); }catch(e){} })();
-function flushEv(){ if(!EVQ.length||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { EVQ.length=0; return; } const b=JSON.stringify({e:EVQ.splice(0),src:Q.get("app")==="1"?"app":"web",ch:CH});
+function flushEv(){ if(!EVQ.length||navigator.webdriver||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { EVQ.length=0; return; } const b=JSON.stringify({e:EVQ.splice(0),src:Q.get("app")==="1"?"app":"web",ch:CH});
   try{ if(!navigator.sendBeacon?.("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",b)) fetch("https://oaiko-ai.yukiya1013.workers.dev/gal/ev",{method:"POST",body:b,keepalive:true}); }catch(e){} }
 addEventListener("visibilitychange",()=>{ if(document.hidden) flushEv(); }); setTimeout(()=>track("view"),800); addEventListener("pagehide",flushEv); setInterval(flushEv,30000);
 function toApp(m){ if(!INAPP) return; try{ parent.postMessage(Object.assign({src:"nade"},m),"*"); }catch(e){} }
@@ -2190,22 +2190,22 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t={card:()=>se
 // ---------- うちの子カード ＆ みんなのハム ----------
 const ICS={on:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>',off:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
 const ED_ASSETS={ham:[
-  {id:"kinkuma",sp:"kinkuma",src:"ed/ham_kinkuma.webp?v=3",ey:0.23,name:"Goldhamster"},{id:"kinkuma2",sp:"kinkuma",pose:1,src:"ed/ham_kinkuma2.webp?v=3",ey:0.28,name:"Goldhamster (rundlich)"},
-  {id:"kstand",sp:"kinkuma",pose:1,src:"ed/ham_kinkuma_stand.webp?v=3",ey:0.09,name:"Stehen"},{id:"kloaf",sp:"kinkuma",pose:1,src:"ed/ham_kinkuma_loaf.webp?v=3",name:"Hinlegen"},
-  {id:"djungarian",sp:"djungarian",src:"ed/ham_djungarian.webp?v=3",ey:0.22,name:"Dsungare"},{id:"robo",sp:"robo",src:"ed/ham_robo.webp?v=3",ey:0.245,name:"Roborowski"},
-  {id:"campbell",sp:"campbell",src:"ed/ham_campbell.webp?v=3",ey:0.26,name:"Campbell"},{id:"longhair",sp:"longhair",src:"ed/ham_longhair.webp?v=3",ey:0.21,name:"Langhaar"},{id:"pearl",sp:"pearl",src:"ed/ham_pearl.webp?v=3",ey:0.255,name:"Perlweiß"}],
+  {id:"kinkuma",sp:"kinkuma",src:"ed/ham_kinkuma.webp?v=4",ey:0.23,name:"Goldhamster"},{id:"kinkuma2",sp:"kinkuma",pose:1,src:"ed/ham_kinkuma2.webp?v=4",ey:0.28,name:"Goldhamster (rundlich)"},
+  {id:"kstand",sp:"kinkuma",pose:1,src:"ed/ham_kinkuma_stand.webp?v=4",ey:0.09,name:"Stehen"},{id:"kloaf",sp:"kinkuma",pose:1,src:"ed/ham_kinkuma_loaf.webp?v=4",name:"Hinlegen"},
+  {id:"djungarian",sp:"djungarian",src:"ed/ham_djungarian.webp?v=4",ey:0.22,name:"Dsungare"},{id:"robo",sp:"robo",src:"ed/ham_robo.webp?v=4",ey:0.245,name:"Roborowski"},
+  {id:"campbell",sp:"campbell",src:"ed/ham_campbell.webp?v=4",ey:0.26,name:"Campbell"},{id:"longhair",sp:"longhair",src:"ed/ham_longhair.webp?v=4",ey:0.21,name:"Langhaar"},{id:"pearl",sp:"pearl",src:"ed/ham_pearl.webp?v=4",ey:0.255,name:"Perlweiß"}],
  item:[
-  {id:"crown",ey:[-0.08,"b",0.755],src:"ed/it_crown.webp",name:"Krone",at:[0,-.43],rel:.42},{id:"beanie",ey:[-0.05,"b",1.012],src:"ed/it_beanie.webp",name:"Strickmütze",at:[0,-.4],rel:.56},
-  {id:"strawhat",ey:[-0.07,"b",0.552],src:"ed/it_strawhat.webp",name:"Strohhut",at:[0,-.43],rel:.72},{id:"beret",ey:[-0.08,"b",0.554],src:"ed/it_beret.webp",name:"Baskenmütze",at:[.05,-.44],rel:.56},
-  {id:"partyhat",ey:[-0.1,"b",0.867],src:"ed/it_partyhat.webp",name:"Partyhut",at:[.08,-.5],rel:.42},{id:"ribbon",ey:[-0.13,"c",0.648],src:"ed/it_ribbon.webp",name:"Schleife",at:[.24,-.4],rel:.32},
-  {id:"flowercrown",ey:[-0.07,"b",0.586],src:"ed/it_flowercrown.webp",name:"Blumenkranz",at:[0,-.41],rel:.62},{id:"glasses",ey:[0.0,"c",0.373],src:"ed/it_glasses.webp",name:"Runde Brille",at:[0,-.21],rel:.5},
-  {id:"heartglasses",ey:[0.0,"c",0.418],src:"ed/it_heartglasses.webp",name:"Herz-Sonnenbrille",at:[0,-.21],rel:.56},{id:"bowtie",ey:[0.27,"c",0.497],src:"ed/it_bowtie.webp",name:"Fliege",at:[0,.0],rel:.34},
-  {id:"scarf",ey:[0.17,"t",0.805],src:"ed/it_scarf.webp",name:"Schal",at:[0,.02],rel:.62},{id:"medal",ey:[0.36,"c",2.091],src:"ed/it_medal.webp",name:"Medaille",at:[0,.12],rel:.22},
-  {id:"seed",ey:[0.42,"c",1.677],src:"ed/it_seed.webp",name:"Sonnenblumenkerne",at:[0,.1],rel:.16},{id:"strawberry",ey:[0.42,"c",1.261],src:"ed/it_strawberry.webp",name:"Erdbeere",at:[0,.12],rel:.22},
-  {id:"cake",ey:[0.62,"c",1.08],src:"ed/it_cake.webp",name:"Erdbeertorte",at:[.42,.32],rel:.34},{id:"onigiri",ey:[0.64,"c",0.903],src:"ed/it_onigiri.webp",name:"Reisball",at:[.42,.34],rel:.3},
-  {id:"apron",ey:[0.2,"t",1.005],app:true,src:"ed/it_apron.webp",name:"Schürze",at:[0,.14],rel:.55},{id:"backpack",ey:[0.3,"c",1.234],app:true,src:"ed/it_backpack.webp",name:"Rucksack",at:[.36,.08],rel:.3},
-  {id:"bedhead",ey:[-0.2,"c",1.047],app:true,src:"ed/it_bedhead.webp",name:"Zerzaustes Fell",at:[0,-.47],rel:.24},{id:"kigurumi",ey:[0.06,"h",0.905],app:true,src:"ed/it_kigurumi.webp",name:"Kükenkostüm",at:[0,-.25],rel:.74},
-  {id:"mahou",ey:[-0.07,"b",0.891],app:true,src:"ed/it_mahou.webp",name:"Zauberhut",at:[0,-.5],rel:.52},{id:"tuxedo",ey:[0.17,"t",0.915],app:true,src:"ed/it_tuxedo.webp",name:"Smoking",at:[0,.08],rel:.5}],
+  {id:"crown",ey:[-0.08,"b",0.755],src:"ed/it_crown.webp?v=2",name:"Krone",at:[0,-.43],rel:.42},{id:"beanie",ey:[-0.05,"b",1.012],src:"ed/it_beanie.webp?v=2",name:"Strickmütze",at:[0,-.4],rel:.56},
+  {id:"strawhat",ey:[-0.07,"b",0.552],src:"ed/it_strawhat.webp?v=2",name:"Strohhut",at:[0,-.43],rel:.72},{id:"beret",ey:[-0.08,"b",0.554],src:"ed/it_beret.webp?v=2",name:"Baskenmütze",at:[.05,-.44],rel:.56},
+  {id:"partyhat",ey:[-0.1,"b",0.867],src:"ed/it_partyhat.webp?v=2",name:"Partyhut",at:[.08,-.5],rel:.42},{id:"ribbon",ey:[-0.13,"c",0.648],src:"ed/it_ribbon.webp?v=2",name:"Schleife",at:[.24,-.4],rel:.32},
+  {id:"flowercrown",ey:[-0.118,"c",0.288],src:"ed/it_flowercrown2.webp",name:"Blumenkranz",at:[0,-.41],rel:.5},{id:"glasses",ey:[0.0,"c",0.373],src:"ed/it_glasses.webp?v=2",name:"Runde Brille",at:[0,-.21],rel:.5},
+  {id:"heartglasses",ey:[0.0,"c",0.418],src:"ed/it_heartglasses.webp?v=2",name:"Herz-Sonnenbrille",at:[0,-.21],rel:.56},{id:"bowtie",ey:[0.27,"c",0.497],src:"ed/it_bowtie.webp?v=2",name:"Fliege",at:[0,.0],rel:.34},
+  {id:"scarf",ey:[0.17,"t",0.805],src:"ed/it_scarf.webp?v=2",name:"Schal",at:[0,.02],rel:.62},{id:"medal",ey:[0.36,"c",2.091],src:"ed/it_medal.webp?v=2",name:"Medaille",at:[0,.12],rel:.22},
+  {id:"seed",ey:[0.42,"c",1.677],src:"ed/it_seed.webp?v=2",name:"Sonnenblumenkerne",at:[0,.1],rel:.16},{id:"strawberry",ey:[0.42,"c",1.261],src:"ed/it_strawberry.webp?v=2",name:"Erdbeere",at:[0,.12],rel:.22},
+  {id:"cake",ey:[0.62,"c",1.08],src:"ed/it_cake.webp?v=2",name:"Erdbeertorte",at:[.42,.32],rel:.34},{id:"onigiri",ey:[0.64,"c",0.903],src:"ed/it_onigiri.webp?v=2",name:"Reisball",at:[.42,.34],rel:.3},
+  {id:"apron",ey:[0.2,"t",1.005],app:true,src:"ed/it_apron.webp?v=2",name:"Schürze",at:[0,.14],rel:.55},{id:"backpack",ey:[0.3,"c",1.234],app:true,src:"ed/it_backpack.webp?v=2",name:"Rucksack",at:[.36,.08],rel:.3},
+  {id:"bedhead",ey:[-0.17,"c",0.822],app:true,src:"ed/it_bedhead.webp?v=2",by:{pearl:"ed/it_bedhead_w.webp?v=2",djungarian:"ed/it_bedhead_g.webp?v=2",campbell:"ed/it_bedhead_g.webp?v=2"},name:"Zerzaustes Fell",at:[0,-.44],rel:.36},{id:"kigurumi",ey:[0.06,"h",0.905],app:true,src:"ed/it_kigurumi.webp?v=2",name:"Kükenkostüm",at:[0,-.25],rel:.74},
+  {id:"mahou",ey:[-0.07,"b",0.891],app:true,src:"ed/it_mahou.webp?v=2",name:"Zauberhut",at:[0,-.5],rel:.52},{id:"tuxedo",ey:[0.17,"t",0.915],app:true,src:"ed/it_tuxedo.webp?v=2",name:"Smoking",at:[0,.08],rel:.5}],
  bg:["flowers","night","tatami","cafe","snow","party","beach"].map(k=>({id:k,src:`ed/bg_${k}.jpg`,t:`ed/bg_${k}_t.jpg`,name:k}))};
 const GAL_URL="https://oaiko-ai.yukiya1013.workers.dev/gal";
 const STICK=["","🎀","👑","🌸","🎩","🍓","⭐","🍀","🧢","🌻","💤","❤️"];
@@ -2257,7 +2257,7 @@ function loadEd(){
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.de.js?v=1227";
+    const sc=document.createElement("script");sc.src="card.de.js?v=1229";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2287,7 +2287,9 @@ async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(
   // 公開名は、カードを載せるたびに本人がその場で書いたものだけ（アプリの呼び名・前に使った名前は使わない）
   ED.user=()=>""; ED.setUser=()=>{};
   ED.appOwn=()=>APP_OWN; ED.appWear=APP_WEAR_ITEM; ED.inApp=INAPP;
-  ED.view=id=>openOut(SITE+"?g="+encodeURIComponent(id));
+  ED.breed=()=>Q.get("sp")||sp;
+  // 「投稿を見る」は、いまの画面のまま「みんなのハム」で自分の投稿を開く。ブラウザーには飛ばさない
+  ED.view=id=>{ED._post=id;ED.close()};
   ED.saveImage=png=>{
     if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
     const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
@@ -2325,9 +2327,9 @@ async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(
       }
       if(!d.error||r.status>=500)return {unknown:true};
       return {msg:d.error==="photo"?"Auf dem Foto könnte ein Gesicht, eine Adresse oder etwas Persönliches zu sehen sein. Versuch es mit einem anderen Foto.":d.error==="ng"?"Der Text auf der Karte enthält wohl Wörter, die nicht gepostet werden dürfen":d.error==="limit"?"Du hast heute schon 10-mal gepostet. Bis morgen":"Das Posten hat nicht geklappt. Warte kurz und versuch es dann noch mal."}; }catch(e){ return {unknown:true,msg:"Ob es gepostet wurde, ist nicht bekannt. Schau erst in der Gemeinsamen Galerie nach, bevor du noch mal sendest."}; } };
-  ED.onClose=()=>{if(view){view.resume();return}if(!$("#mk").hidden){openDlg($("#mk"),$("#mkBtnTop"),closeMk);renderTheme();galLoad(true)}};
-  if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ oc(); save(); toApp({t:"close"}); }; }
-  if(view){await ED.preview(view.img,true)}else if(PRINT_ONLY){
+  ED.onClose=()=>{const post=ED._post;if(post){ED._post="";showPost(post);return}if(view){view.resume();return}if(!$("#mk").hidden){openDlg($("#mk"),$("#mkBtnTop"),closeMk);renderTheme();galLoad(true)}};
+  if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ const stay=ED._post||GAL_ONLY; oc(); if(stay)return; save(); toApp({t:"close"}); }; }
+  if(view){await ED.preview(view.img,true)}else if(PRINT_ONLY&&!GAL_ONLY){
     if(!finishedPoster||!ED.preview){toApp({t:"close"});return}
     await ED.preview(finishedPoster);toApp({t:"posterShown"})
   }else ED.open({opener:$("#mkBtnTop")}); const cv=$("#cardCover"); if(cv) setTimeout(()=>cv.remove(),250); }
@@ -2411,6 +2413,13 @@ const GAL_UID=(()=>{ let u=store.get("galUid",""); if(!/^[a-z0-9]{12,32}$/.test(
 const galHide=new Set(store.get("galHide",[])), galBlock=new Set(store.get("galBlock",[]));
 let GAL_ONLY=INAPP&&Q.get("gal")==="1"; // アプリのホームから「みんなのハム」だけ見にきたとき：とじたらアプリにもどる
 const gal={s:"new",next:0,busy:false,focus:Q.get("g")||null,liked:new Set(store.get("galLiked",[]))};
+// 載せた直後の「投稿を見る」。アプリからカードだけ開いていたときは、一覧をとじるとアプリにもどる
+function showPost(id){
+  gal.focus=gal.open=id;gal.th="";gal.s="new";posterSource="";
+  $("#galSort").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s==="new")));
+  if(CARD_ONLY){GAL_ONLY=true;document.documentElement.classList.replace("cardonly","galonly")}
+  openMk("gal");
+}
 function refreshGallery(){if(!$("#mk").hidden){renderTheme();galLoad(true)}}
 const friends=window.oaikoCircle&&window.oaikoFriends?.({gal,api:GAL_URL,store,toApp,inApp:INAPP,breed:()=>Q.get("sp")||sp,haptic,toast,reload:refreshGallery,present:presentProof,track});
 let galSeq=0;
@@ -2426,6 +2435,7 @@ async function galLoad(reset){ if(gal.busy&&!reset) return; const stamp=++galSeq
     friends?.cards(items,reset);
     $("#galEmpty").hidden=!!grid.children.length; $("#galMore").hidden=d.next==null;
     if(reset && gal.focus){ const el=grid.querySelector(".hl"); if(el) el.scrollIntoView({block:"nearest"}); }
+    if(reset && gal.open){ const id=gal.open; gal.open=null; galView(id); }
   }catch(e){ if(stamp!==galSeq)return;if(!reset&&friends)toast(window.oaikoCircle(document.documentElement.lang).fail); if(reset){ $("#galMore").hidden=true;grid.innerHTML=`<p class="note" role="alert">Konnte nicht geladen werden. Prüf deine Verbindung. <button type="button" class="t" id="galRetry">Noch mal</button></p>`; const b=$("#galRetry"); if(b) b.onclick=()=>galLoad(true); } }
   grid.removeAttribute("aria-busy"); gal.busy=false; }
 $("#galMore").onclick=()=>galLoad(false);

@@ -145,11 +145,12 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
     try{port.postMessage({t:'meetCard',request,id,op})}catch{finish(0)}
   })
  }
+ // 「また遊ぶ」は、実際に遊んだ相手だけ。いいねを押しただけでは変えない。
  function showReturn(id,on){
    if(!duo||mine.has(id))return;
    if(on)familiar.add(id);else familiar.delete(id);
    for(const b of document.querySelectorAll('.gi[data-id="'+id+'"] .frPlay,#galView[data-post="'+id+'"] .frPlay')){
-     b.textContent=on||gal.liked.has(id)?duo.again:w.play;
+     b.textContent=on?duo.again:w.play;
      b.classList.toggle('frKnown',on)
    }
  }
@@ -211,7 +212,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    haptic('light');
    const action=$('#galView[data-post="'+id+'"] .frPlay');
    const tile=$('.gi[data-id="'+id+'"] .frPlay');
-   for(const b of [action,tile])if(b){b.disabled=!duo;b.textContent=duo?.again||w.already}
+   if(!duo)for(const b of [action,tile])if(b){b.disabled=true;b.textContent=w.already}
    return data.dup?w.already:w.sent
   }catch{if(gesture==='heart')toast(w.fail);return null}
   finally{pending.delete(id);renderLike(id)}
@@ -221,7 +222,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
   const action=v.querySelector('.frPlay')||btn('',null,'frPlay');
   v.querySelector('.gvb').before(action);
   action.disabled=!mine.has(id)&&(!canPlay(nodes.get(id))||!!(!duo&&gal.liked.has(id)));
-  action.textContent=mine.has(id)?w.mine:gal.liked.has(id)?duo?.again||w.already:w.play;
+  action.textContent=mine.has(id)?w.mine:!duo&&gal.liked.has(id)?w.already:w.play;
   action.onclick=()=>mine.has(id)?inbox():play(nodes.get(id));
   action.classList.remove('frKnown');
   if(familiar.has(id))showReturn(id,true);
@@ -253,7 +254,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    img.tabIndex=0;img.setAttribute('role','button');
    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
    if(!mine.has(x.id)&&(duo||!gal.liked.has(x.id))){
-    const tile=img.parentElement,button=btn(gal.liked.has(x.id)?duo.again:w.play,()=>play(x),'frPlay');
+    const tile=img.parentElement,button=btn(w.play,()=>play(x),'frPlay');
     const name=tile.querySelector('.gn b');
     if(name?.textContent){name.id='guest-'+x.id;button.setAttribute('aria-describedby',name.id)}
     tile.querySelector('.gb').before(button);
@@ -264,7 +265,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
  function play(post,replay,resume){
   if(!post||!replay&&!canPlay(post))return;
   const id=post.id,had=gal.liked.has(id),owner=breeds.includes(breed())?breed():'kinkuma';
-  const title=replay?w.likes:had&&duo?duo.again:w.play;
+  const title=replay?w.likes:familiar.has(id)?duo.again:w.play;
   const d=sheet(title),canvas=make('canvas'),choice=make('div',null,'frChoices'),status=make('p');
   status.setAttribute('role','status');canvas.width=680;canvas.height=382;canvas.setAttribute('role','img');
   d.append(canvas,status,choice);
@@ -305,7 +306,7 @@ window.oaikoFriends=({gal,api,store,toApp,inApp,breed,haptic,toast,reload,presen
    if(result!==-1){status.textContent=duo.temp;forget.disabled=false;return}
    level=0;forget.remove();showReturn(id,false);
    for(const b of choice.querySelectorAll('[data-extra]'))b.remove();
-   d.querySelector('h2').textContent=title;
+   d.querySelector('h2').textContent=w.play;
    if(!fixed)select(typeList.includes(value)?value:'paw');
    about.querySelector('p').textContent=duo.ok;
    about.querySelector('summary').focus()
