@@ -50,8 +50,80 @@ function loadFonts(){ if(fontsReady) return Promise.resolve(); fontsReady=true;
   const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&family=Kaisei+Decol:wght@700&family=Yusei+Magic&family=Hachi+Maru+Pop&family=DotGothic16&family=RocknRoll+One&family=Noto+Serif+JP:wght@700&display=swap"; document.head.appendChild(l);
   return new Promise(r=>{ l.onload=()=>{ Promise.all(FONTS.map(f=>document.fonts.load(`40px "${f[0]}"`,"あア"))).then(r,r); }; l.onerror=r; setTimeout(r,4000); }); }
 // ---------- 画像キャッシュ ----------
-const IMG={};
-function img(src){ if(!src) return null; let e=IMG[src]; if(e) return e.ok?e.im:null; e=IMG[src]={im:new Image(),ok:false}; e.im.crossOrigin="anonymous"; e.im.onload=()=>{ e.ok=true; draw(); }; e.im.src=src; return null; }
+const IMG=Object.create(null);
+function img(src){
+ if(!src)return null;
+ let entry=IMG[src];
+ if(entry)return entry.ok?entry.im:null;
+ const im=new Image();
+ entry=IMG[src]={im,ok:false,failed:false};
+ entry.ready=new Promise(resolve=>{
+   im.onload=()=>{
+     entry.ok=im.naturalWidth>0&&im.naturalHeight>0;
+     entry.failed=!entry.ok;
+     resolve(entry.ok);
+     if(entry.ok&&IMG[src]===entry)draw();
+   };
+   im.onerror=()=>{entry.failed=true;resolve(false)};
+ });
+ im.crossOrigin="anonymous";
+ im.src=src;
+ return null;
+}
+// カードに使うものだけを待つ。メニュー用の絵や、消した素材の失敗は無関係。
+let preparing=null;
+function stopPreparing(){
+ const job=preparing;
+ preparing=null;
+ if(job){
+   clearTimeout(job.timer);clearTimeout(job.hint);
+   job.cancel?.(false);
+ }
+ if(!root)return;
+ $("#edPrep").hidden=true;
+ $("#edDone").removeAttribute("aria-busy");
+}
+function reportArtworkError(){
+ stopPreparing();
+ $("#edPrepLine").textContent="이미지를 준비하지 못했어요";
+ $("#edRetryArt").hidden=false;
+ $("#edPrep").hidden=false;
+ $("#edRetryArt").focus({preventScroll:true});
+}
+function artwork(draft){
+ const paths=draft.layers.filter(l=>l.type!=="text"&&l.type!=="draw").map(l=>l.src);
+ if(draft.bg.t==="img"||draft.bg.t==="photo")paths.push(draft.bg.src);
+ return [...new Set(paths)];
+}
+async function waitForArtwork(job){
+ const paths=artwork(S);
+ if(paths.some(s=>!s||typeof s!=="string"))return false;
+ for(const path of paths){
+   if(IMG[path]?.failed)delete IMG[path];
+   img(path);
+ }
+ const entries=paths.map(path=>IMG[path]);
+ if(entries.every(e=>e.ok))return true;
+ job.hint=setTimeout(()=>{
+   if(preparing!==job)return;
+   $("#edRetryArt").hidden=true;
+   $("#edPrepLine").textContent="준비 중…";
+   $("#edPrep").hidden=false;
+ },180);
+ const results=await Promise.race([
+   Promise.all(entries.map(e=>e.ready)),
+   new Promise(resolve=>{
+     job.cancel=resolve;
+     job.timer=setTimeout(()=>resolve(false),8000);
+   })
+ ]);
+ if(preparing!==job)return false;
+ clearTimeout(job.timer);clearTimeout(job.hint);
+ if(!results){
+   for(const path of paths)if(!IMG[path]?.ok)delete IMG[path];
+ }
+ return !!results&&results.every(Boolean);
+}
 // 毛色を変えたハム（オフスクリーンでピクセルを塗りかえて、キャッシュする）
 const TINT={};
 function tinted(L){ const base=img(L.src); if(!base) return null; const t=L.tint||{h:0,s:100,b:100}; if(!t.h && t.s===100 && t.b===100) return base;
@@ -75,9 +147,9 @@ const BL=new Map(), BK=new Map(); let bn=0;
 const intern=v=>{ let k=BK.get(v); if(!k){ k="@b"+(++bn); BK.set(v,k); BL.set(k,v); } return k; };
 function snapshot(){ return JSON.stringify(S,(k,v)=>typeof v==="string"&&v.length>200&&v.startsWith("data:")?intern(v):v); }
 function parseS(t){ return JSON.parse(t,(k,v)=>typeof v==="string"&&v.startsWith("@b")&&BL.has(v)?BL.get(v):v); }
-function commit(){ if(ED._sess&&!ED._sess.edits++){ ED.track&&ED.track("card_edit"); const d=$("#edDone"); if(d){ d.classList.add("pulse"); setTimeout(()=>d.classList.remove("pulse"),6000); } } hist.push(snapshot()); if(hist.length>60) hist.shift(); fut=[]; save(); updBtns(); }
-function undo(){ if(hist.length<2) return; fut.push(hist.pop()); S=parseS(hist[hist.length-1]); sel=null; refresh(); save(); }
-function redo(){ if(!fut.length) return; const s=fut.pop(); hist.push(s); S=parseS(s); sel=null; refresh(); save(); }
+function commit(){ stopPreparing(); if(ED._sess&&!ED._sess.edits++){ ED.track&&ED.track("card_edit"); const d=$("#edDone"); if(d){ d.classList.add("pulse"); setTimeout(()=>d.classList.remove("pulse"),6000); } } hist.push(snapshot()); if(hist.length>60) hist.shift(); fut=[]; save(); updBtns(); }
+function undo(){ stopPreparing(); if(hist.length<2) return; fut.push(hist.pop()); S=parseS(hist[hist.length-1]); sel=null; refresh(); save(); }
+function redo(){ stopPreparing(); if(!fut.length) return; const s=fut.pop(); hist.push(s); S=parseS(s); sel=null; refresh(); save(); }
 let draftFailed=false;
 function save(){
   try{
@@ -204,7 +276,7 @@ let root;
 function build(){
   root=document.createElement("div"); root.id="ed"; root.setAttribute("role","dialog"); root.setAttribute("aria-modal","true"); root.setAttribute("aria-label","우리 햄스터 카드 만들기");
   root.innerHTML=`<div id="edWarning" role="alert" hidden>초안을 저장할 수 없어요. ‘완성’을 누르면 이미지를 저장할 수 있어요.<button class="edgo" id="edRetry">다시 시도</button></div><div class="edtop"><button class="ib" id="edX" aria-label="닫기">${IC.close}</button><span class="edt" id="edTitle" tabindex="-1">우리 햄스터 카드</span><button class="ib" id="edZ" aria-label="처음부터 다시 만들기">${IC.reset}</button><button class="ib" id="edU" aria-label="실행 취소">${IC.undo}</button><button class="ib" id="edR" aria-label="다시 실행">${IC.redo}</button><button class="edgo" id="edDone">완성</button></div>
-  <div class="edstage" id="edStage"><div class="edwrap" id="edWrap"><canvas id="edC"></canvas><canvas id="edO"></canvas></div></div>
+  <div class="edstage" id="edStage"><div class="edwrap" id="edWrap"><canvas id="edC"></canvas><canvas id="edO"></canvas></div><div id="edPrep" hidden><span id="edPrepLine" role="status"></span><button type="button" id="edRetryArt" class="edgo" aria-describedby="edPrepLine" hidden>다시 시도</button></div></div>
   <div class="edsel" id="edSel" hidden></div>
   <div class="edpanel" id="edPanel"></div>
   <nav class="edtabs" id="edTabs" role="tablist" aria-label="편집 도구">${[["tpl","템플릿"],["ham","햄스터"],["item","옷 갈아입기"],["bg","배경"],["text","글자"],["pen","펜"],["fx","마무리"]].map(([k,n])=>`<button data-t="${k}" role="tab" aria-selected="false" aria-pressed="false">${IC[k]}<span>${n}</span></button>`).join("")}</nav>
@@ -216,7 +288,7 @@ function build(){
     <label class="edown"><span>올릴 때 쓸 이름(선택 사항, 비워 두면 ‘익명’)</span><input type="text" id="edPU" maxlength="8" placeholder="비워 두면 익명으로 표시돼요" autocomplete="off"></label>
     <button class="edbtn" id="edCheck" hidden>게시 결과 확인</button>
     <button class="edbtn" id="edPost">${IC.post}‘모두의 햄스터’에 올리기</button>
-    <p class="ednote edlike">올리면 다른 사람들이 좋아요를 눌러 줄 수 있어요</p>
+    <p class="ednote edlike">공개된 카드에는 다른 사람이 좋아요를 보낼 수 있어요.</p>
     <p class="ednote" id="edPostNote">올리면 카드 그림과 이름이 누구나 볼 수 있는 페이지에 공개돼요. 실명, 주소, SNS 아이디 등은 넣지 마세요. 하루에 10번까지 올릴 수 있어요.</p>
 
     <button class="edbtn app" id="edApp">${IC.app}앱에서 이 아이와 함께 살기</button>
@@ -227,9 +299,11 @@ function build(){
   document.body.appendChild(root);
   cv=$("#edC"); ctx=cv.getContext("2d"); ov=$("#edO"); octx=ov.getContext("2d"); stageEl=$("#edStage");
   cv.addEventListener("pointerdown",onDown); cv.addEventListener("pointermove",onMove); ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,onUp));
-  root.addEventListener("pointerdown",e=>e.stopPropagation()); root.addEventListener("wheel",e=>{ const L=selL(); if(!L) return; e.preventDefault(); gest={size0:L.size,w0:L.w||.5}; scaleL(L,e.deltaY<0?1.06:.94); gest=null; draw(); clearTimeout(root._w); root._w=setTimeout(commit,300); },{passive:false});
+  root.addEventListener("pointerdown",e=>{e.stopPropagation();if(!e.target.closest("#edPrep,#edDone"))stopPreparing()}); root.addEventListener("wheel",e=>{ const L=selL(); if(!L) return; e.preventDefault(); gest={size0:L.size,w0:L.w||.5}; scaleL(L,e.deltaY<0?1.06:.94); gest=null; draw(); clearTimeout(root._w); root._w=setTimeout(commit,300); },{passive:false});
   $("#edRetry").onclick=save;
+  $("#edRetryArt").onclick=()=>{ $("#edDone").focus({preventScroll:true}); finish(); };
   $("#edX").onclick=async()=>{
+    stopPreparing();
     if(draftFailed){ if(!await edAsk("저장하지 않은 변경 사항은 사라져요. 먼저 ‘완성’을 눌러 이미지를 저장할 수 있어요.","저장하지 않고 닫기"))return; ED.close();return; }
      const ss=ED._sess; if(ss&&ss.edits&&!ss.done){ const ok=await edAsk("이제 카드를 완성할까요?\n(닫아도 초안은 남아요)","카드 완성하기"); if(ok){ finish(); return; } ED.track&&ED.track("card_exit"); } ED.close(); }; $("#edZ").onclick=()=>{ const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); S=s; sel=null; tool="ham"; penOn=false; commit(); refresh(); toast("처음 상태로 돌렸어요. 왼쪽 화살표를 누르면 이전 상태로 돌아가요"); }; $("#edU").onclick=undo; $("#edR").onclick=redo; $("#edDone").onclick=finish; $("#edBack").onclick=()=>{ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; $("#edDone").focus(); };
   $("#edTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ tool=b.dataset.t; penOn=tool==="pen"; if(penOn) sel=null; if(tool==="ham"&&!(selL()&&/ham|photo|snap/.test(selL().type))){ const h=[...S.layers].reverse().find(l=>l.type==="ham"||l.type==="photo"||l.type==="snap"); if(h) sel=h.id; } panel(); draw(); });
@@ -427,22 +501,56 @@ function postedButton(button,id){
 }
 async function finish(poster){
   if(!(poster instanceof HTMLCanvasElement))poster=null;
-  ED.track&&ED.track("card_done");
-  // 開いている間だけ保持。初回と再完成をローカル検査で区別し、新しい計測は送らない。
-  if(ED._sess){ ED._sess.done=true; ED._sess.finishes=(ED._sess.finishes||0)+1; }
-   const th=ED.theme&&ED.theme(), tl=$("#edThL"); tl.hidden=!th; if(th){ $("#edTh").checked=!!ED._th; tl.querySelector("span").textContent=`이번 주 주제 ‘${th.name}’에 참여하기 (${th.tag})`; $("#edTh").onchange=()=>{ ED._th=$("#edTh").checked; }; }
-  sel=null; if(!poster)draw(); const c=poster||watermark(exportCanvas()); outPng=c.toDataURL("image/png"); $("#edOut").src=outPng; const seq=++finishSeq;
-  let key,record;
-  try{key=await receiptKey(poster?outPng:null);record=receiptFor(key);}catch(e){key=null;}
-  if(seq!==finishSeq||root.hidden)return;
+  if(preparing||root.hidden||!$("#edDoneSheet").hidden)return;
+  const seq=++finishSeq,session=ED._sess;
+  if(session?.dressing)await session.dressing;
+  if(seq!==finishSeq||root.hidden||ED._sess!==session)return;
+  const job=preparing={};
+  const current=()=>job===preparing&&seq===finishSeq&&!root.hidden;
+  $("#edDone").setAttribute("aria-busy","true");
+  $("#edPrep").hidden=true;
+  const prior=S;
+  let key,record,png,ph,caption,canvas;
+  try{
+    if(!poster){
+      const initial=snapshot();
+      const ready=await waitForArtwork(job);
+      if(!current())return;
+      if(S!==prior||snapshot()!==initial){stopPreparing();return}
+      if(!ready){reportArtworkError();return}
+    }
+    sel=null;
+    if(!poster)draw();
+    canvas=poster||watermark(exportCanvas());
+    png=canvas.toDataURL("image/png");
+    if(!png.startsWith("data:image/png;base64,"))throw Error();
+    canvas=null;
+    ph=!!poster||usesPhoto();
+    caption=poster?"":texts();
+    try{key=await receiptKey(poster?png:null);record=receiptFor(key)}catch{key=null}
+    if(!current())return;
+  }catch{
+    if(current()){
+      if(poster){ED.close();toast("이미지를 준비하지 못했어요")}
+      else reportArtworkError();
+    }
+    return;
+  }
+  stopPreparing();
   postedId=record?.id||null;
   $("#edMsg").textContent=postedId?"이미 올린 카드예요":"";
-  $("#edPU").disabled=$("#edTh").disabled=false;
+  $("#edPU").disabled=$("#edTh").disabled=$("#edBack").disabled=false;
+  outPng=png;
+  $("#edOut").src=png;
+  // 絵がそろい、完成画面を開けるときだけ数える。
+  ED.track&&ED.track("card_done");
+  if(session){session.done=true;session.finishes=(session.finishes||0)+1}
+  const th=ED.theme&&ED.theme(), tl=$("#edThL"); tl.hidden=!th; if(th){ $("#edTh").checked=!!ED._th; tl.querySelector("span").textContent=`이번 주 주제 ‘${th.name}’에 참여하기 (${th.tag})`; $("#edTh").onchange=()=>{ ED._th=$("#edTh").checked; }; }
   const zoom=$("#edZoom");zoom.setAttribute("aria-pressed","false");
   zoom.onclick=()=>zoom.setAttribute("aria-pressed",String(zoom.getAttribute("aria-pressed")!=="true"));
   $("#edSave").textContent=ED.inApp?"이미지 저장(공유 메뉴 열기)":"이미지 저장";
   $("#edSave").onclick=()=>ED.saveImage(outPng);
-  const ph=!!poster||usesPhoto(); $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"사진에 얼굴, 이름표, 주소, 창밖 풍경 등 누군지 알아볼 수 있는 단서가 찍히지 않았는지 확인해 주세요. 사진은 올리기 전에 자동으로 검사해요.":"")+"올리면 카드 그림이 누구나 볼 수 있는 페이지에 공개돼요. 실명, 주소, SNS 아이디 등은 넣지 마세요. 하루에 10번까지 올릴 수 있어요.";
+  $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"사진에 얼굴, 이름표, 주소, 창밖 풍경 등 누군지 알아볼 수 있는 단서가 찍히지 않았는지 확인해 주세요. 사진은 올리기 전에 자동으로 검사해요.":"")+"올리면 카드 그림이 누구나 볼 수 있는 페이지에 공개돼요. 실명, 주소, SNS 아이디 등은 넣지 마세요. 하루에 10번까지 올릴 수 있어요.";
   $("#edPU").value=""; $("#edDoneSheet").hidden=false; for(const el of root.children)el.inert=el!==$("#edDoneSheet"); const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } zoom.parentNode.scrollTop=0; zoom.focus({preventScroll:true}); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="‘모두의 햄스터’에 올리기";
   $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="공유하기"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
   const bt=$("#edPost"),check=$("#edCheck"),msg=$("#edMsg");
@@ -451,7 +559,7 @@ async function finish(poster){
   if(!poster&&!record){
     const jump=document.createElement("button");
     jump.id="edJump";jump.className="edbtn";
-    jump.textContent=$(".edlike").textContent;
+    jump.textContent="갤러리에 올리는 방법";
     jump.setAttribute("aria-controls","edPost");
     jump.onclick=()=>{bt.focus({preventScroll:true});bt.scrollIntoView({block:"center"})};
     $("#edShare").after(jump)
@@ -490,11 +598,17 @@ async function finish(poster){
     busy(true);bt.lastChild.textContent="올리는 중…";
     let r,started=false;
     try{
-      const small=poster?document.createElement("canvas"):watermark(exportCanvas(540));
-      if(poster){small.width=540;small.height=Math.round(540*poster.height/poster.width);small.getContext("2d").drawImage(poster,0,0,small.width,small.height)}
+      // 目の前の完成画像をそのまま縮小する。遅れて読み込んだ絵や書体で描き直さない。
+      const frozen=$("#edOut");
+      if(frozen.decode)await frozen.decode();
+      if(seq!==finishSeq)return;
+      if(frozen.src!==png||!frozen.naturalWidth||!frozen.naturalHeight)throw Error();
+      const small=document.createElement("canvas");
+      small.width=540;small.height=Math.round(540*frozen.naturalHeight/frozen.naturalWidth);
+      small.getContext("2d").drawImage(frozen,0,0,small.width,small.height);
       const j=small.toDataURL("image/jpeg",.84);
       const uv=($("#edPU").value||"").trim().slice(0,8), th=!!(ED._th&&ED.theme&&ED.theme());
-      r=await ED.post(j,poster?"":texts(),ph,uv,{anonymous:!!poster,th,preview:outPng,begin(){
+      r=await ED.post(j,caption,ph,uv,{anonymous:!!poster||!ED.name?.()||!caption.includes(ED.name()),th,preview:png,begin(){
         if(seq!==finishSeq||!key)return null;
         const prior=receiptFor(key);
         if(prior?.id||prior?.rid!==record?.rid){record=prior;return null;}
@@ -529,6 +643,7 @@ function setInert(on){ if(on){ root.inert=false; inerted=[...document.body.child
 let exitPreview=null;
 ED.preview=async (img,local=false)=>{
  if(!root)build();
+ stopPreparing();
  // 一度編集した後に完成画像を見た場合も、下書き・編集中の履歴・フォーカスを変えない。
  const prev=S,was=sel,session=ED._sess,back=$("#edBack"),action=back.onclick,label=back.textContent;
  const warning=$("#edWarning"),warn=warning.hidden;
@@ -551,14 +666,29 @@ ED.preview=async (img,local=false)=>{
  $("#edSave").classList.remove("main");
  await finish(canvas)
 };
-ED.open=async(opt={})=>{ if(!root) build(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}
+ED.open=async(opt={})=>{ if(!root) build(); stopPreparing(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}
   ED._sess={edits:0,done:false};
   let restored=false; if(!S){ S=load()||null; restored=!!S; if(!S){ S=blank(); TPLS[1].f(S); S.tpl=1; } hist=[snapshot()]; fut=[]; }
-  if(!restored&&ED.appWear&&!ED._wearDone){ ED._wearDone=1; const it=ITEMS.find(h=>h.id===ED.appWear); if(it) setTimeout(()=>{ const h=S.layers.find(l=>l.type==="ham"); if(h) sel=h.id; ED.addItem(it); sel=null; draw(); toast(`앱에서 입고 있는 ‘${it.name}’ 아이템을 카드에 넣었어요`); },400); }
-  setTimeout(()=>{ const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
+  if(!restored&&hist.length===1&&ED.appWear&&!ED._wearDone){
+    const it=ITEMS.find(h=>h.id===ED.appWear),session=ED._sess;
+    const draft=S;
+    if(it)session.dressing=new Promise(resolve=>setTimeout(()=>{
+      try{
+        // 着替えを待つ間に閉じた、編集を始めた、別のカードを開いたときは割り込まない。
+        if(root.hidden||ED._sess!==session||S!==draft||session.edits||sel||!$("#edDoneSheet").hidden)return;
+        const h=S.layers.find(l=>l.type==="ham");
+        if(!h)return;
+        ED._wearDone=1;
+        sel=h.id;ED.addItem(it);sel=null;
+        draw();toast(`앱에서 입고 있는 ‘${it.name}’ 아이템을 카드에 넣었어요`);
+      }finally{session.dressing=null;resolve()}
+    },400));
+  }
+  const opening=ED._sess;
+  setTimeout(()=>{ if(root.hidden||opening!==ED._sess||!$("#edDoneSheet").hidden||root.contains(document.activeElement))return; const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
   root.querySelector(".eddraft")?.remove(); if(restored||hist.length>1) draftBar();
   tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); loadFonts().then(draw); setTimeout(fit,60); };
-ED.close=()=>{ finishSeq++; if(exitPreview){exitPreview();exitPreview=null} if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
+ED.close=()=>{ finishSeq++; stopPreparing(); if(exitPreview){exitPreview();exitPreview=null} if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
 ED.reset=()=>{ S=null; localStorage.removeItem("oaiko_ed"); };
 ED._state=()=>S;
 })();

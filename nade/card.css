@@ -148,3 +148,9 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 #ed .edtop #edDone{min-width:56px;max-width:40%;padding:7px 12px}
 #ed .edtop .edt{min-width:0}
 #ed .edsc .edlike{font-weight:600}
+
+/* 完成前に使う絵が届かない時は、編集中の状態で読み直せる。 */
+#ed #edPrep[hidden],#ed #edRetryArt[hidden]{display:none!important}
+#ed #edPrep:not([hidden]){position:absolute;bottom:4px;inset-inline:6px;margin:auto;display:flex;width:fit-content;max-width:calc(100% - 12px);max-height:calc(100% - 4px);overflow:auto;box-sizing:border-box;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:8px 14px;border-radius:17px;background:#49382c;color:#fff;font-size:max(16px,1rem);font-weight:700;line-height:1.4;touch-action:pan-y;text-align:center;overflow-wrap:anywhere;z-index:5}
+#ed #edPrep #edRetryArt{min-width:44px;min-height:44px;height:auto;padding:6px 14px;line-height:1.3;font-size:inherit;white-space:normal;color:#4a321e;background:#fff6e1;flex-shrink:0;max-width:100%}
+#ed #edPrep #edRetryArt:focus-visible{outline:2px solid white;outline-offset:2px}

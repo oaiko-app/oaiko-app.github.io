@@ -2504,12 +2504,12 @@ $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); 
 let edLoading=null,edCSS=null;
 function loadEd(){
   if(!edCSS) edCSS=new Promise((res,rej)=>{
-    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=1227";
+    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=123001";
     l.onload=res;l.onerror=()=>{edCSS=null;l.remove();rej(Error())};document.head.appendChild(l);
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.th.js?v=1229";
+    const sc=document.createElement("script");sc.src="card.th.js?v=123001";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2546,7 +2546,13 @@ async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(
     if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
     const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
   };
-  ED.share=async(png,postId)=>{ const nm=PRINT_ONLY||view?"น้องแฮมของฉัน":life.name||"น้องแฮมของฉัน"; track("share"); const th=curTheme(); const att=INAPP||canFile(); const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE; const text=postId?`โพสต์การ์ดน้องแฮมของฉัน “${nm}” ในแกลเลอรีชุมชนแล้ว\nมาดูน้องแฮมของคนอื่นกันด้วยนะ #Oaiko #แฮมสเตอร์${ED._th&&th?" "+th.tag:""}`:`ทำการ์ดให้น้องแฮมของฉัน “${nm}” แล้ว\nลองทำน้องแฮมของคุณดูบ้างนะ #Oaiko #แฮมสเตอร์`, full=`${text}\n${url}\n`;
+  ED.share=async(png,postId)=>{
+    track("share");
+    const th=curTheme(),att=INAPP||canFile();
+    const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE;
+    // 共有文に端末の名前を入れない。名前入りのデザインは画像で確認できる。
+    const text=postId?"โพสต์การ์ดลงในแกลเลอรีแล้ว #Oaiko #แฮมสเตอร์"+(ED._th&&th?" "+th.tag:""):"ทำการ์ดน้องแฮมสเตอร์มาให้ดู #Oaiko #แฮมสเตอร์";
+    const full=`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
