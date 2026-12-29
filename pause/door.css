@@ -1,0 +1,20 @@
+/* PCとスマホで同じ短い説明のまま、ハムを主役にして入口をひとつだけ加える。 */
+a#pause-door{display:flex;align-items:center;justify-content:flex-start;position:relative;gap:clamp(10px,2vw,19px);margin:14px auto 22px;padding:12px 18px;max-width:100%;width:620px;color:#3b2b20;background:#fffdf6;border:1.5px solid #d9c3a9;border-radius:21px;box-sizing:border-box;font:inherit;line-height:1.45;text-align:start;text-decoration:none;overflow-wrap:anywhere;line-break:strict;touch-action:manipulation}
+#pause-door img{display:block;width:68px;height:76px;object-fit:contain;flex:none}
+#pause-door b,#pause-door small{display:block;letter-spacing:0;text-wrap:pretty}
+#pause-door b{font-size:max(18px,1.125rem);font-weight:800;color:#214f3f}
+#pause-door small{line-height:1.42;font-size:max(16px,1rem);font-weight:600;color:#624830;margin-top:3px}
+#pause-door:focus-visible{outline:3px solid #165e88;outline-offset:3px}
+#pause-door:hover b{text-decoration:underline;text-underline-offset:4px}
+#pause-door::after{content:"";border-right:2.5px solid #2d5a48;border-top:2.5px solid #2d5a48;width:10px;height:10px;transform:rotate(45deg);margin-inline-start:auto;flex:none}
+#pause-door:lang(ar)::after{transform:rotate(-135deg)}
+a#pause-door:lang(ja){width:min(620px,100% - 28px);margin-block:30px 12px;font-size:17px;line-height:1.55}
+#pause-door:lang(ja) :is(b,small){text-wrap:balance}
+@media(max-width:420px){
+ a#pause-door{padding:10px;gap:10px}
+ #pause-door img{width:48px;height:60px}
+ #pause-door:lang(ja){flex-wrap:wrap}
+ #pause-door:lang(ja) small{word-break:keep-all;overflow-wrap:anywhere}
+ #pause-door:lang(ja) b{word-break:keep-all;overflow-wrap:anywhere}
+ #pause-door span{flex:1;min-width:0}
+}

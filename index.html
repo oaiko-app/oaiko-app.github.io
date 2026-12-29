@@ -356,6 +356,18 @@ h2 .ch:hover{animation:boing .5s;}
 @media(max-width:340px){.hero .wrap{padding:0 10px}.hero .tag{white-space:nowrap;padding:5px 10px}.stage{--h:clamp(214px,calc(var(--v) - 372px),118vw)}.bar{gap:8px;padding:9px}.bar a{padding:10px 14px}.bar .t small{letter-spacing:-.04em;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.hero h1 span{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="/pause/door.css?v=1229">
+<style>
+/* 下の案内は拡大してもボタンと説明がぶつからないように置く。 */
+#bar:not(.on){visibility:hidden}
+#bar .t small{display:block;white-space:normal;line-height:1.35;font-size:max(15px,.94rem);overflow-wrap:anywhere}
+#bar a{display:flex;align-items:center;justify-content:center;min-height:46px;max-width:62%;white-space:normal;text-align:center;line-height:1.38;font-size:max(16px,1rem);text-wrap:balance}
+#bar .t b{font-size:max(16px,1rem);line-height:1.34;text-wrap:balance}
+@media(max-width:430px){#bar .t small{display:none}#bar{gap:8px;padding:8px 10px}#bar a{padding:10px 12px}#bar img{width:35px;height:35px}}
+@media(max-width:355px){#bar img{display:none}}
+#pause-door{scroll-margin-block:86px 110px}
+#pause-door:lang(ja) small{font-size:max(16px,1rem);line-height:1.5}
+</style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"><i id="pgi"></i><img id="pgh" src="img/ham_05_cheeks.webp" alt=""></div>
@@ -364,7 +376,7 @@ h2 .ch:hover{animation:boing .5s;}
 <header class="hero" data-bg="#f7f1e6">
 <a class="ol" id="ol" hidden href="/world/" lang="en" hreflang="en">Oaiko in your language</a>
 <script>// 日本語を使わない端末にだけ、海外版への入口を上に出す。
-document.getElementById("ol").hidden=(navigator.languages||[navigator.language]).some(l=>/^ja/i.test(l))</script>
+document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</script>
 <i class="dd dm" style="left:6%;top:12%;--s:40px;--r:-10deg" aria-hidden="true"><svg viewBox="0 0 50 50"><path d="M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z" fill="#f5c044" stroke="#3b3029" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
 <i class="dd dm" style="right:7%;top:10%;--s:58px;--dl:-1s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
 <i class="dd dm" style="left:12%;top:70%;--s:26px;--r:20deg;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z" fill="#3b3029"/><path d="M20 10c-5 10-6 24-3 34" stroke="#f7f1e6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/></svg></i>
@@ -430,6 +442,7 @@ document.getElementById("ol").hidden=(navigator.languages||[navigator.language])
 </div>
 </section>
 
+<a id="pause-door" href="/pause/ja/#1-kinkuma-sip"><img src="/nade/post/life/eat2.webp" alt="" width="68" height="76" loading="lazy"><span><b>ひと口飲むと、ハムもひと粒</b><small>試してから、友だちにも贈れます。</small></span></a>
 <section id="app" data-bg="#eaf2e6">
 <div class="wrap">
 <i class="dd " style="left:4%;top:60px;--s:58px" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z" fill="#dbe7f2" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/><g stroke="#5a8fc4" stroke-width="3" stroke-linecap="round"><path d="M18 38l-3 8M30 38l-3 8M42 38l-3 8"/></g></svg></i>
@@ -648,6 +661,18 @@ const pk=document.getElementById('pk');pk.addEventListener('click',e=>{pk.classL
 // 夜にきた人へ（おまけ）
 const hr=new Date().getHours();if(hr>=22||hr<5){document.body.classList.add('night');if(say)setTimeout(()=>say.textContent='よふかし、なかま？',800)}
 // 下のバー：最初の画面を過ぎたら出す。iPhone以外は、バーも最初のボタンもブラウザ版へ
+// 日本語ページでも国が日本と明示されていなければ、利用地域を本人が選べるようにする。
+{
+ let device;
+ try{device=new Intl.Locale(navigator.language)}catch{}
+ if(device?.region!=='JP'){
+  const code=device?.language;
+  const lang=code==='zh'?((device.script==='Hant'||['TW','HK','MO'].includes(device.region))?'zh-Hant':'zh-Hans'):
+   code==='pt'?'pt-BR':['ja','en','ko','es','th','fr','de','it','id','vi','ar','hi'].includes(code)?code:'en';
+  for(const a of document.querySelectorAll('a[href="https://apps.apple.com/jp/app/id6836835986"]'))a.href='/store/?lang='+lang;
+  document.getElementById('barA').textContent='App Storeで見る'
+ }
+}
 const bar=document.getElementById('bar');
 addEventListener('scroll',()=>bar.classList.toggle('on',scrollY>innerHeight*.7),{passive:true});
 if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const a=document.getElementById('barA');a.href='nade/';a.textContent='ブラウザで遊ぶ';bar.querySelector('small').textContent='インストール不要・無料';
