@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://oaiko-hamu.com/">
-<title>おあいこ｜きょうのきもちを、ハムスターに話そう</title>
+<title>おあいこ｜ハムスターと気分や習慣を記録するiPhoneアプリ</title>
 <meta name="description" content="ハムスターと暮らしながら、小さな習慣と気分を記録。ストレッチを記録すると、ハムもいっしょにのびをします。ブラウザで今すぐなでられます。iPhone向け・基本無料。">
 <meta property="og:title" content="おあいこ｜きょうのきもちを、ハムスターに話そう">
 <meta property="og:description" content="ストレッチを記録すると、ハムもいっしょにのび。小さな習慣と、その日の気分をハムと記録しよう。iPhone向け・基本無料。">
@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,a,.hm img,.prog img,.kin span{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic",-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:500;line-height:1.8;overflow-x:clip;
+body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic",-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-weight:500;line-height:1.8;overflow-x:clip;
 background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
 a{color:var(--acc2)}
 img{max-width:100%}
@@ -103,7 +103,7 @@ footer,.legal{overflow-x:clip}
 h2{font-weight:900;font-size:clamp(30px,5vw,52px);line-height:1.3;text-align:center;margin:0}
 h2 .a{color:var(--acc)}
 .nw{white-space:nowrap}
-.lede,.fc h3,.fc p,.plan h3,.hint{word-break:keep-all;overflow-wrap:anywhere}
+.lede,.plan h3,.hint{word-break:keep-all;overflow-wrap:anywhere}
 .lede{text-align:center;color:var(--sub);font-size:17px;margin:14px 0 0}
 /* reveal */
 .rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,1.2,.4,1)}
@@ -120,12 +120,6 @@ h2 .a{color:var(--acc)}
 .st p{color:var(--sub);margin:0;font-size:16px}
 .pill{display:inline-block;margin-top:14px;border:2.5px solid var(--acc);color:var(--acc2);border-radius:14px;padding:6px 14px;font-weight:900;transform:rotate(-2deg);background:var(--paper)}
 /* app features */
-.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:56px;align-items:start}
-.fc{text-align:center}
-.fc .shot{width:min(240px,64vw);margin:0 auto;border-radius:30px;border:8px solid #1f1a17;box-shadow:0 24px 40px -18px rgba(59,48,41,.5);transform:rotate(var(--r));transition:transform .4s}
-.fc:hover .shot{transform:rotate(0) scale(1.03)}
-.fc h3{font-weight:900;font-size:22px;margin:22px 0 6px}
-.fc p{color:var(--sub);margin:0;font-size:15px}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px}
 .mc{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;padding:18px;box-shadow:4px 4px 0 var(--ink)}
 .mc b{display:block;font-weight:900;font-size:17px;margin-bottom:4px}
@@ -221,9 +215,9 @@ body{transition:background-color .9s ease}
 .prog img{pointer-events:auto;cursor:pointer}
 .kin .row span[data-w]{cursor:pointer}
 .pk-wrap{position:relative;display:inline-block}
-.pk{position:absolute;left:100%;bottom:-6px;width:34px;height:34px;border:0;background:none;padding:0;cursor:pointer;transform:translateY(60%);clip-path:inset(0 0 40% 0);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
-.pk img{width:100%;display:block}
-.pk:hover,.pk.up{transform:translateY(-30%);clip-path:none}
+.pk{position:absolute;left:100%;top:50%;width:46px;height:46px;transform:translateY(-50%);border:0;background:none;padding:0;cursor:pointer}
+.pk img{width:100%;display:block;pointer-events:none;transform:translateY(30%);clip-path:inset(0 0 40% 0);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.pk:hover img,.pk:focus-visible img,.pk.up img{transform:translateY(-12%);clip-path:none}
 .hm img{touch-action:none;cursor:grab;-webkit-user-drag:none;user-select:none}
 .fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:45;transition:background .6s}
 .fx.wet{background:linear-gradient(rgba(70,100,140,.12),rgba(70,100,140,.12))}
@@ -290,13 +284,7 @@ body.night .top .lg img{filter:brightness(0) invert(1)}
 .kin .row span:nth-child(odd){color:var(--ink)}
 .kin .row span:nth-child(even){color:transparent;-webkit-text-stroke:2.5px var(--ink)}
 .kin.k2 .row span:nth-child(odd){color:#fff}
-/* split chars */
-.ch{display:inline-block;opacity:0;transform:translateY(.6em) rotate(12deg) scale(.6)}
-.on .ch{animation:chp .6s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--i)*35ms)}
-@keyframes chp{to{opacity:1;transform:none}}
 h2.rv{opacity:1;transform:none}
-h2 .ch:hover{animation:boing .5s;}
-@keyframes boing{30%{transform:translateY(-.3em) scale(1.2,.85)}60%{transform:translateY(0) scale(.9,1.1)}}
 /* secret extras */
 .zk:not(.open) .zin{animation:zw 6s ease-in-out infinite;animation-delay:var(--zd)}
 @keyframes zw{0%,90%,100%{transform:rotate(0)}92%{transform:rotate(-5deg) scale(1.04)}95%{transform:rotate(5deg) scale(1.04)}98%{transform:rotate(0)}}
@@ -312,7 +300,7 @@ h2 .ch:hover{animation:boing .5s;}
 .walker{position:absolute;bottom:-6px;left:-120px;width:90px;z-index:2;animation:walk 14s linear infinite}
 .walker img{width:100%;display:block;animation:run2 .3s ease-in-out infinite alternate}
 @keyframes walk{to{left:calc(100% + 120px)}}
-.fc .shot{transition:transform .2s ease-out}
+
  @media(max-width:820px){
  .dd{width:calc(var(--s,46px)*.62);opacity:.8}
  .dm{display:none}
@@ -327,13 +315,11 @@ h2 .ch:hover{animation:boing .5s;}
  .mph video{width:100%;height:100%;object-fit:cover;border-radius:35px;display:block}
  .st .box{box-shadow:4px 4px 0 var(--ink)}
  .mini{grid-template-columns:1fr}
- .feat .shot{width:min(220px,60vw)}
  .lamp{border-radius:32px}
  .dark-sec{border-radius:32px;margin:0 8px}
 
  .nade{grid-template-columns:1fr;gap:0}
  .st .box{background:rgba(255,253,248,.95);border:2.5px solid var(--ink);border-radius:22px;padding:18px;box-shadow:4px 4px 0 var(--ink)}
- .feat{grid-template-columns:1fr;gap:50px}
  .zks{grid-template-columns:repeat(2,1fr)}
  .plans{grid-template-columns:1fr}
  .stk.s1{left:auto;right:4%;top:6%}
@@ -368,10 +354,12 @@ h2 .ch:hover{animation:boing .5s;}
 #pause-door{scroll-margin-block:86px 110px}
 #pause-door:lang(ja) small{font-size:max(16px,1rem);line-height:1.5}
 </style>
+<link rel="stylesheet" href="/store/look/japan.css?v=1230">
+<script defer src="/store/look/japan.js?v=1230"></script>
 </head>
 <body>
-<div class="prog" aria-hidden="true"><i id="pgi"></i><img id="pgh" src="img/ham_05_cheeks.webp" alt=""></div>
-<div class="top"><a class="lg" id="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><div class="tr"><button class="wx" id="wx" type="button" aria-label="お天気をかえる"><span id="wxi"></span></button><button class="hb" id="hb" type="button">かくしもの <b id="hbn">0</b>/8</button></div></div>
+<div class="prog" aria-hidden="true"><i id="pgi"></i></div>
+<div class="top"><a class="lg" id="lg" href="./"><img src="nade/img/logo.webp" alt="おあいこ"></a><div class="runway"><button id="pgh" type="button" aria-label="ハムスターに種をあげる"><img src="img/ham_05_cheeks.webp" alt=""></button></div><div class="tr"><button class="wx" id="wx" type="button" aria-label="お天気をかえる"><span id="wxi"></span></button><button class="hb" id="hb" type="button">かくしもの <b id="hbn">0</b>/8</button></div></div>
 
 <header class="hero" data-bg="#f7f1e6">
 <a class="ol" id="ol" hidden href="/world/" lang="en" hreflang="en">Oaiko in your language</a>
@@ -385,7 +373,7 @@ document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</scr
 <i class="dd " style="right:3%;top:44%;--s:60px;--dl:-2.5s" aria-hidden="true"><svg viewBox="0 0 60 30"><path d="M4 22c8-14 16 6 24-6s16 6 28-8" fill="none" stroke="#e8924a" stroke-width="3.2" stroke-linecap="round"/></svg></i>
 <div class="wrap">
 <h1><div><span style="animation-delay:.05s">きょうの</span><span style="animation-delay:.15s">きもちを、</span></div><div class="l2"><span style="animation-delay:.3s">ハムスターに</span><span style="animation-delay:.45s">話そう。</span></div></h1>
-<div class="tag">がんばった日も、だめだった日も、あいこ。</div>
+<a class="tag heroDoor" href="#app">アプリの画面を見る<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a>
 </div>
 <div class="stage">
 <div class="band b1"><div class="track"><div class="pol"><img src="img/film/hamketsu.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/niginigi.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/gunkan.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/kurohara.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/dopa.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/santa.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/kotatsu.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/ichigo.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/yuki.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/squeeze.webp" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div><div class="pol"><img src="img/film/hamketsu.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/niginigi.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/gunkan.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/kurohara.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/dopa.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/santa.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/kotatsu.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/ichigo.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/yuki.webp" alt="" loading="lazy"></div><div class="pol"><img src="img/film/squeeze.webp" alt="" loading="lazy"></div><div class="pol"><img src="nade/v/kinkuma/poster.jpg" alt="" loading="lazy"></div></div></div>
@@ -443,22 +431,45 @@ document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</scr
 </section>
 
 <a id="pause-door" href="/pause/ja/#1-kinkuma-sip"><img src="/nade/post/life/eat2.webp" alt="" width="68" height="76" loading="lazy"><span><b>ひと口飲むと、ハムもひと粒</b><small>試してから、友だちにも贈れます。</small></span></a>
-<section id="app" data-bg="#eaf2e6">
+<section id="app" data-bg="#eaf2e6" tabindex="-1" aria-labelledby="jpScenes">
 <div class="wrap">
 <i class="dd " style="left:4%;top:60px;--s:58px" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z" fill="#dbe7f2" stroke="#3b3029" stroke-width="2.6" stroke-linejoin="round"/><g stroke="#5a8fc4" stroke-width="3" stroke-linecap="round"><path d="M18 38l-3 8M30 38l-3 8M42 38l-3 8"/></g></svg></i>
 <i class="dd " style="right:5%;top:30px;--s:50px;--dl:-2s" aria-hidden="true"><svg viewBox="0 0 60 60"><g stroke="#3b3029" stroke-width="2.6" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6"/></g><circle cx="30" cy="30" r="11" fill="#f5c044" stroke="#3b3029" stroke-width="2.6"/></svg></i>
-<h2 class="rv">アプリなら、<br><span class="a"><span class="nw">毎日いっしょに</span><span class="nw">暮らせる。</span></span></h2>
-<p class="lede rv">小さな習慣も、その日の気分も、ハムといっしょに記録できます。</p>
-<div class="feat">
-<div class="fc rv"><img class="shot" style="--r:-4deg" src="img/s2.jpg" alt="きもちを天気で残す画面" loading="lazy"><h3>きもちを、天気で残す</h3><p>はれ・くもり・雨・雷・霧。いまに近い天気を、押すだけ。</p></div>
-<div class="fc rv" style="transition-delay:.12s"><img class="shot" style="--r:2deg" src="img/s1.jpg" alt="ホーム画面" loading="lazy"><h3>小さな「できた」を、いっしょに</h3><p>ストレッチを記録すると、ハムもいっしょに、のび。ごほうびはひまわりの種。</p></div>
-<div class="fc rv" style="transition-delay:.24s"><img class="shot" style="--r:5deg" src="img/s3.jpg" alt="ハムとおはなしする画面" loading="lazy"><h3>ハムと、おはなし</h3><p>うれしかったことも、つかれたことも。しりとりの相手もします。</p></div>
+<h2 id="jpScenes">ハムと過ごす<span class="a nw">一日</span></h2>
+<p class="peekIntro"><span>できた日も、</span><span>ひと休みの日も。</span></p>
+<div class="peekShow">
+<div class="peekNav" hidden aria-label="アプリの画面" role="tablist">
+<button type="button" id="choose-stretch" role="tab" aria-selected="true" aria-controls="see-stretch" tabindex="0">のび</button>
+<button type="button" id="choose-mood" role="tab" aria-selected="false" aria-controls="see-mood" tabindex="-1">きもち</button>
+<button type="button" id="choose-talk" role="tab" aria-selected="false" aria-controls="see-talk" tabindex="-1">おはなし</button>
+<button type="button" id="choose-gift" role="tab" aria-selected="false" aria-controls="see-gift" tabindex="-1">贈りもの</button>
+</div>
+<div class="peekScene" id="see-stretch">
+<div class="peekCopy"><h3><span>あなたがのびたら、</span><span>この子も、ぐーん。</span></h3><p><span>のびをしたら、</span><span>ひと押し。</span><span>ハムも手足を</span><span>伸ばします。</span></p></div>
+<a class="peekOpen" href="/store/look/ja-stretch.jpg" aria-label="のびの画面を大きく見る"><img src="/store/look/ja-stretch.jpg" width="624" height="1350" loading="lazy" decoding="async" alt="「おあいこだね。のび〜〜っ」と一緒に伸びをするこむぎ"><span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5-1 6 7"/></svg>大きく見る</span></a>
+</div>
+<div class="peekScene" id="see-mood">
+<div class="peekCopy"><h3><span>言葉にできない日は、</span><span>お天気だけでも。</span></h3><p><span>雨を選んだら、</span><span>巣箱で一緒に雨宿り。</span><span>お天気は何度でも</span><span>選び直せます。</span></p></div>
+<a class="peekOpen" href="/store/look/ja-mood.jpg" aria-label="きもちの画面を大きく見る"><img src="/store/look/ja-mood.jpg" width="624" height="1350" loading="lazy" decoding="async" alt="こころの天気で雨を選ぶと、巣箱でいっしょに雨宿りしようと誘ってくれます"><span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5-1 6 7"/></svg>大きく見る</span></a>
+</div>
+<div class="peekScene" id="see-talk">
+<div class="peekCopy"><h3><span>「おやつ、</span><span>いっしょに食べよ」</span></h3><p><span>ひとことだけでも、</span><span>ちゃんと返事。</span><span>AIをオフにすれば、</span><span>端末の中だけで話せます。</span></p></div>
+<a class="peekOpen" href="/store/look/ja-talk.jpg" aria-label="おはなしの画面を大きく見る"><img src="/store/look/ja-talk.jpg" width="624" height="1350" loading="lazy" decoding="async" alt="AIがオフのおはなし。おやつに誘うと、おいしいものはほおぶくろに入れて持って帰りたいと答えるこむぎ"><span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5-1 6 7"/></svg>大きく見る</span></a>
+</div>
+<div class="peekScene" id="see-gift">
+<div class="peekCopy"><h3><span>忙しそうな友だちに、</span><span>ひと休みを贈る。</span></h3><p><span>ハムと一緒に、</span><span>お水をひと口。</span><span>リンクを受け取った人は、</span><span>アプリがなくても</span><span>同じ子と遊べます。</span></p><a class="peekText" href="/pause/ja/#1-kinkuma-sip">届いたときの体験を試す<span aria-hidden="true"> ›</span></a></div>
+<a class="peekOpen" href="/store/look/ja-gift.jpg" aria-label="贈りものの画面を大きく見る"><img src="/store/look/ja-gift.jpg" width="624" height="1350" loading="lazy" decoding="async" alt="友だちにひと休みを贈る画面。名前や記録が入らないリンクと、絵はがきを選べます"><span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5-1 6 7"/></svg>大きく見る</span></a>
+</div>
+</div>
+<div class="peekNext">
+<a id="peekInstall" href="https://apps.apple.com/jp/app/id6836835986">App Storeで見る</a>
+<a href="#price">無料とおあいこ＋の違い<span aria-hidden="true"> ↓</span></a>
 </div>
 <div class="mini">
-<div class="mc rv"><b>わたしのトリセツ</b><span>記録から、ハムが「あなたの説明書」を書いてくれる。</span></div>
-<div class="mc rv" style="transition-delay:.08s"><b>おへやと、きせかえ</b><span>種で家具やきせかえと交換。おさんぽのおみやげも。</span></div>
-<div class="mc rv" style="transition-delay:.16s"><b>うちの子カード</b><span>なでた子をカードにして、みんなのハムに見せ合える。</span></div>
-<div class="mc rv" style="transition-delay:.24s"><b>記録は端末の中だけ</b><span>アカウント登録なし。書いたことはiPhoneの中に。</span></div>
+<div class="mc"><b>わたしのトリセツ</b><span>気分や日記を重ねると、自分の一日を振り返る小さな本に。</span></div>
+<div class="mc"><b>おへやと、きせかえ</b><span>集めた種で、家具や服を選ぼう。ハムと暮らす部屋が少しずつ変わります。</span></div>
+<div class="mc"><b>うちの子カード</b><span>好きな一枚を手元に。みんなに見せたいときは、内容を確認してから公開できます。</span></div>
+<div class="mc"><b>登録なしで使えます</b><span>日記や気分は端末に保存。AIを使うときは、送る内容と送り先を先に確認できます。</span><a class="peekText" href="/privacy.html">記録の扱いを見る<span aria-hidden="true"> ›</span></a></div>
 </div>
 </div>
 </section>
@@ -488,12 +499,33 @@ document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</scr
 <div class="walker" style="animation-duration:18s;animation-delay:-6s"><img src="img/v_djungarian.webp" alt=""></div>
 </section>
 
-<section id="price" data-bg="#f7f1e6">
+<section id="price" data-bg="#f7f1e6" tabindex="-1" aria-labelledby="jpPlans">
 <div class="wrap" style="max-width:860px">
-<h2 class="rv">料金</h2>
+<h2 id="jpPlans">料金</h2>
+<p class="peekIntro"><span>まずは無料で、</span><span>一緒に暮らせます。</span></p>
 <div class="plans">
-<div class="plan rv"><h3>無料</h3><p>きもちの記録、ハムとのおはなし、きょうのおあいこ、おへやづくり、指でなでる、かくし図鑑。基本はずっと無料です。</p></div>
-<div class="plan plus rv" style="transition-delay:.1s"><h3>おあいこ＋（月額・年額）</h3><p>もっとハムと過ごしたい人の、自動更新のサブスクリプション。毎月「にじの種」300こがつきます。料金はApp Storeのページでご確認ください。</p></div>
+<article class="plan">
+<h3>無料</h3>
+<p>なでる、きもちの記録、日記、やること、かくし図鑑は、ずっと無料です。</p>
+<p>AIのおはなしは1日3回まで。考えごとを4つに分ける「ほっぺにあずける」は1日1回まで。</p>
+<div class="planArt">
+<a class="peekOpen" href="/store/look/ja-paper.jpg" aria-label="今月の壁紙を大きく見る"><img src="/store/look/ja-paper.jpg" width="624" height="1350" loading="lazy" decoding="async" alt="冬の銭湯でハムがくつろぐ、今月の壁紙の作成画面"><span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5-1 6 7"/></svg>大きく見る</span></a>
+<div><h4>今月の壁紙</h4><p>今月の背景と、いつもの姿の一枚。日付なしで、何度でも無料で保存できます。</p></div>
+</div>
+</article>
+<article class="plan plus">
+<h3>おあいこ＋</h3>
+<p>毎月の「にじの種」300こで、好きな服やおへやを選べます。会員だけのしぐさや、おでかけ先も。</p>
+<p>AIのおはなしが増えて、「ほっぺにあずける」は1日20回まで使えます。</p>
+<div class="planArt">
+<a class="peekOpen" href="/store/look/ja-calendar.jpg" aria-label="一年のカレンダーを大きく見る"><img src="/store/look/ja-calendar.jpg" width="624" height="1350" loading="lazy" decoding="async" alt="季節ごとにハムの写真が変わる、12か月のカレンダー"><span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M7 10h6m-3-3v6m5-1 6 7"/></svg>大きく見る</span></a>
+<div><h4>一年のカレンダー</h4><p>12か月の壁紙を、好きな月から。見本は無料で試せて、＋で保存できます。</p></div>
+</div>
+</article>
+</div>
+<div class="jpFees">
+<p><strong>おあいこ＋は月額または年額の自動更新です。</strong><span id="jpPrice" hidden>日本のApp Storeでは、<span class="feeUnit">月額480円</span>または<span class="feeUnit">年額3,800円</span>です。</span></p>
+<p>年額の無料体験は対象の方だけに表示されます。最新の料金と体験の条件は、申し込む前にアプリでご確認ください。にじの種の追加購入は別料金です。</p>
 </div>
 <div class="care rv"><strong>ひとりで抱えないでね</strong><br>おあいこは、医療やカウンセリングのためのアプリではありません。つらい気持ちが続くときは、身近な人や専門の窓口に相談してください。相談先は、厚生労働省の<a href="https://www.mhlw.go.jp/mamorouyokokoro/">「まもろうよ こころ」</a>にまとまっています。</div>
 </div>
@@ -529,8 +561,14 @@ document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</scr
 
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" aria-live="polite"><img id="ti" src="" alt=""><small>かくしもの はっけん</small><b id="tn"></b><span id="tc"></span></div>
-<div class="panel" id="panel" hidden><div class="pin2"><button class="x" id="px" type="button" aria-label="とじる">×</button><h3>このページの かくしもの</h3><p class="pp" id="pp">ホームページのどこかに、8つかくれています。</p><ol id="pl"></ol><div class="done" id="done" hidden><b>ぜんぶ見つけた！</b><p>ごほうびの あいことば</p><div class="code"><i>→</i><i>→</i><i>←</i><i>←</i><i>A</i><i>B</i></div><p class="cdn">なでる画面の右上にあるコントローラーで、この順に押すと、ここでしか会えない<b>「ホームページ探検ハム」</b>がかくし図鑑に入ります。アプリのなでる画面でも使えます（いまの子はそのまま）。</p><a class="btn dark" href="nade/">なでる画面で入れる</a> <a class="btn light" href="https://apps.apple.com/jp/app/id6836835986">アプリで入れる</a></div></div></div>
-<div class="bar" id="bar"><img src="icon.png" alt=""><div class="t"><b>おあいこ</b><small>iPhoneアプリ・基本無料</small></div><a id="barA" href="https://apps.apple.com/jp/app/id6836835986">入手</a></div>
+<dialog class="panel" id="panel" aria-labelledby="panelLabel" role="dialog"><div class="pin2"><button class="x" id="px" type="button" aria-label="とじる">×</button><h3 id="panelLabel">このページの かくしもの</h3><p class="pp" id="pp">ホームページのどこかに、8つかくれています。</p><details class="stillPlay"><summary>動かさずに遊ぶ</summary><p>流れることばを選んだり、指でつかむ代わりにボタンでハムを跳ばせます。</p><div id="steadyWords"></div><button id="popUpHam" type="button">ハムを跳ばす</button></details><ol id="pl"></ol><div class="done" id="done" hidden><b>ぜんぶ見つけた！</b><p>ごほうびの あいことば</p><div class="code"><i>→</i><i>→</i><i>←</i><i>←</i><i>A</i><i>B</i></div><p class="cdn">なでる画面の右上にあるコントローラーで、この順に押すと、ここでしか会えない<b>「ホームページ探検ハム」</b>がかくし図鑑に入ります。アプリのなでる画面でも使えます（いまの子はそのまま）。</p><a class="btn dark" href="nade/">なでる画面で入れる</a> <a class="btn light" href="https://apps.apple.com/jp/app/id6836835986">アプリで入れる</a></div></div></dialog>
+<dialog id="jpView" aria-labelledby="jpViewTitle">
+ <div class="peekTop"><h3 id="jpViewTitle"></h3><button type="button" autofocus>閉じる</button></div>
+ <div class="peekZoomArea"><button type="button" class="peekZoom" aria-pressed="false" aria-label="画面を拡大"><img alt=""></button></div>
+ <p></p>
+</dialog>
+
+<div class="bar" id="bar" inert><img src="icon.png" alt=""><div class="t"><b>おあいこ</b><small>iPhoneアプリ・基本無料</small></div><a id="barA" href="https://apps.apple.com/jp/app/id6836835986">入手</a></div>
 
 <script>
 // 文字・カードが、スクロールで出てくる
@@ -538,16 +576,16 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 // なでるの手順：見えている手順の動画に切りかえる
 const vids=[...document.querySelectorAll('.nade video')];
-function show(i){vids.forEach(v=>{const on=+v.dataset.i===i;v.classList.toggle('on',on);if(on){v.preload='auto';v.play().catch(()=>{})}else v.pause()})}
+function show(i){vids.forEach(v=>{const on=+v.dataset.i===i;v.classList.toggle('on',on);if(on&&!RM&&v.offsetWidth>0){v.preload='auto';v.play().catch(()=>{})}else v.pause()})}
 const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(+e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});
 document.querySelectorAll('.st').forEach(el=>so.observe(el));
 // かくし図鑑：押すとめくれる
 document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('open')));
 
 // ===== やりすぎモーション =====
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// 見出しを1文字ずつ
-document.querySelectorAll('h2.rv').forEach(h=>{let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(t=>{const sp=document.createElement('span');sp.className='ch';sp.style.setProperty('--i',i++);sp.textContent=t;f.appendChild(sp)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(h)});
+const motionPreference=matchMedia('(prefers-reduced-motion:reduce)');
+let RM=motionPreference.matches;
+// 見出しはまとまりのまま読み上げられるよう、1文字ずつ分割しない。
 // スクロールの速さ
 let sy=scrollY,vel=0;
 const tracks=[...document.querySelectorAll('.band .track')].map((t,k)=>({t,x:0,dir:k%2?1:-1}));
@@ -556,19 +594,18 @@ const dds=[...document.querySelectorAll('.dd')].map((d,k)=>({d,z:.08+(k%5)*.05})
 const pgi=document.getElementById('pgi'),pgh=document.getElementById('pgh');
 let mx=0,my=0;
 function tick(){
+  if(RM)return;
   const y=scrollY,dy=y-sy;sy=y;vel+= (dy-vel)*.15;
   const boost=Math.min(18,Math.abs(vel)*.6);
   tracks.forEach(o=>{const w=o.t.scrollWidth/2;o.x+=o.dir*(.6+boost);if(o.x<-w)o.x+=w;if(o.x>0)o.x-=w;o.t.style.transform=`translateX(${o.x}px)`});
   kins.forEach(o=>{const w=o.r.scrollWidth/3;o.x-=o.sp*(1.2+boost*1.4)*(vel<-.5?-1:1);if(o.x<-w)o.x+=w;if(o.x>0)o.x-=w;o.r.style.transform=`translateX(${o.x}px) skewX(${Math.max(-14,Math.min(14,-vel*.5))}deg)`});
   dds.forEach(o=>{const r=o.d.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const c=(r.top+r.height/2-innerHeight/2)/innerHeight;o.d.style.setProperty('--py',Math.max(-60,Math.min(60,-c*o.z*260))+'px');o.d.style.setProperty('--px',(mx*o.z*80)+'px')});
-  const H=document.documentElement.scrollHeight-innerHeight,p=H>0?y/H:0;pgi.style.width=(p*100)+'%';pgh.style.left=(p*100)+'%';if(Math.abs(dy)>1)pgh.classList.toggle('rev',dy<0);
+  const H=document.documentElement.scrollHeight-innerHeight,p=H>0?y/H:0;pgi.style.width=(p*100)+'%';const progress=Math.max(0,Math.min(p,1))*100;pgh.style.left=progress+'%';pgh.style.setProperty('--offset',-progress+'%');if(Math.abs(dy)>1)pgh.classList.toggle('rev',dy<0);
   requestAnimationFrame(tick)}
 if(!RM)requestAnimationFrame(tick);
 // スマホの傾き（マウス・指で）
 const tilt=document.querySelector('.hero .tilt .phone');
-addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(tilt){tilt.style.setProperty('--ty',(mx*24)+'deg');tilt.style.setProperty('--tx',(-my*18)+'deg')}},{passive:true});
-// 画面写真も傾く
-document.querySelectorAll('.fc').forEach(c=>{const im=c.querySelector('.shot');c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;im.style.transform=`perspective(700px) rotateY(${x*22}deg) rotateX(${-y*18}deg) scale(1.05)`});c.addEventListener('pointerleave',()=>im.style.transform='')});
+addEventListener('pointermove',e=>{if(RM||e.pointerType!=='mouse')return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(tilt){tilt.style.setProperty('--ty',(mx*24)+'deg');tilt.style.setProperty('--tx',(-my*18)+'deg')}},{passive:true});
 // どこを押しても、種とハートがはじける
 const PS=["<svg viewBox=\"0 0 40 60\"><path d=\"M20 4C9 14 6 34 12 48c3 7 13 7 16 0 6-14 3-34-8-44z\" fill=\"#3b3029\"/><path d=\"M20 10c-5 10-6 24-3 34\" stroke=\"#f7f1e6\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"4 5\"/></svg>","<svg viewBox=\"0 0 50 46\"><path d=\"M25 42S5 29 5 16C5 8 11 4 17 4c4 0 7 2 8 5 1-3 4-5 8-5 6 0 12 4 12 12 0 13-20 26-20 26z\" fill=\"#ef8f86\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/></svg>","<svg viewBox=\"0 0 50 50\"><path d=\"M25 4l6 14 15 2-11 10 3 15-13-8-13 8 3-15L4 20l15-2z\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></svg>","<svg viewBox=\"0 0 60 60\"><g fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.2\"><ellipse cx=\"30\" cy=\"12\" rx=\"7\" ry=\"10\"/><ellipse cx=\"30\" cy=\"48\" rx=\"7\" ry=\"10\"/><ellipse cx=\"12\" cy=\"30\" rx=\"10\" ry=\"7\"/><ellipse cx=\"48\" cy=\"30\" rx=\"10\" ry=\"7\"/></g><circle cx=\"30\" cy=\"30\" r=\"9\" fill=\"#6b4226\" stroke=\"#3b3029\" stroke-width=\"2.2\"/></svg>"];
 function burst(x,y,n){if(RM)return;for(let k=0;k<n;k++){const el=document.createElement('i');el.className='pt';el.innerHTML=PS[k%PS.length];el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);const a=Math.random()*Math.PI*2,v=80+Math.random()*140,dx=Math.cos(a)*v,dy=Math.sin(a)*v-120;el.animate([{transform:'translate(0,0) scale(.4) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1.1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.3}px,${dy+260}px) scale(.8) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>el.remove()}}
@@ -576,27 +613,42 @@ addEventListener('click',e=>burst(e.clientX,e.clientY,12));
 document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('open')){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26)}}));
 // 数字がのびる
 const cn=document.getElementById('cnt');
-new IntersectionObserver((es,o)=>es.forEach(e=>{if(!e.isIntersecting)return;o.disconnect();const to=+cn.dataset.to,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1400);cn.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.5}).observe(cn);
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(!e.isIntersecting)return;o.disconnect();const to=+cn.dataset.to,t0=performance.now();if(RM){cn.textContent=to;return}const f=t=>{const p=Math.min(1,(t-t0)/1400);cn.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.5}).observe(cn);
 // 種のふる空
 const rain=document.getElementById('rain');
 if(!RM)for(let k=0;k<26;k++){const i=document.createElement('i');i.innerHTML=PS[k%2?0:2];i.style.left=(Math.random()*100)+'%';i.style.width=(12+Math.random()*14)+'px';i.style.animationDuration=(5+Math.random()*6)+'s';i.style.animationDelay=(-Math.random()*10)+'s';i.style.opacity=.75;rain.appendChild(i)}
 
 // セクションごとに背景の色が変わる
-const bgo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.style.backgroundColor=e.target.dataset.bg;document.documentElement.style.setProperty('--bgc',e.target.dataset.bg)}),{rootMargin:'-50% 0px -50% 0px'});
+const bgo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){document.body.style.backgroundColor=e.target.dataset.bg;document.documentElement.style.setProperty('--bgc',e.target.dataset.bg)}}),{rootMargin:'-50% 0px -50% 0px'});
 document.querySelectorAll('[data-bg]').forEach(el=>bgo.observe(el));
 // ハムがしゃべる
 const SAY=['なでて？','きょう、どうだった？','おなかすいた','種、ある？','いっしょにいよ','ねむい……','かくれんぼ、する？'];let si=0;const say=document.getElementById('say');
-if(say)setInterval(()=>{si=(si+1)%SAY.length;say.textContent=SAY[si];say.style.animation='none';void say.offsetWidth;say.style.animation=''},2600);
+if(say)setInterval(()=>{if(RM||document.hidden||scrollY>innerHeight)return;si=(si+1)%SAY.length;say.textContent=SAY[si];say.style.animation='none';void say.offsetWidth;say.style.animation=''},2600);
 // スマホのハムを押すと、ぽよん＆うっとり
 const tl=document.querySelector('.hero .tilt'),hv=tl&&tl.querySelector('video');
-if(tl)tl.addEventListener('click',()=>{tl.classList.remove('boing');void tl.offsetWidth;tl.classList.add('boing');if(say){say.textContent='きゅー！';}if(hv&&!hv.dataset.h){hv.dataset.h=1;hv.src='nade/v/kinkuma/happy.mp4';hv.play().catch(()=>{});setTimeout(()=>{hv.src='nade/v/kinkuma/idle.mp4';hv.play().catch(()=>{});delete hv.dataset.h},5000)}});
+if(tl)tl.addEventListener('click',()=>{tl.classList.remove('boing');void tl.offsetWidth;tl.classList.add('boing');if(say){say.textContent='きゅー！';}if(!RM&&hv&&!hv.dataset.h){hv.dataset.h=1;hv.src='nade/v/kinkuma/happy.mp4';hv.play().catch(()=>{});setTimeout(()=>{hv.src='nade/v/kinkuma/idle.mp4';if(!RM)hv.play().catch(()=>{});delete hv.dataset.h},5000)}});
 // スマホ用：手順ごとの動画を、見えたら再生
-const mv=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.4});
+const mv=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&!RM){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.4});
 document.querySelectorAll('.mph video').forEach(v=>mv.observe(v));
+function adjustMotion(){
+ const prior=RM;RM=motionPreference.matches;
+ if(prior!==RM)setWx(wi);
+ document.querySelectorAll('video').forEach(v=>{
+  if(RM){v.autoplay=false;v.pause()}
+  else if(v===hv||v.classList.contains('on')&&v.offsetWidth>0)v.play().catch(()=>{});
+ });
+ if(prior!==RM&&!RM){
+  requestAnimationFrame(tick);
+  document.querySelectorAll('.mph video').forEach(v=>{mv.unobserve(v);mv.observe(v)})
+ }
+}
+motionPreference.addEventListener('change',adjustMotion);adjustMotion();
 // かくし図鑑：懐中電灯でさがす
 const ds=document.getElementById('secret'),lamp=document.getElementById('lamp');let lx=.5,ly=.5,tx=.5,ty=.5,wand=true,wt=0;
 if(ds&&lamp){ds.addEventListener('pointermove',e=>{const r=ds.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;wand=false;clearTimeout(wt);wt=setTimeout(()=>wand=true,2500)});
- const lt=t=>{if(wand){tx=.5+Math.sin(t/1300)*.38;ty=.5+Math.sin(t/900)*.32}lx+=(tx-lx)*.12;ly+=(ty-ly)*.12;lamp.style.setProperty('--lx',(lx*100)+'%');lamp.style.setProperty('--ly',(ly*100)+'%');requestAnimationFrame(lt)};if(!RM)requestAnimationFrame(lt);else lamp.remove()}
+ const lt=t=>{if(RM)return;if(wand){tx=.5+Math.sin(t/1300)*.38;ty=.5+Math.sin(t/900)*.32}lx+=(tx-lx)*.12;ly+=(ty-ly)*.12;lamp.style.setProperty('--lx',(lx*100)+'%');lamp.style.setProperty('--ly',(ly*100)+'%');lantern=requestAnimationFrame(lt)};let lantern;
+ const lampMotion=()=>{cancelAnimationFrame(lantern);lamp.hidden=RM;if(!RM)lantern=requestAnimationFrame(lt)};
+ motionPreference.addEventListener('change',lampMotion);lampMotion()}
 // ハムを押すと、ジャンプしてきゅっ
 document.querySelectorAll('.hm').forEach(h=>h.addEventListener('click',()=>{h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');setTimeout(()=>h.classList.remove('jump'),900)}));
 
@@ -605,12 +657,12 @@ const HID=[
  {id:'logo',n:'ロゴれんだハム',h:'いちばん上の、おあいこの文字が気になる',img:'img/hid_logo.webp'},
  {id:'wx',n:'お天気ハム',h:'右上の天気を、ぜんぶの天気にしてみる',img:'img/hid_wx.webp'},
  {id:'cloud',n:'くもハム',h:'最初の画面に、ふわふわしたものがある',img:'img/hid_cloud.webp'},
- {id:'pan',n:'ぱんぱんハム',h:'いちばん上を走っている子に、種をあげつづける',img:'img/hid_pan.webp'},
+ {id:'pan',n:'ぱんぱんハム',h:'上のロゴの隣の子に、種をあげつづける',img:'img/hid_pan.webp'},
  {id:'zukan',n:'めくりマスター',h:'かくし図鑑のカードを、ぜんぶめくる',img:'img/hid_zukan.webp'},
  {id:'fly',n:'とばされハム',h:'えらぼうのハムを、つかんで投げてみる',img:'img/hid_fly.webp'},
  {id:'sleep',n:'おやすみハム',h:'流れている文字のなかに、眠たいことばがある',img:'img/hid_sleep.webp'},
  {id:'peek',n:'のぞきハム',h:'いちばん下に、だれかいる',img:'img/hid_peek.webp'}];
-let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem('oaiko_hp_hid')||'[]'))}catch(e){}
+let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem('oaiko_hp_hid')||'[]').filter(id=>HID.some(h=>h.id===id)))}catch(e){}
 const hbn=document.getElementById('hbn'),hb=document.getElementById('hb'),toast=document.getElementById('toast');
 function hbUpd(){hbn.textContent=got.size}hbUpd();
 let tt=0;
@@ -619,12 +671,13 @@ function found(id){if(got.has(id))return;got.add(id);try{localStorage.setItem('o
  toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2400);
  burst(innerWidth/2,innerHeight/2,34);hb.classList.remove('pulse');void hb.offsetWidth;hb.classList.add('pulse');
  if(got.size===8)setTimeout(complete,1500)}
-function complete(){for(let k=0;k<40;k++){const im=document.createElement('img');im.className='hamrain';im.src=HID[k%8].img;im.style.left=(Math.random()*100)+'vw';im.style.width=(50+Math.random()*70)+'px';im.style.animationDuration=(2+Math.random()*2.5)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}setTimeout(openPanel,1800)}
+function complete(){if(!RM)for(let k=0;k<40;k++){const im=document.createElement('img');im.className='hamrain';im.src=HID[k%8].img;im.style.left=(Math.random()*100)+'vw';im.style.width=(50+Math.random()*70)+'px';im.style.animationDuration=(2+Math.random()*2.5)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}setTimeout(openPanel,1800)}
 const panel=document.getElementById('panel');
-function openPanel(){const ol=document.getElementById('pl');ol.innerHTML=HID.map((h,k)=>got.has(h.id)?`<li class="got"><i><img src="${h.img}" alt=""></i><div><b>${h.n}</b><span>見つけた</span></div></li>`:`<li><i>?</i><div><b>？？？</b><span>ヒント：${h.h}</span></div></li>`).join('');document.getElementById('done').hidden=got.size<8;document.getElementById('pp').textContent=got.size<8?`ホームページのどこかに、8つかくれています（いま ${got.size}こ）。8つそろうと、ごほうびの あいことば が出ます。`:'8つ、ぜんぶ見つけました。';panel.hidden=false}
+panel.addEventListener('close',()=>hb.focus({preventScroll:true}));
+function openPanel(){if(document.getElementById('jpView').open)return;const ol=document.getElementById('pl');ol.innerHTML=HID.map((h,k)=>got.has(h.id)?`<li class="got"><i><img src="${h.img}" alt=""></i><div><b>${h.n}</b><span>見つけた</span></div></li>`:`<li><i>?</i><div><b>？？？</b><span>ヒント：${h.h}</span></div></li>`).join('');document.getElementById('done').hidden=got.size<8;document.getElementById('pp').textContent=got.size<8?`ホームページのどこかに、8つかくれています（いま ${got.size}こ）。8つそろうと、ごほうびの あいことば が出ます。`:'8つ、ぜんぶ見つけました。';if(!panel.open){panel.querySelector('.stillPlay').open=false;panel.showModal();panel.querySelector('.pin2').scrollTop=0}}
 hb.addEventListener('click',e=>{e.stopPropagation();openPanel()});
-document.getElementById('px').addEventListener('click',()=>panel.hidden=true);
-panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true});
+document.getElementById('px').addEventListener('click',()=>panel.close());
+panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
 // 1. ロゴを5回
 const lg=document.getElementById('lg');let lc=0,lt0=0;
 lg.addEventListener('click',e=>{e.preventDefault();const n=Date.now();lc=n-lt0<1500?lc+1:1;lt0=n;lg.classList.remove('spin');void lg.offsetWidth;lg.classList.add('spin');if(lc>=5){lc=0;found('logo')}});
@@ -632,30 +685,51 @@ lg.addEventListener('click',e=>{e.preventDefault();const n=Date.now();lc=n-lt0<1
 const fx=document.getElementById('fx'),wxi=document.getElementById('wxi');
 const WX=[['はれ',"<svg viewBox=\"0 0 60 60\"><g stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M30 4v8M30 48v8M4 30h8M48 30h8M11 11l6 6M43 43l6 6M49 11l-6 6M17 43l-6 6\"/></g><circle cx=\"30\" cy=\"30\" r=\"11\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2.6\"/></svg>"],['くもり',"<svg viewBox=\"0 0 70 44\"><path d=\"M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z\" fill=\"#fff\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle cx=\"31\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/><circle cx=\"43\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/></svg>"],['あめ',"<svg viewBox=\"0 0 60 60\"><path d=\"M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z\" fill=\"#dbe7f2\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><g stroke=\"#5a8fc4\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M18 38l-3 8M30 38l-3 8M42 38l-3 8\"/></g></svg>"],['かみなり',"<svg viewBox=\"0 0 60 60\"><path d=\"M12 30h34a10 10 0 0 0 0-20 13 13 0 0 0-25-2A10 10 0 0 0 12 30z\" fill=\"#cfd3da\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M30 30l-6 12h7l-4 12 12-16h-7l4-8z\" fill=\"#f5c044\" stroke=\"#3b3029\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>"],['きり',"<svg viewBox=\"0 0 60 60\"><g stroke=\"#3b3029\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M8 20h44M14 30h38M8 40h40M18 50h26\"/></g></svg>"]];let wi=0;const seen=new Set([0]);
 function setWx(i){wxi.innerHTML=WX[i][1];fx.className='fx';fx.innerHTML='';
+ document.getElementById('wx').setAttribute('aria-label','いまは'+WX[i][0]+'。お天気をかえる');
+ if(RM)return;
  if(i===1){fx.classList.add('cloudy');for(let k=0;k<4;k++){const d=document.createElement('div');d.className='cd';d.innerHTML="<svg viewBox=\"0 0 70 44\"><path d=\"M18 38h36a12 12 0 0 0 0-24 16 16 0 0 0-30-2A12 12 0 0 0 18 38z\" fill=\"#fff\" stroke=\"#3b3029\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle cx=\"31\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/><circle cx=\"43\" cy=\"26\" r=\"2\" fill=\"#3b3029\"/></svg>";d.style.top=(5+k*22)+'vh';d.style.animationDuration=(18+k*6)+'s';d.style.animationDelay=(-k*5)+'s';fx.appendChild(d)}}
  if(i===2||i===3){fx.classList.add('wet');for(let k=0;k<70;k++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.animationDuration=(.5+Math.random()*.5)+'s';d.style.animationDelay=(-Math.random())+'s';fx.appendChild(d)}}
- if(i===3){const f=document.createElement('div');f.className='flash';fx.appendChild(f)}
+ if(!RM&&i===3){const f=document.createElement('div');f.className='flash';fx.appendChild(f)}
  if(i===4)fx.classList.add('fog')}
 setWx(0);
 document.getElementById('wx').addEventListener('click',e=>{e.stopPropagation();wi=(wi+1)%5;setWx(wi);seen.add(wi);if(say){say.textContent=['いいてんき！','くもってきた','あめだ……','ぴかっ！','なんにも見えない'][wi]}if(seen.size===5)found('wx')});
 // 3. くもがハムに
 const cl=document.getElementById('cl');cl.addEventListener('click',e=>{e.stopPropagation();cl.classList.toggle('ham');burst(e.clientX,e.clientY,14);found('cloud')});
 // 4. 走る子に種
-let pc=0;pgh.addEventListener('click',e=>{e.stopPropagation();pc++;pgh.style.width=pgh.style.height=(36+pc*3)+'px';burst(e.clientX,e.clientY,6);if(pc>=10){found('pan');setTimeout(()=>{pc=0;pgh.style.width=pgh.style.height='36px'},1200)}});
+let pc=0;pgh.addEventListener('click',e=>{e.stopPropagation();if(pc>=10)return;pc++;pgh.style.setProperty('--snack',(32+pc*1.2)+'px');burst(e.clientX,e.clientY,6);if(pc>=10){found('pan');setTimeout(()=>{pc=0;pgh.style.removeProperty('--snack')},1200)}});
 // 5. 図鑑をぜんぶめくる
 document.querySelectorAll('.zk').forEach(b=>b.addEventListener('click',()=>{if([...document.querySelectorAll('.zk')].every(z=>z.classList.contains('open')))found('zukan')}));
 // 6. ハムを投げる
-document.querySelectorAll('.hm img').forEach(im=>{im.draggable=false;im.addEventListener('dragstart',e=>e.preventDefault());let sx,sy2,dx=0,dy=0,lx2,ly2,vx=0,vy=0,drag=false;
- im.addEventListener('pointerdown',e=>{drag=true;sx=lx2=e.clientX;sy2=ly2=e.clientY;im.setPointerCapture(e.pointerId);im.style.animation='none';im.style.transition='none';im.style.cursor='grabbing'});
+document.querySelectorAll('.hm img').forEach(im=>{im.draggable=false;im.addEventListener('pointercancel',()=>{drag=false;dx=dy=vx=vy=0;im.style.transform=im.style.transition=im.style.animation=im.style.cursor=''});im.addEventListener('dragstart',e=>e.preventDefault());let sx,sy2,dx=0,dy=0,lx2,ly2,vx=0,vy=0,drag=false;
+ im.addEventListener('pointerdown',e=>{drag=true;vx=vy=0;sx=lx2=e.clientX;sy2=ly2=e.clientY;im.setPointerCapture(e.pointerId);im.style.animation='none';im.style.transition='none';im.style.cursor='grabbing'});
  im.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;dy=e.clientY-sy2;vx=e.clientX-lx2;vy=e.clientY-ly2;lx2=e.clientX;ly2=e.clientY;im.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*.3}deg)`});
- im.addEventListener('pointerup',e=>{if(!drag)return;drag=false;im.style.cursor='';const sp=Math.hypot(vx,vy);
+ im.addEventListener('pointerup',e=>{if(!drag)return;drag=false;im.style.cursor=im.style.transition='';const sp=Math.hypot(vx,vy);
+  if(RM&&Math.hypot(dx,dy)>40){if(sp>12||Math.hypot(dx,dy)>160)found('fly');im.style.transform='';im.style.animation='';dx=dy=0;return}
   if(Math.hypot(dx,dy)>40){const fx2=dx+vx*25,fy2=dy+vy*25;im.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${fx2}px,${fy2}px) rotate(${vx*40}deg)`,offset:.45},{transform:'translate(0,-80px) rotate(720deg)',offset:.8},{transform:'translate(0,0)'}],{duration:1300,easing:'cubic-bezier(.3,.8,.4,1)'}).onfinish=()=>{im.style.transform='';im.style.animation=''};if(sp>12||Math.hypot(dx,dy)>160)found('fly')}else{im.style.transform='';im.style.animation=''}dx=dy=0});
 });
 // 7. ねむる
 document.querySelectorAll('.kin span[data-w]').forEach(sp=>sp.addEventListener('click',e=>{const w=sp.dataset.w;
+ if(RM){if(w==='ねむる')found('sleep');return}
  if(w==='ねむる'){fx.className='fx sleep';fx.innerHTML='';for(let k=0;k<7;k++){const z=document.createElement('span');z.className='z';z.textContent='Z';z.style.left=(20+Math.random()*60)+'%';z.style.top=(40+Math.random()*30)+'%';z.style.animationDelay=(k*.3)+'s';fx.appendChild(z)}if(say)say.textContent='すぴー……';setTimeout(()=>setWx(wi),3200);found('sleep')}
  else if(w==='ほおばる'){sp.animate([{transform:'scale(1)'},{transform:'scale(1.6,1.3)'},{transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.2,1.6,.4,1)'})}
  else sp.animate([{transform:'translateY(0)'},{transform:'translateY(-30px) rotate(-8deg)'},{transform:'translateY(0)'}],{duration:600,easing:'cubic-bezier(.2,1.6,.4,1)'})}));
+// 動いている文字やドラッグを使わなくても同じ遊びを選べる。
+const still=document.getElementById('steadyWords');
+for(const word of new Set(Array.from(document.querySelectorAll('.kin span[data-w]'),s=>s.dataset.w))){
+ const choice=document.createElement('button');
+ choice.type='button';choice.textContent=word;
+ choice.addEventListener('click',()=>{
+  panel.close();
+  Array.from(document.querySelectorAll('.kin span[data-w]')).find(s=>s.dataset.w===word)?.click()
+ });
+ still.appendChild(choice)
+}
+document.getElementById('popUpHam').addEventListener('click',()=>{
+ panel.close();
+ const ham=document.querySelector('.hm');
+ ham.scrollIntoView({behavior:'instant',block:'center'});
+ ham.click();found('fly')
+});
 // 8. のぞきハム
 const pk=document.getElementById('pk');pk.addEventListener('click',e=>{pk.classList.add('up');found('peek')});
 // 夜にきた人へ（おまけ）
@@ -674,9 +748,23 @@ const hr=new Date().getHours();if(hr>=22||hr<5){document.body.classList.add('nig
  }
 }
 const bar=document.getElementById('bar');
-addEventListener('scroll',()=>bar.classList.toggle('on',scrollY>innerHeight*.7),{passive:true});
-if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const a=document.getElementById('barA');a.href='nade/';a.textContent='ブラウザで遊ぶ';bar.querySelector('small').textContent='インストール不要・無料';
- const c=document.getElementById('cta'),[app,free,web]=c.children;app.className='btn light';web.className='btn dark';free.textContent='インストール不要・無料で、いますぐ';c.prepend(web,free);
+function homeBar(){
+ const visible=scrollY>innerHeight*.7;
+ const bottom=document.querySelector('.final').getBoundingClientRect().top<innerHeight-108;
+ const reading=[document.getElementById('app'),document.getElementById('price')].some(section=>{
+  const box=section.getBoundingClientRect();return box.top<innerHeight-60&&box.bottom>80;
+ });
+ const active=visible&&!reading&&!bottom&&innerHeight>390;
+ if(bar.contains(document.activeElement)&&!active)return;
+ if(bar.inert===active||bar.classList.contains('on')!==active){
+  bar.inert=!active;bar.classList.toggle('on',active);
+ }
+}
+addEventListener('scroll',homeBar,{passive:true});addEventListener('resize',homeBar);
+bar.addEventListener('focusout',()=>requestAnimationFrame(homeBar));homeBar();
+if(!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))){const a=document.getElementById('barA');a.href='nade/';a.textContent='ブラウザで遊ぶ';bar.querySelector('small').textContent='インストール不要・無料';
+ const c=document.getElementById('cta'),[app,free,web]=c.children;
+ const pick=document.getElementById('peekInstall');pick.href=web.href;pick.textContent='ブラウザでなでてみる';app.className='btn light';web.className='btn dark';free.textContent='インストール不要・無料で、いますぐ';c.prepend(web,free);
  c.nextElementSibling.textContent=/Android/.test(navigator.userAgent)?'Androidアプリは準備中です。':'アプリはiPhone向けです。'}
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a71f2bd8054e46b585d3dcd722440246"}'></script><!-- End Cloudflare Web Analytics -->
