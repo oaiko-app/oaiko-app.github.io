@@ -2504,12 +2504,12 @@ $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); 
 let edLoading=null,edCSS=null;
 function loadEd(){
   if(!edCSS) edCSS=new Promise((res,rej)=>{
-    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=123001";
+    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=123002";
     l.onload=res;l.onerror=()=>{edCSS=null;l.remove();rej(Error())};document.head.appendChild(l);
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.id.js?v=123001";
+    const sc=document.createElement("script");sc.src="card.id.js?v=123002";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2546,16 +2546,19 @@ async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(
     if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
     const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
   };
-  ED.share=async(png,postId)=>{
+  ED.share=async(png,postId,detail,letter=false)=>{
     track("share");
     const th=curTheme(),att=INAPP||canFile();
+    const gift=!postId&&letter?ED.letterURL?.(detail):"";
     const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE;
     // 共有文に端末の名前を入れない。名前入りのデザインは画像で確認できる。
     const text=postId?"Kartuku sudah ada di galeri! #Oaiko #hamster"+(ED._th&&th?" "+th.tag:""):"Aku bikin kartu bergambar hamsterku! #Oaiko #hamster";
-    const full=`${text}\n${url}\n`;
+    const full=gift?"Yuk, rehat bareng hamsterku. #Oaiko #hamster"+"\n"+gift:letter&&!postId?"":`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
-      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share(full?{files:[file],text:full}:{files:[file]}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+    if(gift)return "manual";
+    if(letter&&!postId)return "save";
     if(confirm("Di perangkat ini tidak bisa berbagi langsung. Mau buka layar postingan X? Simpan dulu gambarnya lalu lampirkan sendiri.")) openOut("https://x.com/intent/post?text="+encodeURIComponent(full)); };
   ED.receipt=async rid=>{
     const r=await fetch(GAL_URL+"/receipt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({a:GAL_UID,rid})});

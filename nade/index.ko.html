@@ -2504,12 +2504,12 @@ $("#mkBtnTop").onclick=()=>openEd(); $("#galBtnTop").onclick=()=>openMk("gal"); 
 let edLoading=null,edCSS=null;
 function loadEd(){
   if(!edCSS) edCSS=new Promise((res,rej)=>{
-    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=123001";
+    const l=document.createElement("link");l.rel="stylesheet";l.href="card.css?v=123002";
     l.onload=res;l.onerror=()=>{edCSS=null;l.remove();rej(Error())};document.head.appendChild(l);
   });
   if(!edLoading) edLoading=new Promise((res,rej)=>{
     if(window.OAIKO_ED?.open){res();return}
-    const sc=document.createElement("script");sc.src="card.ko.js?v=123001";
+    const sc=document.createElement("script");sc.src="card.ko.js?v=123002";
     sc.onload=()=>window.OAIKO_ED?.open?res():rej(Error());
     sc.onerror=()=>{sc.remove();rej(Error())};document.head.appendChild(sc);
   }).catch(e=>{edLoading=null;throw e});
@@ -2546,16 +2546,19 @@ async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(
     if(INAPP){ toApp({t:"share",img:png,text:""}); return; }
     const a=document.createElement("a"); a.href=png; a.download="oaiko-card.png"; document.body.appendChild(a); a.click(); a.remove();
   };
-  ED.share=async(png,postId)=>{
+  ED.share=async(png,postId,detail,letter=false)=>{
     track("share");
     const th=curTheme(),att=INAPP||canFile();
+    const gift=!postId&&letter?ED.letterURL?.(detail):"";
     const url=postId?(att?`${SITE}?g=${postId}`:`${GAL_URL}/p/${postId}`):SITE;
     // 共有文に端末の名前を入れない。名前入りのデザインは画像で確認できる。
     const text=postId?"‘모두의 햄스터’에 카드를 올렸어요! #Oaiko #햄스터"+(ED._th&&th?" "+th.tag:""):"우리 햄스터 카드 만들었어요! #Oaiko #햄스터";
-    const full=`${text}\n${url}\n`;
+    const full=gift?"우리 햄스터랑 잠깐 쉬어 가요. #Oaiko #햄스터"+"\n"+gift:letter&&!postId?"":`${text}\n${url}\n`;
     if(INAPP){ toApp({t:"share",img:png,text:full}); return; }
     try{ const blob=await (await fetch(png)).blob(), file=new File([blob],"oaiko-card.png",{type:"image/png"});
-      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:full}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share(full?{files:[file],text:full}:{files:[file]}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+    if(gift)return "manual";
+    if(letter&&!postId)return "save";
     if(confirm("이 기기에서는 바로 공유할 수 없어요. X 게시물 작성 화면을 열까요? 이미지는 먼저 저장한 뒤 첨부해 주세요.")) openOut("https://x.com/intent/post?text="+encodeURIComponent(full)); };
   ED.receipt=async rid=>{
     const r=await fetch(GAL_URL+"/receipt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({a:GAL_UID,rid})});

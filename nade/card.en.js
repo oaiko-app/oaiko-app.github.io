@@ -126,7 +126,20 @@ async function waitForArtwork(job){
 }
 // 毛色を変えたハム（オフスクリーンでピクセルを塗りかえて、キャッシュする）
 const TINT={};
-function tinted(L){ const base=img(L.src); if(!base) return null; const t=L.tint||{h:0,s:100,b:100}; if(!t.h && t.s===100 && t.b===100) return base;
+const crops=new Map();
+function poseImage(L){
+  const photo=img(L.src),t=letterInfo(L);
+  if(!t||!photo)return photo;
+  // 既存のポーズの透明な余白だけを除く。写真の縦横比と顔はそのまま。
+  if(!crops.has(L.src)){
+    const [x,y,w,h]=t.crop,c=document.createElement("canvas");
+    c.width=w;c.height=h;
+    c.getContext("2d").drawImage(photo,x,y,w,h,0,0,w,h);
+    crops.set(L.src,c);
+  }
+  return crops.get(L.src);
+}
+function tinted(L){ const base=poseImage(L); if(!base) return null; const t=L.tint||{h:0,s:100,b:100}; if(!t.h && t.s===100 && t.b===100) return base;
   const k=`${L.src}|${t.h}|${t.s}|${t.b}`; if(TINT[k]) return TINT[k];
   const c=document.createElement("canvas"); const sc=Math.min(1,700/Math.max(base.width,base.height)); c.width=Math.round(base.width*sc); c.height=Math.round(base.height*sc);
   const g=c.getContext("2d"); g.drawImage(base,0,0,c.width,c.height); const d=g.getImageData(0,0,c.width,c.height), a=d.data;
@@ -145,8 +158,8 @@ function blank(){ return {W:1080,H:1350,ratio:"4:5",bg:{t:"grad",a:"#fbf5ec",b:"
 // 写真などの大きなデータは1回だけ持ち、履歴にはその番号だけを入れる（メモリを使いすぎないように）
 const BL=new Map(), BK=new Map(); let bn=0;
 const intern=v=>{ let k=BK.get(v); if(!k){ k="@b"+(++bn); BK.set(v,k); BL.set(k,v); } return k; };
-function snapshot(){ return JSON.stringify(S,(k,v)=>typeof v==="string"&&v.length>200&&v.startsWith("data:")?intern(v):v); }
-function parseS(t){ return JSON.parse(t,(k,v)=>typeof v==="string"&&v.startsWith("@b")&&BL.has(v)?BL.get(v):v); }
+function snapshot(){ return JSON.stringify(S,(k,v)=>(k==="src"||k==="orig")&&typeof v==="string"&&v.length>200&&v.startsWith("data:")?intern(v):v); }
+function parseS(t){ return JSON.parse(t,(k,v)=>(k==="src"||k==="orig")&&typeof v==="string"&&v.startsWith("@b")&&BL.has(v)?BL.get(v):v); }
 function commit(){ stopPreparing(); if(ED._sess&&!ED._sess.edits++){ ED.track&&ED.track("card_edit"); const d=$("#edDone"); if(d){ d.classList.add("pulse"); setTimeout(()=>d.classList.remove("pulse"),6000); } } hist.push(snapshot()); if(hist.length>60) hist.shift(); fut=[]; save(); updBtns(); }
 function undo(){ stopPreparing(); if(hist.length<2) return; fut.push(hist.pop()); S=parseS(hist[hist.length-1]); sel=null; refresh(); save(); }
 function redo(){ stopPreparing(); if(!fut.length) return; const s=fut.pop(); hist.push(s); S=parseS(s); sel=null; refresh(); save(); }
@@ -167,7 +180,73 @@ function usesPhoto(){ return S.bg.t==="photo" || S.layers.some(l=>l.type==="phot
 let cv,ctx,ov,octx,stageEl,scale=1;
 function layerSize(L){ if(L.type==="text") return measureText(L); if(L.type==="draw") return [W(),H()];
   const im=L.type==="ham"?tinted(L):img(L.src); const iw=im?im.width:1, ih=im?im.height:1; const w=(L.w||.5)*W(); return [w, w*ih/iw]; }
-function measureText(L){ const g=ctx; g.font=fontOf(L); const lines=String(L.text||"").split("\n"); let mw=0; lines.forEach(t=>mw=Math.max(mw,g.measureText(t).width)); const lh=L.size*1.25; let w=mw, h=lines.length*lh; if(L.bubble){ w+=L.size*1.4; h+=L.size*1.1; } return [Math.max(w,10),Math.max(h,10)]; }
+// 端末のフォントで実測して改行。原稿と手動の改行は編集用にそのまま保存する。
+const layouts=new WeakMap();
+let fontGeneration=0;
+document.fonts?.addEventListener?.("loadingdone",()=>{fontGeneration++;if(root&&!root.hidden)draw()});
+function breakLine(text,width,measure){
+  if(measure(text)<=width)return [text];
+  const lang=document.documentElement.lang||"ja";
+  const parts=typeof Intl.Segmenter==="function"?
+    Array.from(new Intl.Segmenter(lang,{granularity:"grapheme"}).segment(text),s=>s.segment):Array.from(text);
+  const words=typeof Intl.Segmenter==="function"?new Set(Array.from(
+    new Intl.Segmenter(lang,{granularity:"word"}).segment(text),s=>s.index)):null;
+  let offset=0;
+  const cuts=[];
+  while(parts.length){
+    if(measure(parts.join(""))<=width){cuts.push(parts.join(""));break}
+    // 行頭の句読点、行末の開き括弧、単語の途中を避ける。区切れない長い語も消さない。
+    const target=measure(parts.join(""))/Math.ceil(measure(parts.join(""))/width);
+    let score=Infinity,at=1;
+    for(let i=1;i<parts.length;i++){
+      const head=parts.slice(0,i).join("");
+      const advance=measure(head);
+      if(advance>width&&i>1)break;
+      const prev=parts[i-1],next=parts[i];
+      let diff=Math.abs(advance-target);
+      if(/^[。！？、，…」』】）ぁぃぅぇぉゃゅょっー!.,?;:،।)\]]/.test(next)||/[「『【（(\[]$/.test(prev))diff+=width;
+      else if(/[¡¿]/.test(prev)||(/\p{L}|\d/u.test(prev)&&/[\p{L}\d]/u.test(next)&&!/[ぁ-ヿ一-鿿ก-๛]/.test(prev)))diff+=width*.8;
+      else if(/[。！？、,，.،।]/.test(prev)||/[?!.,] $/.test(head))diff-=width*.33;
+      else if(/\s/.test(prev)||/[はがにをとでも]/.test(prev))diff-=width*.12;
+      else if(words&&!words.has(offset+head.length))diff+=width*.22;
+      if(diff<score){score=diff;at=i}
+    }
+    const line=parts.splice(0,at).join("");cuts.push(line);offset+=line.length;
+  }
+  return cuts.length?cuts:[""]
+}
+function textLayout(L){
+  if(!L.fit||!ctx)return L;
+  const stamp=JSON.stringify([fontGeneration,W(),H(),L.text,L.size,L.font,L.bold,!!L.stroke,!!L.bubble,!!L.wrap,!!L.greeting]);
+  const cached=layouts.get(L);
+  if(cached?.stamp===stamp)return cached.result;
+  const text=String(L.text||""),raw=text.split("\n");
+  const bubble=L.bubble?1.4:L.stroke ? .24 : 0;
+  const padY=L.bubble?1.1:L.stroke ? .24 : 0;
+  const maxWidth=W()*.89,maxHeight=H()*(L.greeting ? .274 : .64);
+  ctx.font=fontOf(L);
+  const measure=x=>ctx.measureText(x).width;
+  const fit=lines=>Math.min(L.size,
+    L.size*maxWidth/Math.max(1,Math.max(...lines.map(measure))+bubble*L.size),
+    maxHeight/(1.25*lines.length+padY));
+  let lines=raw,size=fit(lines);
+  if((L.greeting||L.wrap)&&size<L.size*.84){
+    const max=Math.min(6,Math.ceil(Math.max(...raw.map(measure))/maxWidth)+1);
+    for(let count=2;count<=max;count++){
+      const trial=raw.flatMap(line=>{
+        const width=measure(line);
+        if(width<=maxWidth-bubble*L.size)return [line];
+        return breakLine(line,Math.max(maxWidth-bubble*L.size,width/count*1.36),measure);
+      });
+      const value=fit(trial);
+      if(value>size){size=value;lines=trial}
+    }
+  }
+  const result={...L,fit:false,size:Math.max(1,Math.floor(size)),text:lines.join("\n")};
+  layouts.set(L,{stamp,result});
+  return result;
+}
+function measureText(L){ L=textLayout(L); const g=ctx; g.font=fontOf(L); const lines=String(L.text||"").split("\n"); let mw=0; lines.forEach(t=>mw=Math.max(mw,g.measureText(t).width)); const lh=L.size*1.25; let w=mw, h=lines.length*lh; if(L.bubble){ w+=L.size*1.4; h+=L.size*1.1; } return [Math.max(w,10),Math.max(h,10)]; }
 function fontOf(L){ return `${L.bold?"900":"700"} ${L.size}px "${L.font||"Zen Maru Gothic"}", "Hiragino Maru Gothic ProN", sans-serif`; }
 function drawBg(g){ const b=S.bg;
   if(b.t==="grad"){ const gr=g.createLinearGradient(0,0,0,H()); gr.addColorStop(0,b.a); gr.addColorStop(1,b.b||b.a); g.fillStyle=gr; g.fillRect(0,0,W(),H()); }
@@ -179,13 +258,19 @@ function drawBg(g){ const b=S.bg;
 function drawLayer(g,L){ if(L.type==="draw"){ g.save(); drawStrokes(g,L); g.restore(); return; } g.save(); g.translate(L.x,L.y); g.rotate(L.r||0); if(L.flip) g.scale(-1,1); g.globalAlpha=L.op==null?1:L.op;
   if(L.type==="text") drawText(g,L);
   else { const im=L.type==="ham"?tinted(L):img(L.src); const [w,h]=layerSize(L);
-    if(L.type==="ham"&&L.shadow!==false){ g.save(); g.globalAlpha*=.22; g.fillStyle="#000"; g.filter&&(g.filter="blur(14px)"); g.beginPath(); g.ellipse(0,h*.44,w*.36,h*.06,0,0,7); g.fill(); g.restore(); }
+    if(L.type==="ham"&&L.shadow!==false&&letterInfo(L)){
+      g.save(); g.translate(0,h*.464);g.scale(w*.49,h*.10);
+      const shade=g.createRadialGradient(0,0,0,0,0,1);
+      shade.addColorStop(0,"rgba(44,23,13,.58)");shade.addColorStop(1,"rgba(44,23,13,0)");
+      g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();
+    }
+    else if(L.type==="ham"&&L.shadow!==false){ g.save(); g.globalAlpha*=.22; g.fillStyle="#000"; g.filter&&(g.filter="blur(14px)"); g.beginPath(); g.ellipse(0,h*.44,w*.36,h*.06,0,0,7); g.fill(); g.restore(); }
     if(im){ if(L.type==="photo"||L.type==="snap"){ const r=Math.min(w,h)*(L.round==null?.06:L.round); g.beginPath(); rr(g,-w/2,-h/2,w,h,r); g.save(); g.clip(); g.drawImage(im,-w/2,-h/2,w,h); g.restore(); if(L.border){ g.lineWidth=w*.025; g.strokeStyle=L.border; g.beginPath(); rr(g,-w/2,-h/2,w,h,r); g.stroke(); } }
       else g.drawImage(im,-w/2,-h/2,w,h); } }
   g.restore(); }
 function rr(g,x,y,w,h,r){ g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
-function drawText(g,L){ g.font=fontOf(L); g.textAlign="center"; g.textBaseline="middle"; const lines=String(L.text||"").split("\n"), lh=L.size*1.25; const [w,h]=measureText(L);
-  if(L.bubble){ g.fillStyle=L.bubble; g.beginPath(); rr(g,-w/2,-h/2,w,h,Math.min(h/2,L.size*.9)); g.fill(); g.beginPath(); g.moveTo(-w*.15,h/2-2); g.lineTo(-w*.25,h/2+L.size*.6); g.lineTo(-w*.02,h/2-2); g.fill(); }
+function drawText(g,L){ L=textLayout(L); g.font=fontOf(L); g.textAlign="center"; g.textBaseline="middle"; const lines=String(L.text||"").split("\n"), lh=L.size*1.25; const [w,h]=measureText(L);
+  if(L.bubble){ g.fillStyle=L.bubble; g.beginPath(); rr(g,-w/2,-h/2,w,h,Math.min(h/2,L.size*.9)); g.fill(); g.beginPath(); if(L.greeting){g.moveTo(-L.size*.94,h/2-2);g.lineTo(-L.size*.25,h/2+L.size*.5);g.lineTo(L.size*.04,h/2-2);}else{g.moveTo(-w*.15,h/2-2); g.lineTo(-w*.25,h/2+L.size*.6); g.lineTo(-w*.02,h/2-2);} g.fill(); }
   lines.forEach((t,i)=>{ const y=(i-(lines.length-1)/2)*lh; if(L.stroke){ g.lineJoin="round"; g.lineWidth=L.size*.22; g.strokeStyle=L.stroke; g.strokeText(t,0,y); } if(L.shadow){ g.shadowColor="rgba(0,0,0,.35)"; g.shadowBlur=L.size*.25; g.shadowOffsetY=L.size*.06; } g.fillStyle=L.color; g.fillText(t,0,y); g.shadowColor="transparent"; }); }
 let PC=null;
 function drawStrokes(g0,L){ if(!PC) PC=document.createElement("canvas"); if(PC.width!==W()||PC.height!==H()){ PC.width=W(); PC.height=H(); } const g=PC.getContext("2d"); g.clearRect(0,0,W(),H());
@@ -212,7 +297,7 @@ function applyFilter(g){ const f=S.filter; if(f==="none") return; const d=g.getI
   if(f==="film"){ const gr=g.createRadialGradient(W()/2,H()/2,W()*.35,W()/2,H()/2,W()*.85); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(1,"rgba(40,20,0,.32)"); g.fillStyle=gr; g.fillRect(0,0,W(),H()); } }
 const CSSF={none:"none",film:"sepia(.18) contrast(1.02)",pastel:"brightness(1.12) saturate(.75) contrast(.88)",warm:"sepia(.12) saturate(1.12)",night:"brightness(.78) hue-rotate(-12deg) saturate(.8)",mono:"grayscale(1)",vivid:"saturate(1.35) contrast(1.08)"};
 let raf=0;
-function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(!S||!cv) return; render(ctx,false); cv.style.filter=CSSF[S.filter]||"none"; drawSel(); }); }
+function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(!S||!cv) return; render(ctx,false);cv.setAttribute("aria-label",writtenText()||"My hamster card"); cv.style.filter=CSSF[S.filter]||"none"; drawSel(); }); }
 // 選択枠・ハンドル
 function corners(L){ const [w,h]=layerSize(L), c=Math.cos(L.r||0), s=Math.sin(L.r||0); return [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([x,y])=>[L.x+x*c-y*s, L.y+x*s+y*c]); }
 function drawSel(){ octx.setTransform(1,0,0,1,0,0); octx.clearRect(0,0,ov.width,ov.height); const L=selL(); if(!L||L.type==="draw"||penOn) return; const d0=ov._d||1, pad=22*d0; octx.setTransform(1,0,0,1,pad,pad); const k=(ov.width-2*pad)/W(); const p=corners(L).map(([x,y])=>[x*k,y*k]);
@@ -249,7 +334,7 @@ function onMove(e){ if(!P.has(e.pointerId)) return; const [x,y]=toCanvas(e); P.s
   else if(gest.t==="bg"){ S.bg.ox=gest.ox+(x-gest.x0); S.bg.oy=gest.oy+(y-gest.y0); }
   else if(gest.t==="bgz"&&P.size>=2){ const pts=[...P.values()]; const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]); S.bg.z=Math.max(1,Math.min(4,gest.z0*d/gest.d0)); }
   draw(); }
-function scaleL(L,k){ if(L.type==="text") L.size=Math.max(14,Math.min(420,gest.size0*k)); else L.w=Math.max(.04,Math.min(1,gest.w0*k)); }
+function scaleL(L,k){ if(L.type==="text"){L.fit=true;L.wrap=true; L.size=Math.max(14,Math.min(420,gest.size0*k));} else L.w=Math.max(.04,Math.min(1,gest.w0*k)); }
 function snapAng(r){ const d=Math.PI/2; const n=Math.round(r/d)*d; return Math.abs(r-n)<.06?n:r; }
 function ext(L){ const cs=corners(L), xs=cs.map(c=>c[0]), ys=cs.map(c=>c[1]); return [(Math.max(...xs)-Math.min(...xs))/2,(Math.max(...ys)-Math.min(...ys))/2]; }
 function snap(L){ GUIDE.v=GUIDE.h=0; const T=16; if(Math.abs(L.x-W()/2)<T){ L.x=W()/2; GUIDE.v=W()/2; } if(Math.abs(L.y-H()/2)<T){ L.y=H()/2; GUIDE.h=H()/2; } }
@@ -264,25 +349,37 @@ function add(L){ L.id=uid(); L.x=L.x==null?W()/2:L.x; L.y=L.y==null?H()*.5:L.y; 
 ED.addHam=(h,o={})=>add(Object.assign({type:"ham",src:h.src,w:.62,y:H()*.56,tint:{h:0,s:100,b:100}},o));
 // きせかえの高さ：その子の「目の高さ」から測る（b=下はし・t=上はし・c=まんなか・h=着ぐるみの顔の穴）
 function eyOff(it,ey,w,h){ const [v,m,asp]=it.ey, ih=(it.rel||.4)*w*asp, y=(ey-.5+v)*h; return m==="b"?y-ih/2:m==="t"?y+ih/2:m==="h"?y-.075*ih:y; }
-function hamEy(L){ const src=String(L&&L.src||"").split("?")[0]; const a=HAMS.find(h=>String(h.src).split("?")[0]===src); return a&&a.ey!=null?a.ey:(L&&L.type==="ham"?.23:null); }
+function hamEy(L){ const t=letterInfo(L); if(t)return t.eye; const src=String(L&&L.src||"").split("?")[0]; const a=HAMS.find(h=>String(h.src).split("?")[0]===src); return a&&a.ey!=null?a.ey:(L&&L.type==="ham"?.23:null); }
 // ねぐせのように毛でできた物は、のせる子の毛色に合わせる
-function itemSrc(it,L){ const f=s=>String(s||"").split("?")[0], h=HAMS.find(x=>f(x.src)===f(L&&L.src)), sp=h&&(h.sp==="app"&&ED.breed?ED.breed():h.sp); return it.by&&it.by[sp]||it.src; }
+function itemSrc(it,L){ const f=s=>String(s||"").split("?")[0], h=HAMS.find(x=>f(x.src)===f(L&&L.src)), sp=letterInfo(L)?L.pet:h&&(h.sp==="app"&&ED.breed?ED.breed():h.sp); return it.by&&it.by[sp]||it.src; }
 ED.addItem=it=>{ const L=selL(); const anchor=L&&L.type==="ham"?L:S.layers.slice().reverse().find(l=>l.type==="ham");
   let o={}; if(anchor && it.at){ const [w,h]=layerSize(anchor); const c=Math.cos(anchor.r||0), s=Math.sin(anchor.r||0); const aey=hamEy(anchor), ax=it.at[0]*w*(anchor.flip?-1:1), ay=(it.ey!=null&&aey!=null)?eyOff(it,aey,w,h):it.at[1]*h; o={x:anchor.x+ax*c-ay*s, y:anchor.y+ax*s+ay*c, w:(anchor.w||.6)*(it.rel||.4), r:anchor.r||0}; }
   add(Object.assign({type:"item",src:itemSrc(it,anchor),w:it.w||.28},o)); };
-ED.addText=(o={})=>{ add(Object.assign({type:"text",text:"Text",font:"Zen Maru Gothic",size:96,color:"#3b2a20",stroke:"#ffffff",bold:true,y:H()*.18},o)); editText(); };
+ED.addText=(o={})=>{
+  if(!$("#edTE").hidden)return;
+  const previous=sel;
+  const layer=txt(S,"",{size:96,wrap:true,y:H()*.18,...o});
+  S.layers.push(layer);sel=layer.id;editText(true,previous);
+};
 // ---------- UI ----------
 let root;
 function build(){
   root=document.createElement("div"); root.id="ed"; root.setAttribute("role","dialog"); root.setAttribute("aria-modal","true"); root.setAttribute("aria-label","Make a card of my hamster");
   root.innerHTML=`<div id="edWarning" role="alert" hidden>The draft can’t be saved. You can save the image from “Done”.<button class="edgo" id="edRetry">Try again</button></div><div class="edtop"><button class="ib" id="edX" aria-label="Close">${IC.close}</button><span class="edt" id="edTitle" tabindex="-1">My hamster card</span><button class="ib" id="edZ" aria-label="Start over">${IC.reset}</button><button class="ib" id="edU" aria-label="Undo">${IC.undo}</button><button class="ib" id="edR" aria-label="Redo">${IC.redo}</button><button class="edgo" id="edDone">Done</button></div>
-  <div class="edstage" id="edStage"><div class="edwrap" id="edWrap"><canvas id="edC"></canvas><canvas id="edO"></canvas></div><div id="edPrep" hidden><span id="edPrepLine" role="status"></span><button type="button" id="edRetryArt" class="edgo" aria-describedby="edPrepLine" hidden>Try again</button></div></div>
+  <div class="edstage" id="edStage"><div class="edwrap" id="edWrap"><canvas id="edC" role="img" aria-label="My hamster card"></canvas><canvas id="edO" aria-hidden="true"></canvas></div><div id="edPrep" hidden><span id="edPrepLine" role="status"></span><button type="button" id="edRetryArt" class="edgo" aria-describedby="edPrepLine" hidden>Try again</button></div></div>
   <div class="edsel" id="edSel" hidden></div>
   <div class="edpanel" id="edPanel"></div>
   <nav class="edtabs" id="edTabs" role="tablist" aria-label="Editing tools">${[["tpl","Templates"],["ham","Hamster"],["item","Outfits"],["bg","Scene"],["text","Text"],["pen","Pen"],["fx","Finish"]].map(([k,n])=>`<button data-t="${k}" role="tab" aria-selected="false" aria-pressed="false">${IC[k]}<span>${n}</span></button>`).join("")}</nav>
   <div class="edsheet" id="edDoneSheet" role="dialog" aria-modal="true" aria-label="Finished card" hidden><div class="edsc"><button id="edZoom" aria-label="Zoom the card in or out" aria-pressed="false"><img id="edOut" alt="Your finished card"></button>
     <button class="edbtn main" id="edSave">Save image</button>
     <button class="edbtn ghost" id="edBack">Keep editing</button>
+    <div id="edGift" hidden>
+      <label><input type="checkbox" id="edGiftOn" aria-describedby="edGiftHint"><span>Include a link to play with this hamster</span></label>
+      <p id="edGiftHint">They can play without the app. The link contains no names or photos.</p>
+      <button type="button" id="edGiftCopy" hidden>Copy just the link</button>
+      <p id="edGiftState" role="status"></p>
+      <input id="edGiftURL" readonly type="text" dir="ltr" aria-label="Link to play" hidden>
+    </div>
     <button class="edbtn" id="edShare">${IC.share}Share</button>
     <p class="ednote">Everything below is about posting to the public Community gallery</p><p class="edmsg" id="edMsg" role="status"></p><label class="edth" id="edThL" hidden><input type="checkbox" id="edTh"><span></span></label>
     <label class="edown"><span>Name to post under (optional, blank means “Anonymous”)</span><input type="text" id="edPU" maxlength="8" placeholder="Leave blank to stay anonymous" autocomplete="off"></label>
@@ -294,33 +391,55 @@ function build(){
     <button class="edbtn app" id="edApp">${IC.app}Live with this hamster in the app</button>
     <p class="ednote">The name, type, build and hidden poses carry over to the app. Outfits, backgrounds, colors and text on the card don’t change the hamster in the app.</p>
     </div></div>
-  <div class="edte" id="edTE" hidden><div class="edtec"><div class="edtel"><textarea id="edTA" rows="2" maxlength="80" aria-label="Text on the card" placeholder="Type here"></textarea><button class="edgo" id="edTEok">Done</button></div><div class="edrow" id="edTF"></div><div class="edrow" id="edTC"></div><label class="edsl">Size<input type="range" id="edTS" min="24" max="300"></label></div></div>
+  <div class="edte" id="edTE" role="dialog" aria-modal="true" aria-label="Edit text" hidden><div class="edtec">
+    <div class="edtel"><button type="button" class="ib" id="edTEcancel" aria-label="Cancel">${IC.close}</button><textarea dir="auto" id="edTA" rows="2" maxlength="80" aria-label="Text on the card" placeholder="Type here"></textarea><button class="edgo" id="edTEok">Done</button></div>
+    <details><summary>Font, color and size</summary><div class="edrow" id="edTF"></div><div class="edrow" id="edTC"></div><label class="edsl">Size<input type="range" id="edTS" min="24" max="300"></label></details>
+  </div></div>
   <input type="file" accept="image/*" id="edFile" hidden>`;
   document.body.appendChild(root);
   cv=$("#edC"); ctx=cv.getContext("2d"); ov=$("#edO"); octx=ov.getContext("2d"); stageEl=$("#edStage");
   cv.addEventListener("pointerdown",onDown); cv.addEventListener("pointermove",onMove); ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,onUp));
-  root.addEventListener("pointerdown",e=>{e.stopPropagation();if(!e.target.closest("#edPrep,#edDone"))stopPreparing()}); root.addEventListener("wheel",e=>{ const L=selL(); if(!L) return; e.preventDefault(); gest={size0:L.size,w0:L.w||.5}; scaleL(L,e.deltaY<0?1.06:.94); gest=null; draw(); clearTimeout(root._w); root._w=setTimeout(commit,300); },{passive:false});
+  root.addEventListener("pointerdown",e=>{e.stopPropagation();if(!e.target.closest("#edPrep,#edDone"))stopPreparing()}); root.addEventListener("wheel",e=>{ if(!e.target.closest("#edStage")||photoWork||root.querySelector(".edask"))return; const L=selL(); if(!L) return; e.preventDefault(); gest={size0:L.size,w0:L.w||.5}; scaleL(L,e.deltaY<0?1.06:.94); gest=null; draw(); clearTimeout(root._w); root._w=setTimeout(commit,300); },{passive:false});
   $("#edRetry").onclick=save;
   $("#edRetryArt").onclick=()=>{ $("#edDone").focus({preventScroll:true}); finish(); };
   $("#edX").onclick=async()=>{
     stopPreparing();
     if(draftFailed){ if(!await edAsk("Unsaved changes will be lost. You can save the image from “Done” first.","Close without saving"))return; ED.close();return; }
-     const ss=ED._sess; if(ss&&ss.edits&&!ss.done){ const ok=await edAsk("Finish your card?\n(Your draft is kept even if you close)","Finish"); if(ok){ finish(); return; } ED.track&&ED.track("card_exit"); } ED.close(); }; $("#edZ").onclick=()=>{ const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); S=s; sel=null; tool="ham"; penOn=false; commit(); refresh(); toast("Started over. The left arrow brings back what you had"); }; $("#edU").onclick=undo; $("#edR").onclick=redo; $("#edDone").onclick=finish; $("#edBack").onclick=()=>{ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; $("#edDone").focus(); };
+     const ss=ED._sess; if(ss&&ss.edits&&!ss.done){ const ok=await edAsk("Finish your card?\n(Your draft is kept even if you close)","Finish"); if(ok===null)return; if(ok){ finish(); return; } ED.track&&ED.track("card_exit"); } ED.close(); }; $("#edZ").onclick=async()=>{
+       stopPreparing();
+       if(changedDraft()&&!await edAsk("Replace this draft with a new card of your current hamster?","Replace"))return;
+       if(root.hidden)return;
+       root.querySelector(".eddraft")?.remove();
+       const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); S=s; sel=null; tool="ham"; penOn=false; untouched=snapshot(); commit(); refresh(); toast("Started over. The left arrow brings back what you had"); }; $("#edU").onclick=undo; $("#edR").onclick=redo; $("#edDone").onclick=finish; $("#edBack").onclick=()=>{ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; $("#edDone").focus(); };
   $("#edTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ tool=b.dataset.t; penOn=tool==="pen"; if(penOn) sel=null; if(tool==="ham"&&!(selL()&&/ham|photo|snap/.test(selL().type))){ const h=[...S.layers].reverse().find(l=>l.type==="ham"||l.type==="photo"||l.type==="snap"); if(h) sel=h.id; } panel(); draw(); });
   $("#edFile").onchange=onFile;
-  $("#edTabs").addEventListener("keydown",e=>{ if(!/^Arrow(Left|Right)$/.test(e.key)) return; const bs=[...$("#edTabs").querySelectorAll("button")], i=bs.indexOf(document.activeElement); if(i<0) return; e.preventDefault(); const n=bs[(i+(e.key==="ArrowLeft"?-1:1)+bs.length)%bs.length]; n.click(); n.focus(); });
-  addEventListener("resize",fit); addEventListener("keydown",e=>{ if(!root||root.hidden) return;
-    if(e.key==="Escape"){ const ask=root.querySelector(".edask"); if(ask) return; if(!$("#edTE").hidden){ $("#edTEok").click(); e.preventDefault(); return; } if(!$("#edDoneSheet").hidden){ if(document.querySelector(".ask"))return; $("#edBack").click(); e.preventDefault(); return; } e.preventDefault(); $("#edX").click(); return; }
-    if(!$("#edDoneSheet").hidden&&e.key!=="Tab")return; if(document.querySelector(".ask"))return; if(e.key==="Tab"){ const L=[...root.querySelectorAll('button,input,textarea,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null&&!x.closest("[hidden]")); const top=[root.querySelector(".edask"),$("#edDoneSheet").hidden?null:$("#edDoneSheet"),$("#edTE").hidden?null:$("#edTE")].find(Boolean); const scope=top?L.filter(x=>top.contains(x)):L; if(scope.length){ const i=scope.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); scope[scope.length-1].focus(); } else if(!e.shiftKey&&(i===-1||i===scope.length-1)){ e.preventDefault(); scope[0].focus(); } } } if((e.key==="Delete"||e.key==="Backspace")&&sel&&document.activeElement===document.body){ delSel(); } if((e.metaKey||e.ctrlKey)&&e.key==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); } });
+  $("#edTabs").addEventListener("keydown",e=>{ if(!/^Arrow(Left|Right)$/.test(e.key)) return; const bs=[...$("#edTabs").querySelectorAll("button")], i=bs.indexOf(document.activeElement); if(i<0) return; e.preventDefault(); const n=bs[(i+((e.key==="ArrowLeft")!==(getComputedStyle(root).direction==="rtl")?-1:1)+bs.length)%bs.length]; n.click(); n.focus(); });
+  addEventListener("resize",fit); addEventListener("keydown",e=>{ if(!root||root.hidden||e.isComposing||e.keyCode===229) return;
+    if(photoWork){
+      if(e.key==="Escape"){e.preventDefault();photoWork.cancel()}
+      else if(e.key==="Tab"){e.preventDefault();photoWork.stop.focus()}
+      return;
+    }
+    const ask=root.querySelector(".edask");
+    if(!$("#edTE").hidden&&e.key!=="Tab"){
+      if(e.key==="Escape"){e.preventDefault();$("#edTE").dismiss?.()}
+      return;
+    }
+    if(ask&&e.key!=="Tab"){
+      if(e.key==="Escape"){e.preventDefault();ask.dismiss();}
+      return;
+    }
+    if(e.key==="Escape"){ if(!$("#edDoneSheet").hidden){ if(document.querySelector(".ask"))return; $("#edBack").click(); e.preventDefault(); return; } e.preventDefault(); $("#edX").click(); return; }
+    if(!$("#edDoneSheet").hidden&&e.key!=="Tab")return; if(document.querySelector(".ask"))return; if(e.key==="Tab"){ const L=[...root.querySelectorAll('button,input,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent!==null&&!x.closest("[hidden],[inert]")); const top=[root.querySelector(".edask"),$("#edDoneSheet").hidden?null:$("#edDoneSheet"),$("#edTE").hidden?null:$("#edTE")].find(Boolean); const scope=top?L.filter(x=>top.contains(x)):L; if(scope.length){ const i=scope.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); scope[scope.length-1].focus(); } else if(!e.shiftKey&&(i===-1||i===scope.length-1)){ e.preventDefault(); scope[0].focus(); } } } if((e.key==="Delete"||e.key==="Backspace")&&sel&&document.activeElement===document.body){ delSel(); } if((e.metaKey||e.ctrlKey)&&e.key==="z"&&!e.target.closest?.("input,textarea")){ e.preventDefault(); e.shiftKey?redo():undo(); } });
 }
-function fit(){ if(!root||root.hidden) return; const r=stageEl.getBoundingClientRect(); const ar=W()/H(); let w=r.width-24, h=w/ar; if(h>r.height-16){ h=r.height-16; w=h*ar; } const wr=$("#edWrap"); wr.style.width=w+"px"; wr.style.height=h+"px";
+function fit(){ if(!root||root.hidden) return; const r=stageEl.getBoundingClientRect(); const ar=W()/H(); let w=Math.max(1,r.width-24), h=w/ar; if(h>r.height-16){ h=Math.max(1,r.height-16); w=h*ar; } const wr=$("#edWrap"); wr.style.width=w+"px"; wr.style.height=h+"px";
   const dpr=Math.min(2,devicePixelRatio||1); cv.width=W(); cv.height=H(); ov.width=Math.round((w+44)*dpr); ov.height=Math.round((h+44)*dpr); ov._d=dpr; draw(); }
 function updBtns(){ $("#edU").disabled=hist.length<2; $("#edR").disabled=!fut.length; }
 function refresh(){ panel(); fit(); updBtns(); }
 const chips=(arr,cur,attr)=>arr.map(([v,n])=>`<button class="chp" role="radio" data-${attr}="${v}" aria-checked="${cur===v}" aria-pressed="${cur===v}">${n}</button>`).join("");
 function panel(){ const p=$("#edPanel"); $("#edTabs").querySelectorAll("button").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.t===tool)); b.setAttribute("aria-selected",String(b.dataset.t===tool)); b.tabIndex=b.dataset.t===tool?0:-1; });
   const L=selL(); selBar(L);
-  if(tool==="tpl") p.innerHTML=`<div class="edrow">${TPLS.map((t,i)=>`<button class="tplb" data-tp="${i}" aria-pressed="${S.tpl===i}"><b>${t.n}</b><small>${t.d}</small></button>`).join("")}</div><div class="edrow">${chips(RATIOS.map(r=>[r[0],r[0]]),S.ratio,"ra")}</div>`;
+  if(tool==="tpl") p.innerHTML=`${quickRow()}<div class="edrow">${TPLS.map((t,i)=>`<button class="tplb" data-tp="${i}" aria-pressed="${S.tpl===i}"><b>${t.n}</b><small>${t.d}</small></button>`).join("")}</div><div class="edrow">${chips(RATIOS.map(r=>[r[0],r[0]]),S.ratio,"ra")}</div>`;
   else if(tool==="ham") p.innerHTML=(L&&(L.type==="ham"||L.type==="photo"||L.type==="snap")?(L.type==="ham"?hamTint(L):photoOpts(L)):`<div class="edcall">${IC.ham}<div><b>Change your hamster’s color and size as you like</b><small>Tap the hamster on the card to change its fur color, vividness, brightness and size</small></div></div>`)+`<button class="edbtn own" id="edOwn">${IC.photo}Add a photo of my own hamster</button>${secRow()}<p class="edlbl">Hamster</p><div class="edrow grid">${HAMS.map((h,i)=>`<button class="thb" data-hm="${i}" aria-label="${h.name}"><img src="${h.src}" alt=""></button>`).join("")}<button class="thb tx" id="edSnap">${IC.snap}<small>This moment</small></button></div>`;
   else if(tool==="item"){ const own=new Set(ED.appOwn?ED.appOwn():[]), mine=ITEMS.map((h,i)=>[h,i]).filter(([h])=>own.has(h.id)), excl=ITEMS.map((h,i)=>[h,i]).filter(([h])=>h.app);
     const btn=([h,i])=>{ const lock=h.app&&!own.has(h.id); return `<button class="thb ${lock?"lock":""}" data-it="${i}" aria-label="${h.name}${lock?" (available once you have it in the app)":""}"><img src="${h.src}" alt="">${lock?`<small>App</small>`:""}</button>`; };
@@ -357,8 +476,20 @@ function selAct(k){ const L=selL(); if(!L) return; const i=S.layers.indexOf(L);
   commit(); draw(); }
 function delSel(){ S.layers=S.layers.filter(l=>l.id!==sel); sel=null; commit(); panel(); draw(); }
 function bindPanel(p){ const on=(q,f)=>p.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
-  on("[data-tp]",b=>{ applyTpl(TPLS[+b.dataset.tp]); });
-  on("[data-ra]",b=>{ const r=RATIOS.find(x=>x[0]===b.dataset.ra); const k=r[2]/S.H; S.layers.forEach(l=>{ if(l.type!=="draw") l.y*=k; }); S.ratio=r[0]; S.W=r[1]; S.H=r[2]; commit(); refresh(); });
+  on("[data-tp],[data-letter]",chooseTemplate);
+  on(".edwords",()=>{
+    const line=S.layers.find(l=>l.type==="text"&&l.greeting);
+    if(line){sel=line.id;editText()}
+  });
+  on("[data-ra]",b=>{ const r=RATIOS.find(x=>x[0]===b.dataset.ra); if(S.ratio===r[0])return;
+    const fresh=!changedDraft(),k=r[2]/S.H;
+    S.ratio=r[0];S.W=r[1];S.H=r[2];
+    S.layers.forEach(l=>{
+      const t=fresh&&letterInfo(l);
+      if(t)placeLetter(S,l,t);else if(l.type!=="draw")l.y*=k;
+    });
+    if(fresh)untouched=snapshot();
+    commit(); refresh(); $('#edPanel [data-ra][aria-checked="true"]')?.focus(); });
   on("[data-hm]",b=>ED.addHam(HAMS[+b.dataset.hm]));
   on("[data-it]",b=>{ const h=ITEMS[+b.dataset.it], own=new Set(ED.appOwn?ED.appOwn():[]); if(h.app&&!own.has(h.id)){ toast(ED.inApp?`Trade for “${h.name}” in the app’s room to use it here`:`Get “${h.name}” in the Oaiko app to use it here`); return; } ED.addItem(h); });
   on("[data-bgi]",b=>{ const x=BGS[+b.dataset.bgi]; S.bg={t:"img",src:x.src}; commit(); draw(); });
@@ -376,9 +507,9 @@ function bindPanel(p){ const on=(q,f)=>p.querySelectorAll(q).forEach(b=>b.onclic
   if(q("#edPw")) q("#edPw").oninput=e=>penW=+e.target.value;
   if(q("#edAddT")) q("#edAddT").onclick=()=>ED.addText();
   if(q("#edAddB")) q("#edAddB").onclick=()=>ED.addText({text:"Squeak?",bubble:"#ffffff",stroke:"",size:72,color:"#3b2a20"});
-  if(q("#edEditT")) q("#edEditT").onclick=editText;
+  if(q("#edEditT")) q("#edEditT").onclick=()=>editText();
   if(q("#edPhoto")) q("#edPhoto").onclick=()=>{ ED._fileFor="bg"; $("#edFile").click(); };
-  if(q("#edSnap")) q("#edSnap").onclick=()=>{ if(ED.snap) ED.snap(u=>{ if(u) add({type:"snap",src:u,w:.62,border:"#ffffff",y:H()*.5}); }); };
+  if(q("#edSnap")) q("#edSnap").onclick=snapLayer;
   p.querySelectorAll("[data-tn]").forEach(r=>{ r.oninput=()=>{ const L=selL(); L.tint=Object.assign({h:0,s:100,b:100},L.tint); L.tint[r.dataset.tn]=+r.value; draw(); }; r.onchange=()=>commit(); });
   if(q("#edCut")) q("#edCut").onclick=()=>cutBg(selL());
   p.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{ const x=(ED.secrets?ED.secrets():[])[+b.dataset.sec]; if(!x) return;
@@ -392,22 +523,185 @@ function bindPanel(p){ const on=(q,f)=>p.querySelectorAll(q).forEach(b=>b.onclic
   on("[data-bd]",b=>{ const L=selL(); if(!L) return; L.border=b.dataset.bd||""; commit(); panel(); draw(); });
   if(q("#edTR")) q("#edTR").onclick=()=>{ selL().tint={h:0,s:100,b:100}; commit(); panel(); draw(); }; }
 function shade(hex){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; r=Math.max(0,r-26); g=Math.max(0,g-26); b=Math.max(0,b-18); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
-function editText(){ const L=selL(); if(!L||L.type!=="text") return; const box=$("#edTE"), ta=$("#edTA"); ta.value=L.text==="Text"?"":L.text; box.hidden=false; root.classList.add("typing"); setTimeout(()=>{ ta.focus({preventScroll:true}); },30);
-  const fill=()=>{ $("#edTF").innerHTML=FONTS.map(([f,n])=>`<button class="chp" data-f="${f}" aria-pressed="${L.font===f}" style="font-family:'${f}'">${n}</button>`).join("");
-    $("#edTC").innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${L.color===c}" aria-label="Text color"></button>`).join("");
-    $("#edTF").querySelectorAll("button").forEach(b=>b.onpointerdown=ev=>{ ev.preventDefault(); L.font=b.dataset.f; fill(); draw(); });
-    $("#edTC").querySelectorAll("button").forEach(b=>b.onpointerdown=ev=>{ ev.preventDefault(); L.color=b.dataset.c; fill(); draw(); }); };
-  fill(); const sz=$("#edTS"); sz.value=Math.round(L.size); sz.oninput=()=>{ L.size=+sz.value; keepIn(L); draw(); };
-  ta.oninput=()=>{ L.text=ta.value.slice(0,80)||" "; keepIn(L); draw(); };
-  const lift=()=>{ const vv=window.visualViewport; if(!vv) return; const gap=Math.max(0,innerHeight-vv.height-vv.offsetTop); box.style.bottom=gap+"px"; };
-  if(window.visualViewport){ visualViewport.addEventListener("resize",lift); visualViewport.addEventListener("scroll",lift); lift(); }
-  $("#edTEok").onclick=()=>{ if(!ta.value.trim()){ S.layers=S.layers.filter(x=>x!==L); sel=null; } box.hidden=true; box.style.bottom="0px"; root.classList.remove("typing"); ta.blur(); if(window.visualViewport){ visualViewport.removeEventListener("resize",lift); visualViewport.removeEventListener("scroll",lift); } commit(); panel(); draw(); }; }
-function onFile(e){ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); const s=Math.min(1,1600/Math.max(im.width,im.height)); c.width=im.width*s; c.height=im.height*s; c.getContext("2d").drawImage(im,0,0,c.width,c.height); const u=c.toDataURL("image/jpeg",.86);
-  if(ED._fileFor==="ham"){ ED._fileFor=null; add({type:"photo",src:u,w:.62,round:.06,border:"#ffffff",y:H()*.52}); toast("Added. Drag with one finger, resize and turn with two"); return; }
-  S.bg={t:"photo",src:u}; commit(); draw(); toast("Your photo is now the background"); }; im.src=rd.result; }; rd.readAsDataURL(f); }
+function editText(fresh=false,previous=null){
+  const L=selL(),box=$("#edTE"),ta=$("#edTA");
+  if(!L||L.type!=="text"||!box.hidden)return;
+  clearTimeout(root._w);
+  stopPreparing();
+  const before={...L},from=document.activeElement,returnWord=from?.matches(".edwords")||L.greeting;
+  const hidden=[...root.children].filter(el=>el!==box&&!el.inert);
+  ta.value=L.text;
+  const line=box.querySelector("details");
+  line.open=(window.visualViewport?.height||innerHeight)>482;
+  box.hidden=false;root.classList.add("typing");
+  hidden.forEach(el=>el.inert=true);
+  const fitInput=()=>{
+    if(box.hidden)return;
+    const vv=window.visualViewport,top=Math.max(0,vv?.offsetTop||0);
+    const visible=Math.min(innerHeight-top,vv?.height||innerHeight);
+    box.style.bottom=Math.max(0,innerHeight-visible-top)+"px";
+    box.style.setProperty("--ed-visible",visible+"px");
+    const height=Math.max(0,visible-box.getBoundingClientRect().height);
+    stageEl.style.top=top+"px";stageEl.style.height=height+"px";
+    stageEl.style.visibility=height<60?"hidden":"";
+    if(height>=60)fit();
+  };
+  let tallBefore=line.open;
+  const lift=()=>{
+    const tall=(window.visualViewport?.height||innerHeight)>482;
+    if(tall!==tallBefore){tallBefore=tall;line.open=tall}
+    ta.rows=tall?3:2;
+    fitInput();
+  };
+  const fonts=$("#edTF"),colors=$("#edTC");
+  fonts.innerHTML=FONTS.map(([f,n])=>`<button class="chp" data-f="${f}" aria-pressed="${L.font===f}" style="font-family:'${f}'">${n}</button>`).join("");
+  colors.innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${L.color===c}" aria-label="Text color"></button>`).join("");
+  for(const row of [fonts,colors]){
+    for(const b of row.querySelectorAll("button")){
+      if(row===colors)b.setAttribute("aria-label",b.getAttribute("aria-label")+" "+b.dataset.c);
+      b.onpointerdown=e=>e.preventDefault();
+      b.onclick=()=>{
+        for(const x of row.querySelectorAll("button"))x.setAttribute("aria-pressed",String(b===x));
+        if(row===fonts)L.font=b.dataset.f;else L.color=b.dataset.c;
+        L.fit=true;keepIn(L);draw();
+      };
+    }
+    row.scrollLeft=0;
+    row.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
+  const sz=$("#edTS");sz.value=Math.round(L.size);
+  sz.oninput=()=>{L.size=+sz.value;L.fit=true;L.wrap=true;keepIn(L);draw()};
+  ta.oninput=()=>{L.fit=true;L.wrap=true;L.text=ta.value||" ";keepIn(L);draw()};
+  line.ontoggle=fitInput;
+  window.addEventListener("resize",lift);
+  window.visualViewport?.addEventListener("resize",lift);
+  window.visualViewport?.addEventListener("scroll",fitInput);
+  function leave(accept){
+    if(box.hidden)return;
+    window.removeEventListener("resize",lift);
+    window.visualViewport?.removeEventListener("resize",lift);
+    window.visualViewport?.removeEventListener("scroll",fitInput);
+    box.hidden=true;box.dismiss=null;line.ontoggle=null;
+    stageEl.style.removeProperty("height");stageEl.style.removeProperty("top");stageEl.style.removeProperty("visibility");
+    root.classList.remove("typing");
+    hidden.forEach(el=>el.inert=false);
+    const empty=!ta.value.trim();
+    if(!accept&&S.layers.includes(L))S.layers[S.layers.indexOf(L)]=before;
+    if((fresh&&!accept)||(accept&&empty)){
+      S.layers=S.layers.filter(x=>x.id!==L.id);
+      sel=fresh?previous:null;
+    }
+    if(accept&&!(empty&&fresh)){
+      if(!empty){L.text=ta.value;keepIn(L)}
+      if(snapshot()!==hist[hist.length-1])commit();
+    }
+    ta.value="";
+    if(returnWord)sel=null;
+    refresh();
+    const back=returnWord&&$(".edwords")||from?.id&&document.getElementById(from.id)||$("#edTabs button[aria-selected=true]");
+    back?.focus({preventScroll:true});
+    requestAnimationFrame(()=>{if(root&&!root.hidden)fit()});
+  }
+  box.dismiss=()=>leave(false);
+  $("#edTEcancel").onclick=box.dismiss;
+  $("#edTEok").onclick=()=>leave(true);
+  lift();
+  ta.focus({preventScroll:true});
+  ta.setSelectionRange(ta.value.length,ta.value.length);
+}
+// 端末の写真を取り込む間は別のカードへ移さない。取り消したあとの応答は使わない。
+let photoWork=null;
+function beginPhoto(ms,button,failure="Couldn’t get the image ready"){
+  if(photoWork||root.hidden||!$("#edDoneSheet").hidden||!$("#edTE").hidden||root.querySelector(".edask"))return null;
+  stopPreparing();
+  const session=ED._sess,draft=S;
+  const w=document.createElement("div"),hidden=[...root.children].filter(x=>!x.inert);
+  w.className="edbusy";
+  w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
+  w.setAttribute("aria-labelledby","edPhotoState");
+  w.innerHTML=`<div><div class="edspin" aria-hidden="true"></div><p id="edPhotoState" role="status">Getting ready…</p><button type="button" class="edbtn">Cancel</button></div>`;
+  const stop=w.querySelector("button");
+  function leave(cancel,notify){
+    if(photoWork!==job)return;
+    photoWork=null;
+    clearTimeout(timer);
+    try{if(cancel)job.abort?.()}catch{}
+    job.abort=null;
+    w.remove();
+    hidden.forEach(x=>x.inert=false);
+    if(!root.hidden&&ED._sess===session){
+      ($(button)||$("#edTabs button[aria-selected=true]"))?.focus({preventScroll:true});
+      if(notify)toast(failure);
+    }
+  }
+  const job=photoWork={
+    active:()=>photoWork===job&&!root.hidden&&ED._sess===session&&draft===S,
+    msg:t=>{if(job.active())w.querySelector("p").textContent=t},
+    fail:()=>leave(true,true),
+    cancel:()=>leave(true,false),
+    done:()=>leave(false,false),
+    stop
+  };
+  const timer=setTimeout(job.fail,ms);
+  stop.onclick=job.cancel;
+  hidden.forEach(x=>x.inert=true);
+  root.appendChild(w);
+  stop.focus({preventScroll:true});
+  return job;
+}
+function snapLayer(){
+  if(!ED.snap)return;
+  const job=beginPhoto(8000,"#edSnap");
+  if(!job)return;
+  try{ED.snap(u=>{
+    if(!job.active())return;
+    if(!u){job.fail();return}
+    add({type:"snap",src:u,w:.62,border:"#ffffff",y:H()*.5});
+    job.done();
+  })}catch{job.fail()}
+}
+function onFile(e){
+  const file=e.target.files?.[0],ham=ED._fileFor==="ham";
+  e.target.value=""; ED._fileFor=null;
+  if(!file)return;
+  const job=beginPhoto(30000,ham?"#edOwn":"#edPhoto");
+  if(!job)return;
+  try{
+    const rd=new FileReader(),im=new Image();
+    job.abort=()=>{im.onload=im.onerror=rd.onload=rd.onerror=null;if(rd.readyState===1)rd.abort()};
+    rd.onerror=im.onerror=job.fail;
+    rd.onload=()=>{if(job.active())im.src=rd.result};
+    im.onload=()=>{
+      if(!job.active())return;
+      try{
+        if(!im.naturalWidth||!im.naturalHeight)throw Error();
+        const c=document.createElement("canvas"),s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+        c.width=Math.max(1,Math.round(im.naturalWidth*s));
+        c.height=Math.max(1,Math.round(im.naturalHeight*s));
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        const u=c.toDataURL("image/jpeg",.86);
+        c.width=c.height=1;
+        if(!u.startsWith("data:image/jpeg;base64,"))throw Error();
+        if(ham){
+          add({type:"photo",src:u,w:.62,round:.06,border:"#ffffff",y:H()*.52});
+          toast("Added. Drag with one finger, resize and turn with two");
+        }else{
+          S.bg={t:"photo",src:u};commit();draw();
+          toast("Your photo is now the background");
+        }
+        job.done();
+      }catch{job.fail()}
+    };
+    rd.readAsDataURL(file);
+  }catch{job.fail()}
+}
 // ---------- AIで背景を消す（スマホの中で処理。写真は外に送らない） ----------
 const CUT_MODEL="d30social/ormbg-ortweb", CUT_REV="b66cbea6744d43dc4177649ec21000d9da71d142";
-let cutW=null;
+let cutW=null,cutUrl=null;
+function releaseCut(){
+  if(cutW){cutW.onmessage=cutW.onerror=null;cutW.terminate();cutW=null}
+  if(cutUrl){URL.revokeObjectURL(cutUrl);cutUrl=null}
+}
 function cutWorker(){ if(cutW) return cutW; const code=`import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';
 env.allowLocalModels=false; let seg=null;
 self.onmessage=async e=>{ try{
@@ -417,28 +711,82 @@ self.onmessage=async e=>{ try{
   const out=await seg(e.data.url); const m=(Array.isArray(out)?out[0]:out).mask;
   self.postMessage({t:'ok',w:m.width,h:m.height,ch:m.channels,data:m.data},[m.data.buffer]);
 }catch(err){ self.postMessage({t:'err',m:String(err&&err.message||err)}); } };`;
-  cutW=new Worker(URL.createObjectURL(new Blob([code],{type:"text/javascript"})),{type:"module"}); return cutW; }
+  cutUrl=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+  try{cutW=new Worker(cutUrl,{type:"module"});return cutW}
+  catch(e){releaseCut();throw e}
+}
 function edAsk(msg,ok){ return new Promise(res=>{ const w=document.createElement("div"); w.className="edask"; w.innerHTML=`<div class="edaskc"><p></p><div class="edaskb"><button class="edbtn ghost" data-v="0">Cancel</button><button class="edbtn main" data-v="1"></button></div></div>`; w.querySelector("p").textContent=msg; w.querySelector('[data-v="1"]').textContent=ok;
-  w.querySelectorAll("button").forEach(b=>b.onclick=()=>{ w.remove(); res(b.dataset.v==="1"); }); root.appendChild(w); }); }
-async function cutBg(L){ if(!L||(L.type!=="photo"&&L.type!=="snap")) return;
-  if(!localStorage.getItem("oaiko_cutok")){ if(!await edAsk("The first time only, this downloads an AI model that removes backgrounds (about 85 MB). Wi-Fi is recommended. Your photo isn’t sent anywhere. Everything happens on this phone.","Download and remove")) return; try{ localStorage.setItem("oaiko_cutok","1"); }catch(e){} }
-  const ov2=document.createElement("div"); ov2.className="edbusy"; ov2.innerHTML=`<div><div class="edspin"></div><p>Getting ready…</p></div>`; root.appendChild(ov2); const msg=t=>ov2.querySelector("p").textContent=t;
-  const src=L.orig||L.src; const W0=cutWorker();
-  const done=r=>{ W0.onmessage=null; ov2.remove(); return r; };
-  const res=await new Promise(rs=>{ const to=setTimeout(()=>rs({t:"err",m:"timeout"}),240000);
-    W0.onmessage=e=>{ const d=e.data; if(d.t==="dl") msg(`Loading the AI… ${Math.round(d.p||0)}%`); else if(d.t==="run") msg("Removing the background…"); else { clearTimeout(to); rs(d); } };
-    W0.onerror=e=>{ clearTimeout(to); rs({t:"err",m:e.message||"worker"}); };
-    W0.postMessage({url:src}); });
-  done();
-  if(res.t!=="ok"){ cutW&&cutW.terminate(); cutW=null; toast("The background couldn’t be removed on this device. Check your connection and try again"); return; }
-  const im=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.src=src; });
+  const before=document.activeElement,hidden=[...root.children].filter(x=>!x.inert);
+  w.setAttribute("role","alertdialog");w.setAttribute("aria-modal","true");
+  w.querySelector("p").id="edAskTitle";w.setAttribute("aria-labelledby","edAskTitle");
+  const finishAsk=v=>{
+    w.remove();hidden.forEach(x=>x.inert=false);
+    if(before?.isConnected)before.focus({preventScroll:true});
+    res(v);
+  };
+  w.dismiss=()=>finishAsk(null);
+  w.querySelectorAll("button").forEach(b=>b.onclick=()=>finishAsk(b.dataset.v==="1"));
+  hidden.forEach(x=>x.inert=true);root.appendChild(w);w.querySelector("button").focus();
+}); }
+async function cutBg(L){
+  if(!L||(L.type!=="photo"&&L.type!=="snap")||photoWork)return;
+  let ok=false;
+  try{ok=!!localStorage.getItem("oaiko_cutok")}catch{}
+  if(!ok){
+    if(!await edAsk("The first time only, this downloads an AI model that removes backgrounds (about 85 MB). Wi-Fi is recommended. Your photo isn’t sent anywhere. Everything happens on this phone.","Download and remove"))return;
+    try{localStorage.setItem("oaiko_cutok","1")}catch{}
+  }
+  if(root.hidden||!S.layers.includes(L))return;
+  const job=beginPhoto(240000,"#edCut","The background couldn’t be removed on this device. Check your connection and try again");
+  if(!job)return;
+  const src=L.orig||L.src;
+  try{
+    const worker=cutWorker();
+    const res=await new Promise(rs=>{
+      job.abort=()=>{
+        worker.onmessage=worker.onerror=null;
+        releaseCut();
+        rs(null);
+      };
+      worker.onmessage=e=>{
+        const d=e.data;
+        if(!d||!job.active())return;
+        if(d.t==="dl")job.msg(`Loading the AI… ${Math.round(d.p||0)}%`);
+        else if(d.t==="run")job.msg("Removing the background…");
+        else rs(d);
+      };
+      worker.onerror=()=>rs(null);
+      worker.postMessage({url:src});
+    });
+    if(!job.active())return;
+    worker.onmessage=worker.onerror=null;
+    if(!res||res.t!=="ok"||!Number.isInteger(res.w)||!Number.isInteger(res.h)||
+      res.w<1||res.h<1||res.w*res.h>4096*4096||![1,2,3,4].includes(res.ch)||
+      res.data?.length!==res.w*res.h*res.ch)throw Error();
+    const im=new Image();
+    im.src=src;
+    await im.decode();
+    if(!job.active())return;
+    const trimmed=trimPhoto(im,res);
+    if(!trimmed){job.done();toast("No hamster was found. Try a photo where the hamster looks bigger");return}
+    const data=trimmed.toDataURL("image/png"),fraction=trimmed.width/im.naturalWidth;
+    if(!data.startsWith("data:image/png;base64,"))throw Error();
+    img(data);
+    if(!await IMG[data].ready)throw Error();
+    if(!job.active()||!S.layers.includes(L))return;
+    Object.assign(L,{orig:src,src:data,cut:true,round:0,border:"",w:Math.min(1,L.w*fraction)});
+    keepIn(L);commit();panel();draw();
+    ED.track&&ED.track("cut");toast("Background removed. You can undo it");
+  }catch{job.fail()}finally{job.done()}
+}
+function trimPhoto(im,res){
   const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const g=c.getContext("2d"); g.drawImage(im,0,0);
   const mc=document.createElement("canvas"); mc.width=res.w; mc.height=res.h; const mg=mc.getContext("2d"), md=mg.createImageData(res.w,res.h);
   // いちばん大きいかたまり（ハム）と、それに近い大きさのものだけ残す（えさ入れなどを消す）
   const N=res.w*res.h, lab=new Int32Array(N), sizes=[0]; let nl=0; const st=[];
   for(let i=0;i<N;i++){ if(lab[i]||res.data[i*res.ch]<100) continue; nl++; let sz=0; st.push(i); lab[i]=nl; while(st.length){ const p=st.pop(); sz++; const x=p%res.w, y=(p/res.w)|0;
       for(const q of [x>0?p-1:-1, x<res.w-1?p+1:-1, y>0?p-res.w:-1, y<res.h-1?p+res.w:-1]){ if(q>=0&&!lab[q]&&res.data[q*res.ch]>=100){ lab[q]=nl; st.push(q); } } } sizes.push(sz); }
-  const big=Math.max(...sizes), keep=new Uint8Array(nl+1); sizes.forEach((s,i)=>{ if(i&&s>=big*.25) keep[i]=1; });
+  const big=sizes.reduce((a,b)=>Math.max(a,b),0), keep=new Uint8Array(nl+1); sizes.forEach((s,i)=>{ if(i&&s>=big*.25) keep[i]=1; });
   // 残すかたまりのまわり（半透明の毛先）は残すため、少し広げて判定
   const near=new Uint8Array(N); for(let i=0;i<N;i++) if(keep[lab[i]]) near[i]=1;
   for(let r=0;r<6;r++){ const n2=near.slice(); for(let i=0;i<N;i++){ if(near[i]) continue; const x=i%res.w; if((x>0&&near[i-1])||(x<res.w-1&&near[i+1])||(i>=res.w&&near[i-res.w])||(i<N-res.w&&near[i+res.w])) n2[i]=1; } near.set(n2); }
@@ -446,14 +794,17 @@ async function cutBg(L){ if(!L||(L.type!=="photo"&&L.type!=="snap")) return;
   g.globalCompositeOperation="destination-in"; g.drawImage(mc,0,0,c.width,c.height);
   // 透明なふちを切りつめる
   const d=g.getImageData(0,0,c.width,c.height).data; let x0=c.width,y0=c.height,x1=0,y1=0; for(let y=0;y<c.height;y+=2) for(let x=0;x<c.width;x+=2){ if(d[(y*c.width+x)*4+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
-  if(x1<=x0){ toast("No hamster was found. Try a photo where the hamster looks bigger"); return; }
-  const t=document.createElement("canvas"); t.width=x1-x0+2; t.height=y1-y0+2; t.getContext("2d").drawImage(c,-x0,-y0);
-  const oldW=L.w, [ow]=layerSize(L); L.orig=src; L.src=t.toDataURL("image/png"); L.cut=true; L.round=0; L.border=""; L.w=Math.min(1,oldW*t.width/im.width);
-  img(L.src); setTimeout(()=>{ keepIn(L); commit(); panel(); draw(); },60); ED.track&&ED.track("cut"); toast("Background removed. You can undo it"); }
+  if(x1<=x0||y1<=y0)return null;
+  const t=document.createElement("canvas");
+  t.width=Math.min(c.width-x0,x1-x0+2);
+  t.height=Math.min(c.height-y0,y1-y0+2);
+  t.getContext("2d").drawImage(c,-x0,-y0);
+  return t;
+}
 function draftBar(){ const b=document.createElement("div"); b.className="eddraft"; b.innerHTML=`<span>This is the draft you made earlier</span><button class="chp" data-d="keep">Continue</button><button class="chp" data-d="new">Start new</button>`;
-  b.querySelector('[data-d="keep"]').onclick=()=>b.remove(); b.querySelector('[data-d="new"]').onclick=async()=>{ if(!await edAsk("Replace this draft with a new card of your current hamster?","Replace"))return; b.remove(); const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); s.tpl=0; S=s; sel=null; commit(); refresh(); };
+  b.querySelector('[data-d="keep"]').onclick=()=>b.remove(); b.querySelector('[data-d="new"]').onclick=async()=>{ if(!await edAsk("Replace this draft with a new card of your current hamster?","Replace"))return; b.remove(); const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); s.tpl=0; S=s; sel=null; untouched=snapshot(); commit(); refresh(); };
   root.insertBefore(b,$("#edStage")); }
-function toast(t){ const el=document.createElement("div"); el.className="edtoast"; el.textContent=t; root.appendChild(el); setTimeout(()=>el.remove(),3600); }
+function toast(t){ const el=document.createElement("div"); el.className="edtoast"; el.setAttribute("role","status"); el.textContent=t; root.appendChild(el); setTimeout(()=>el.remove(),3600); }
 // ---------- テンプレート ----------
 const H0=()=>HAMS[0]||{src:""};
 const hamOf=sp=>HAMS.find(h=>h.sp===sp&&!h.pose)||H0();
@@ -468,9 +819,81 @@ const TPLS=[
 ];
 const nm=()=>(ED.name&&ED.name())||"My hamster";
 function ham(s,o){ const h=ED.curHam?ED.curHam():H0(); const L=Object.assign({id:uid(),type:"ham",src:h.src,w:.62,x:s.W/2,y:s.H*.55,r:0,tint:{h:0,s:100,b:100}},o); if(h.asp&&h.asp>1.45) L.w*=1.45/h.asp; return L; }
-function txt(s,t,o){ return Object.assign({id:uid(),type:"text",text:t,font:"Zen Maru Gothic",size:80,color:"#3b2a20",stroke:"#ffffff",bold:true,x:s.W/2,y:s.H*.2,r:0},o); }
+function txt(s,t,o){ return Object.assign({id:uid(),type:"text",text:t,fit:true,font:"Zen Maru Gothic",size:80,color:"#3b2a20",stroke:"#ffffff",bold:true,x:s.W/2,y:s.H*.2,r:0},o); }
 function itemOn(s,h,it){ const im=img(h.src); const w=h.w*s.W, hh=im?w*im.height/im.width:w; const e=hamEy(h); return {id:uid(),type:"item",src:itemSrc(it,h),x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
-function applyTpl(t){ const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; t.f(s); s.tpl=TPLS.indexOf(t); S=s; sel=null; ED._pen=null; commit(); refresh(); }
+// 宛先や名前を書かなくても伝わる3枚。しぐさと写真を選ぶだけで、公開も送信もしない。
+const letters=[
+  {move:"sip",scene:"cafe",label:"Take a break",text:"Let’s take a break.",pose:"04_eat",crop:[120,152,400,436],eye:.31,w:.54,foot:.81},
+  {move:"hand",scene:"flowers",label:"Thank you",text:"Thanks for being you.",pose:"welcome",crop:[62,78,516,508],eye:.31,w:.60,foot:.85},
+  {move:"nap",scene:"night",label:"Good night",text:"Sleep well. See you tomorrow.",pose:"03_sleep",crop:[128,305,384,288],eye:.50,w:.68,foot:.87}
+];
+const breeds="kinkuma djungarian robo campbell longhair pearl satin normal cream black panda".split(" ");
+function petForLetter(){
+  const sp=ED.curHam?.()?.sp;
+  const b=sp==="app"||ED.inApp?ED.breed?.():sp;
+  return breeds.includes(b)?b:"kinkuma";
+}
+function letterSrc(t,b){
+  if(t.pose==="welcome")return "post/welcome/"+b+".webp";
+  const dir=["kinkuma","pearl","robo"].includes(b)?"/world/v/":"ed/letters/";
+  return dir+b+"/"+t.pose+".webp";
+}
+function letterInfo(L){
+  if(!L||L.type!=="ham"||!breeds.includes(L.pet))return null;
+  return letters.find(t=>t.move===L.move&&letterSrc(t,L.pet)===L.src)||null;
+}
+function shareLetter(){
+  const hamsters=S.layers.filter(l=>l.type==="ham");
+  if(hamsters.length!==1||!S.letter)return null;
+  const h=hamsters[0],t=letterInfo(h);
+  if(!t||S.letter!==t.move||S.bg.t!=="img"||S.bg.src!=="ed/bg_"+t.scene+".jpg")return null;
+  return {breed:h.pet,move:t.move};
+}
+ED.letterURL=gift=>{
+  if(!gift||!breeds.includes(gift.breed)||!letters.some(t=>t.move===gift.move))return "";
+  return "https://oaiko-hamu.com/pause/#1-"+gift.breed+"-"+gift.move;
+};
+function quickRow(){
+  const pet=petForLetter();
+  const words=S.letter&&S.layers.find(l=>l.greeting&&l.type==="text");
+  const edit=words?`<button class="edwords" type="button">${IC.text}<span>Edit text</span></button>`:"";
+  return `<div class="edletters" role="group" aria-label="Cards to send">${letters.map(t=>`<button type="button" data-letter="${t.move}" aria-pressed="${S.letter===t.move}"><span aria-hidden="true" style="background-image:url('ed/bg_${t.scene}_t.jpg')"><img alt="" src="${letterSrc(t,pet)}"></span><b>${t.label}</b></button>`).join("")}</div>${edit}`;
+}
+function placeLetter(s,h,t){
+  h.w=Math.min(t.w,s.H/s.W*(t.foot-.33)*t.crop[2]/t.crop[3]);
+  h.y=s.H*t.foot-h.w*s.W*t.crop[3]/t.crop[2]/2;
+}
+function makeLetter(s,t){
+  const pet=petForLetter(),night=t.move==="nap";
+  const h={id:uid(),type:"ham",move:t.move,pet,src:letterSrc(t,pet),x:s.W/2,r:0,tint:{h:0,s:100,b:100}};
+  placeLetter(s,h,t);
+  s.bg={t:"img",src:"ed/bg_"+t.scene+".jpg"};
+  s.letter=t.move;
+  s.layers=[h,txt(s,t.text,{size:80,y:s.H*(night ? .183 : .16),fit:true,greeting:true,stroke:"",bubble:night?"#25284a":"#fffaf2",color:night?"#fff9dd":"#452b1c"})];
+}
+// 直前の見本に手を加えたときと、端末から復元した下書きだけを保護。選び比べと「もとに戻す」は1回で。
+let untouched=null;
+function changedDraft(){return snapshot()!==untouched}
+async function chooseTemplate(b){
+  if(!b.isConnected||root.querySelector(".edask"))return;
+  const t=b.dataset.letter?letters.find(x=>x.move===b.dataset.letter):TPLS[+b.dataset.tp];
+  if(!t)return;
+  if(changedDraft()){
+    if(!await edAsk("Replace your draft with this design?","Replace")||!b.isConnected||root.hidden)return;
+  }else if(t.move?S.letter===t.move:S.tpl===TPLS.indexOf(t))return;
+  root.querySelector(".eddraft")?.remove();
+  applyTpl(t);
+  const target=t.move?'[data-letter="'+t.move+'"]':'[data-tp="'+S.tpl+'"]';
+  $(target)?.focus({preventScroll:true});
+  $(target)?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function applyTpl(t){
+  const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio;
+  if(t.move)makeLetter(s,t);
+  else{t.f(s);s.tpl=TPLS.indexOf(t);}
+  S=s;sel=null;ED._pen=null;untouched=snapshot();
+  commit();refresh();
+}
 // ---------- 完成 ----------
 function exportCanvas(w){ const c=document.createElement("canvas"); c.width=W(); c.height=H(); const g=c.getContext("2d"); render(g,true);
   if(w&&w!==W()){ const d=document.createElement("canvas"); d.width=w; d.height=Math.round(w*H()/W()); d.getContext("2d").drawImage(c,0,0,d.width,d.height); return d; } return c; }
@@ -542,6 +965,8 @@ async function finish(poster){
   $("#edPU").disabled=$("#edTh").disabled=$("#edBack").disabled=false;
   outPng=png;
   $("#edOut").src=png;
+  $("#edOut").alt=(!poster&&writtenText())||"Your finished card";
+  $("#edZoom").setAttribute("aria-describedby","edOut");
   // 絵がそろい、完成画面を開けるときだけ数える。
   ED.track&&ED.track("card_done");
   if(session){session.done=true;session.finishes=(session.finishes||0)+1}
@@ -552,7 +977,35 @@ async function finish(poster){
   $("#edSave").onclick=()=>ED.saveImage(outPng);
   $("#edPost").hidden=false; $("#edPostNote").textContent=(ph?"Check that the photo shows no faces, name tags, addresses, views from a window or anything else that identifies someone. Photos are checked automatically before posting.":"")+"Posting makes the card image public to anyone. Don’t include real names, addresses or social media IDs. Up to 10 a day.";
   $("#edPU").value=""; $("#edDoneSheet").hidden=false; for(const el of root.children)el.inert=el!==$("#edDoneSheet"); const ea=$("#edApp"); if(ea){ ea.hidden=!!ED.inApp; if(ea.nextElementSibling) ea.nextElementSibling.hidden=!!ED.inApp; } zoom.parentNode.scrollTop=0; zoom.focus({preventScroll:true}); $("#edPost").disabled=false; $("#edPost").lastChild.textContent="Post to the Community gallery";
-  $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="Share"; $("#edShare").onclick=()=>ED.share&&ED.share(outPng,postedId);
+  $("#edShare").classList.remove("pulse"); $("#edShare").lastChild.textContent="Share"; const gift=!poster&&!record?shareLetter():null;
+  const wrap=$("#edGift"),toggle=$("#edGiftOn"),copy=$("#edGiftCopy"),link=$("#edGiftURL"),state=$("#edGiftState");
+  const clearHint=()=>{link.hidden=true;link.value="";state.textContent="";copy.hidden=!toggle.checked};
+  wrap.hidden=!gift;toggle.checked=false;clearHint();
+  toggle.onchange=clearHint;
+  const manual=()=>{
+    if(!gift||!toggle.checked||wrap.hidden||seq!==finishSeq||$("#edDoneSheet").hidden)return;
+    state.textContent="Press and hold the link below to copy it.";
+    link.value=ED.letterURL(gift);link.hidden=false;link.focus();link.select();
+  };
+  copy.onclick=async()=>{
+    const url=gift&&ED.letterURL(gift);
+    if(!url)return;
+    clearHint();
+    try{
+      await navigator.clipboard.writeText(url);
+      if(seq===finishSeq&&!wrap.hidden&&toggle.checked)state.textContent="Link copied";
+    }catch{manual()}
+  };
+  $("#edShare").onclick=async()=>{
+    const detail=gift&&!wrap.hidden&&toggle.checked?gift:null;
+    if(!ED.share)return;
+    const result=await ED.share(outPng,postedId,detail,!!gift&&!postedId);
+    if(result==="manual")manual();
+    else if(result==="save"&&seq===finishSeq&&!wrap.hidden&&!toggle.checked){
+      state.textContent="Save the image, then attach it to a message.";
+      $("#edSave").focus();
+    }
+  };
   const bt=$("#edPost"),check=$("#edCheck"),msg=$("#edMsg");
   // 保存・共有だけでも終了できる。通常の編集からは掲載欄へ移動するだけで、送信はしない。
   $("#edJump")?.remove();
@@ -567,7 +1020,7 @@ async function finish(poster){
   check.hidden=true;
   const busy=on=>{ $("#edBack").disabled=on;check.disabled=on;bt.disabled=on; };
   function success(id){
-    $("#edJump")?.remove();postedId=id;
+    $("#edJump")?.remove();postedId=id;wrap.hidden=true;toggle.checked=false;clearHint();
     try{localStorage.setItem(key,JSON.stringify({id}));}catch(e){}
     check.hidden=true;postedButton(bt,id);msg.textContent="This card is already posted";
     bt.focus();
@@ -608,7 +1061,7 @@ async function finish(poster){
       small.getContext("2d").drawImage(frozen,0,0,small.width,small.height);
       const j=small.toDataURL("image/jpeg",.84);
       const uv=($("#edPU").value||"").trim().slice(0,8), th=!!(ED._th&&ED.theme&&ED.theme());
-      r=await ED.post(j,caption,ph,uv,{anonymous:!!poster||!ED.name?.()||!caption.includes(ED.name()),th,preview:png,begin(){
+      r=await ED.post(j,caption,ph,uv,{anonymous:!!poster||!!S.letter||!ED.name?.()||!caption.includes(ED.name()),th,preview:png,begin(){
         if(seq!==finishSeq||!key)return null;
         const prior=receiptFor(key);
         if(prior?.id||prior?.rid!==record?.rid){record=prior;return null;}
@@ -632,7 +1085,8 @@ async function finish(poster){
   else if(record?.rid)pending();
   else if(!key){bt.disabled=true;msg.textContent="Storage isn’t available, so this can’t be posted. You can still save the image.";}
   $("#edApp").onclick=()=>{ ED.close(); ED.toApp&&ED.toApp(); }; }
-function texts(){ return S.layers.filter(l=>l.type==="text").map(l=>l.text).join(" ").slice(0,60); }
+function writtenText(){return S.layers.filter(l=>l.type==="text").map(l=>l.text).join(" ")}
+function texts(){return writtenText().slice(0,60)}
 // ---------- 開く・閉じる ----------
 function zoomLock(on){ const m=document.querySelector('meta[name="viewport"]'); if(!m) return; if(on){ if(m.dataset.c==null) m.dataset.c=m.content; m.content=m.dataset.c.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g,"")+",maximum-scale=1,user-scalable=no"; } else if(m.dataset.c!=null) m.content=m.dataset.c; }
 const noGest=e=>{ if(root&&!root.hidden) e.preventDefault(); };
@@ -666,10 +1120,10 @@ ED.preview=async (img,local=false)=>{
  $("#edSave").classList.remove("main");
  await finish(canvas)
 };
-ED.open=async(opt={})=>{ if(!root) build(); stopPreparing(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}
+ED.open=async(opt={})=>{ if(!root) build(); photoWork?.cancel(); stopPreparing(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}
   ED._sess={edits:0,done:false};
-  let restored=false; if(!S){ S=load()||null; restored=!!S; if(!S){ S=blank(); TPLS[1].f(S); S.tpl=1; } hist=[snapshot()]; fut=[]; }
-  if(!restored&&hist.length===1&&ED.appWear&&!ED._wearDone){
+  let restored=false; if(!S){ S=load()||null; restored=!!S; if(!S){ S=blank(); TPLS[1].f(S); S.tpl=1; untouched=snapshot(); }else untouched=null; hist=[snapshot()]; fut=[]; }
+  if(!restored&&!changedDraft()&&!S.letter&&hist.length===1&&ED.appWear&&!ED._wearDone){
     const it=ITEMS.find(h=>h.id===ED.appWear),session=ED._sess;
     const draft=S;
     if(it)session.dressing=new Promise(resolve=>setTimeout(()=>{
@@ -688,7 +1142,7 @@ ED.open=async(opt={})=>{ if(!root) build(); stopPreparing(); opener=opt.opener||
   setTimeout(()=>{ if(root.hidden||opening!==ED._sess||!$("#edDoneSheet").hidden||root.contains(document.activeElement))return; const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
   root.querySelector(".eddraft")?.remove(); if(restored||hist.length>1) draftBar();
   tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); loadFonts().then(draw); setTimeout(fit,60); };
-ED.close=()=>{ finishSeq++; stopPreparing(); if(exitPreview){exitPreview();exitPreview=null} if(root){ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
-ED.reset=()=>{ S=null; localStorage.removeItem("oaiko_ed"); };
+ED.close=()=>{ finishSeq++; photoWork?.cancel();releaseCut();stopPreparing(); if(exitPreview){exitPreview();exitPreview=null} if(root){ $("#edTE")?.dismiss?.();root.querySelector(".edask")?.dismiss(); $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
+ED.reset=()=>{ photoWork?.cancel();S=null; localStorage.removeItem("oaiko_ed"); };
 ED._state=()=>S;
 })();

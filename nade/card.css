@@ -98,7 +98,8 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 .thb.sec{position:relative;flex-direction:column}.thb.sec small{position:absolute;left:2px;right:2px;bottom:2px;font-size:9px;line-height:1.2;background:#000a;color:#fff;border-radius:6px;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thb.sec.lock{background:#ffffff10!important;border:1px dashed #ffffff40}.thb.sec.lock b{font-size:22px;opacity:.6}
 
-@keyframes edpl{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}#ed .edbtn.pulse{animation:edpl 1.2s ease-in-out 3}
+/* 文字と押す位置を固定して、外側の光だけを変える */
+@keyframes edpl{0%,100%{box-shadow:0 0 0 2px #ffd6a88c}50%{box-shadow:0 0 0 4px #ffd6a8}}#ed .edbtn.pulse{animation:edpl 1.2s ease-in-out 3}
 @media not ((orientation:landscape) and (max-height:520px)){ #ed .edpanel{height:min(30vh,250px)} }
 
 .edth{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;background:#3a2c22;border:1px solid #e8954c;border-radius:12px;padding:10px 12px;margin:6px 0}.edth input{width:20px;height:20px;accent-color:#e8954c}
@@ -154,3 +155,68 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 #ed #edPrep:not([hidden]){position:absolute;bottom:4px;inset-inline:6px;margin:auto;display:flex;width:fit-content;max-width:calc(100% - 12px);max-height:calc(100% - 4px);overflow:auto;box-sizing:border-box;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;padding:8px 14px;border-radius:17px;background:#49382c;color:#fff;font-size:max(16px,1rem);font-weight:700;line-height:1.4;touch-action:pan-y;text-align:center;overflow-wrap:anywhere;z-index:5}
 #ed #edPrep #edRetryArt{min-width:44px;min-height:44px;height:auto;padding:6px 14px;line-height:1.3;font-size:inherit;white-space:normal;color:#4a321e;background:#fff6e1;flex-shrink:0;max-width:100%}
 #ed #edPrep #edRetryArt:focus-visible{outline:2px solid white;outline-offset:2px}
+
+/* 贈りものは完成形が見える三択。写真も文字もボタンの一部。 */
+#ed .edletters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:2px 2px 7px}
+#ed .edletters button{min-height:48px;border:1px solid #ffffff45;background:#3b312b;display:flex;flex-direction:column;align-items:stretch;border-radius:14px;overflow:hidden;padding:0;color:#fffaf4;min-width:0;line-height:1.35;font-size:15px;font-weight:750;white-space:normal;position:relative}
+#ed .edletters span{display:flex;align-items:flex-end;justify-content:center;height:clamp(44px,7dvh,76px);background-size:cover;background-position:50% 60%;overflow:hidden;width:100%;border-radius:12px 12px 0 0}
+#ed .edletters img{height:124%;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(0 2px 2px #2c170d50);pointer-events:none}
+#ed .edletters [data-letter="hand"] img{height:104%}
+#ed .edletters [data-letter="nap"] img{height:158%}
+#ed .edletters b{display:block;align-content:center;flex:1;padding:5px 1px;word-break:normal;overflow-wrap:anywhere;max-width:100%;text-wrap:balance}
+#ed .edletters button[aria-pressed=true]{color:#351e0f;background:#ffd09d;border-color:#ffd09d;box-shadow:0 0 0 1px #ffd09d}
+#ed .edletters button[aria-pressed=true]:before{content:"";position:absolute;z-index:1;inset-inline-end:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#3b281a}
+#ed .edletters button[aria-pressed=true]:after{content:"";position:absolute;z-index:2;inset-inline-end:11px;top:8px;width:5px;height:9px;border:solid #fff3e1;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#ed .edpanel :is(.tplb,.edletters button,.chp):focus-visible,#ed .edask button:focus-visible{outline:3px solid #fce5cb;outline-offset:-3px;box-shadow:inset 0 0 0 5px #372015}
+#ed .edpanel .tplb{min-height:54px;padding:6px 12px;line-height:1.35;max-width:80%;align-items:flex-start;text-align:start}
+#ed .tplb small,#ed .edhint{font-size:14px;line-height:1.5;opacity:1;color:#e3d7ca}
+#ed .tplb b,#ed .edpanel .chp{font-size:15px}
+#ed .edpanel .chp{min-height:44px}
+#ed .edtabs button{opacity:1;color:#dccfc3}
+#ed .edtabs button[aria-selected="true"]{color:#ffc88d;background:#ffffff0d;border-radius:12px}
+#ed .edaskc{max-height:100%;overflow:auto;touch-action:pan-y}
+#ed .edaskc p{font-size:16px;overflow-wrap:anywhere}
+#ed .edaskb{flex-wrap:wrap}
+#ed .edaskb .edbtn{flex:1 1 118px;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:9px}
+#ed .edaskb .edbtn.main{background:#ffbe83;color:#331d11}
+#ed #edGift{border:1px solid #ffffff30;background:#342a23;border-radius:15px;padding:0 12px 10px;line-height:1.5;font-size:15px}
+#ed #edGift label{display:flex;gap:10px;min-height:46px;padding-block:5px;align-items:center;color:#fff8ef;font-weight:750;font-size:16px}
+#ed #edGift input[type=checkbox]{margin:0;flex:none;accent-color:#ffbe83;width:21px;height:21px}
+#ed #edGift p{margin:0;color:#f4e2d0}
+#ed #edGift #edGiftCopy{margin-top:8px;border-radius:11px;border:1px solid #ffe6c6;background:#ffffff08;font-size:16px;color:#ffe6c6;padding:8px;min-height:44px;width:100%}
+#ed #edGift #edGiftState:not(:empty){margin-top:6px}
+#ed #edGiftURL{width:100%;box-sizing:border-box;border-radius:8px;border:none;font-size:16px;padding:10px;min-height:44px;user-select:text;-webkit-user-select:text;color:#332113;background:#fff8ed}
+#ed #edGift[hidden],#ed #edGift [hidden]{display:none!important}
+@media(max-height:640px){#ed .edletters{padding-bottom:2px}#ed .edletters b{padding:4px 1px}#ed .edpanel{padding-top:5px}}
+@media(min-width:650px){#ed .edletters{max-width:570px;margin-inline:auto}}
+@media(prefers-reduced-motion:reduce){#ed .pulse{animation:none!important}}
+#ed .edwords{border-radius:13px;min-height:44px;margin:1px 2px 5px;width:calc(100% - 4px);display:flex;justify-content:center;gap:8px;align-items:center;color:#ffe5c7;font-size:16px;background:#ffffff0a;border:1px solid #ffffff40;padding:6px}
+#ed .edwords svg{width:18px;height:18px}
+#ed .edwords:focus-visible{outline:2px solid #ffdbb0;outline-offset:-2px}
+#ed .edletters [data-letter="hand"] b{padding-inline:0}
+
+/* キーボードを開いても、原稿と確定・取り消しを常に同じ段に置く。 */
+#ed.typing .edstage{position:absolute;grid-area:auto;inset-inline:0;min-height:0}
+#ed.typing :is(.edtop,.edpanel,.edtabs,.edsel,.eddraft,.edtoast,#edO){visibility:hidden}
+#ed .edtec{max-height:calc(var(--ed-visible,100dvh) - 4px);box-sizing:border-box;min-width:0;gap:4px;padding:9px 10px max(7px,env(safe-area-inset-bottom))}
+#ed .edtel{align-items:center;min-width:0;gap:7px}
+#ed .edtel textarea{min-width:0;margin:0;font-size:17px;line-height:1.42;box-sizing:border-box;min-height:58px;padding:7px 9px;user-select:text;-webkit-user-select:text;border:2px solid transparent;touch-action:pan-y}
+#ed .edtel textarea:focus-visible{border-color:#bf7028;outline:2px solid #fff}
+#ed .edtel button{flex:none;min-width:44px;min-height:44px;margin:0}
+#ed .edtel #edTEok{padding:7px 12px;max-width:35%;white-space:normal;color:#301c10;font-size:16px;font-weight:750}
+#ed .edtec details{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#ed .edtec summary{font-size:15px;line-height:1.4;color:#ffd9b7;min-height:44px;cursor:pointer;padding:11px 4px 9px;box-sizing:border-box}
+#ed .edtec .edrow{padding:5px 6px 6px}
+#ed .edtec :is(.sw,.chp){min-height:44px;min-width:44px;font-size:16px}
+#ed .edtec .edsl{font-size:16px}
+#ed .edtec input{height:44px;min-width:0}
+#ed .edtec :is(button,summary):focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#ed #edGift #edGiftOn:focus-visible{outline:3px solid white;outline-offset:3px}
+
+/* 写真を開く途中でも、手元の下書きに戻れる */
+#ed .edbusy{padding:12px;touch-action:pan-y;background:#130e0cc7}
+#ed .edbusy>div{width:min(100%,340px);max-height:100%;overflow:auto;border-radius:20px;background:#30261f;color:#fff8ed;padding:18px;box-sizing:border-box}
+#ed .edbusy p{font:inherit;font-size:max(16px,1rem);line-height:1.5;overflow-wrap:anywhere}
+#ed .edbusy .edbtn{width:100%;margin-top:14px;color:#321c0d;background:#ffbe83;font-size:max(16px,1rem);min-height:48px;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#ed .edbusy .edbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce),(max-height:300px){#ed .edbusy .edspin{display:none}}
