@@ -428,6 +428,85 @@
 #tabbar button{min-width:0;line-height:1.14;white-space:normal;overflow-wrap:anywhere}#tabbar button svg{flex-shrink:0}#tabbar{direction:ltr}button,dialog,.note,.pill{overflow-wrap:anywhere}button{white-space:normal}#clock{white-space:nowrap}</style><link rel="stylesheet" href="friends.css?v=1227b">
 <link rel="stylesheet" href="pet-entry.css?v=1230">
 <script defer src="pet-entry.js?v=1227"></script>
+<style id="nade-door">
+/* 閉じるボタンだけを上に残す。短い画面でも見本・注意・リンクを同じ順で読める。 */
+#move{padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#move .scard{display:flex;max-width:434px;max-height:100%;padding:0;gap:0;overflow:hidden;font-size:max(16px,1rem);line-height:1.45;text-align:start;scroll-padding:0;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+#move .scard,#move .scard *{box-sizing:border-box;min-width:0;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere}
+#mvScroll{padding:0 clamp(14px,4vw,20px) 6px;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:6px 16px;touch-action:pan-y}
+#mvTop{display:flex;flex:none;align-items:center;justify-content:space-between;padding:4px 8px 4px 18px;gap:4px}
+#move #mvTop #mvKind{font-size:max(15px,.94rem);line-height:1.25;color:#28574e;margin:0}
+#move #mvTop #mvClose{height:44px;width:44px;flex:none;min-height:44px;border-radius:50%;position:relative;background:#f5ebdf;cursor:pointer}
+#move #mvClose:before,#move #mvClose:after{content:"";position:absolute;inset:21px 13px;background:#4f392b;border-radius:3px;transform:rotate(45deg)}
+#move #mvClose:after{transform:rotate(-45deg)}
+#move h2{font-size:max(23px,1.4rem);line-height:1.28;letter-spacing:.01em;margin:2px 0 10px;color:#3b281f;text-wrap:balance}
+#mvName{unicode-bidi:isolate}
+#move #mvTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+#move #mvTabs button{font-size:max(15px,.96rem);min-height:44px;line-height:1.24;border-radius:14px;padding:6px 3px}
+#move #mvTabs button[aria-pressed=true]{background:#23584e;color:white;box-shadow:inset 0 -4px 0 #173c35}
+#move .mvScene{min-height:0;gap:clamp(12px,4vw,18px);padding:9px 1px 12px;text-align:start}
+#move #mvFrame{flex:none;width:42%;max-width:152px;box-shadow:0 3px 11px #60432924;transform:rotate(-3deg);padding:6px 6px 5px;border-radius:5px}
+#move #mvFrame.book{box-shadow:0 3px #e4cba2,0 5px #714734;border-radius:4px 13px 13px 4px;border-inline-start:5px solid #153e37}
+#move #mvFrame b,.mvNote b{font-size:max(15px,.94rem);line-height:1.3}
+#move #mvHeading{font-size:max(16px,1rem);font-weight:600;text-wrap:pretty}
+#move .mvfoot{display:flex;position:static;background:transparent;gap:0;margin:4px 0 0;border-top:1px solid #e3d6c7;padding:0}
+#move #mvChoice,#move .mvfoot>div{padding:4px 0 0;text-align:start;border-radius:0;font-weight:400;min-height:0}
+#move #mvDetails{padding-block:7px 0}
+#move #mvKeep,#move .mvNote,#move #mvGuide{margin:4px 0 8px;text-align:start;font-size:1em}
+#move #mvKeep{background:#f5eddf;color:#503727;font-weight:600}
+#move .mvFine,#move #mvMissing,#move #mvPrice,#move #mvQR p,#move #mvRegion label{font-size:max(15px,.94rem);line-height:1.44;color:#654a37;margin:5px 0}
+#move #mvRegion{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 9px;margin:3px 0 7px}
+#move #mvRegion label{flex:1 1 38%;font-weight:600}
+#move #mvMarket{font:inherit;font-size:max(16px,1rem);max-width:100%;flex:1 1 54%;height:auto;min-height:44px;border-radius:12px;border:1px solid #856d58;background:#fffdf9;padding:7px;color:#3f3027}
+#move #mvStore,#move #mvCopy,#move #mvStay,#move #mvReady button{display:block;text-align:center;font-size:1em;line-height:1.35;width:100%;font-weight:700;min-height:46px;padding:12px 8px;border-radius:15px;cursor:pointer}
+#move #mvStore,#move .plain #mvCopy{background:#f5ebdf;color:#1e564b;text-decoration:underline;text-underline-offset:3px}
+#move #mvCopy{margin:3px auto 6px}
+#move #mvStore.primary,#move #mvCopy{color:white;background:#22584e;text-decoration:none}
+#move #mvStay{color:#60402d;background:transparent;margin:6px 0}
+#move .legal{margin:0;padding:8px 0 4px;border-top:1px solid #eadfd1;gap:2px 12px}
+#move .legal a,#move .legal button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:max(15px,.94rem)!important;color:#68452f!important}
+#move #mvCode{font-size:max(16px,1rem);direction:ltr;white-space:nowrap;color:#2b413b}
+#move #mvQR{text-align:center}
+#move #mvQRc{min-width:184px;background:#fff;padding:12px;image-rendering:pixelated}
+#move .mvNote{padding:14px}
+#move #mvReady .mvNote p:last-child{margin-bottom:0}
+#move #mvReady #mvChoice{margin:0 0 13px}
+#move:lang(ja) :is(p,#mvHeading,b,h2,li){text-wrap:pretty;line-break:strict;word-break:auto-phrase}
+#move:lang(ja) #mvKeep{text-wrap:balance}
+#move #mvTop{padding-inline:16px 8px}
+#move #mvTabs button:active,#move #mvCopy:active,#move #mvStore:active{filter:brightness(.92)}
+#move .mvNote p,#mvSteps{font-size:1em;margin:6px 0 14px}
+#mvSteps{padding-inline-start:1.7em;color:#225449;font-weight:700}
+#mvSteps li{padding-block:2px}
+#move #mvChange{margin:0}
+#move :is(a,button,input,select):focus-visible,#appPill:focus-visible{outline:3px solid #78400c;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+#move [hidden]{display:none!important}
+#app .storePill{display:inline-flex;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 59px);z-index:6;height:44px;align-items:center;padding:0 12px;gap:7px;font:inherit;font-size:max(14px,.92rem);font-weight:700;color:#214e42;border:0;background:#fffdf8f5;border-radius:99px;box-shadow:0 2px 9px #53362128;white-space:nowrap;cursor:pointer}
+#app .storePill:before{content:"";width:.55em;height:.98em;border:1.8px solid currentColor;border-radius:4px;background:linear-gradient(currentColor,currentColor) center bottom 2px/.22em 1px no-repeat}
+#app .storePill[hidden],#app.inapp #appPill,#app:is(.calm,.alshow,.sheetopen,.padopen) #appPill,#app:has(#sndTip.show) #appPill{display:none!important}
+@media(max-width:350px){
+ #move .mvScene{gap:12px}
+ #move #mvFrame{width:40%}
+ #move h2{font-size:max(21px,1.35rem)}
+ #move #mvScroll{padding-inline:12px}
+}
+@media(max-height:440px){
+ #mvTop{padding-block:1px}
+ #app .storePill{display:none}
+}
+@media(prefers-reduced-motion:reduce){#move *,#appPill{transition:none!important;animation:none!important}}
+#app #appPill:not(.storePill){top:calc(env(safe-area-inset-top) + 59px);min-height:44px}
+#app #appPill:not(.storePill):before{display:none}
+/* 残りの案内が消え切ってからだけ、同じ場所をボタンに戻す。 */
+#app:not(.inapp) #sndTip{font-size:max(14px,.92rem);max-width:calc(100% - 24px);box-sizing:border-box;line-height:1.5;overflow-wrap:anywhere}
+#app:not(.inapp) #sndTip:not(.show){transition:none;visibility:hidden}
+#app:not(.inapp):has(#sndTip.show) :is(#nyPill,#hint){visibility:hidden}
+@media(orientation:portrait){
+ /* 予告が2行以上でも、なでなで便をなで始めから同じ位置に置く。 */
+ #app.uib:not(.inapp) #patQuick{top:calc(env(safe-area-inset-top) + 70px + max(59px,var(--tip-size,59px)))}
+}
+@media(prefers-reduced-motion:reduce){#app.uib:not(.inapp) #sndTip.show{transition:none}}
+</style>
 </head>
 <body>
 <noscript><p style="padding:24px;font:16px sans-serif;color:#3b2a20;background:#fbf5ec">Attiva JavaScript per accarezzare il criceto su questa pagina.</p></noscript>
@@ -459,6 +538,7 @@
   <button id="petBtn" class="sronly">Accarezza piano (testa)</button>
   <div id="wearNote">Per le carezze mi tolgo i vestiti.</div>
   <div id="applink"><a id="alGo" href="#"><span id="alT">Domani di nuovo insieme a questo criceto →</span><small>Dai un’occhiata alla stanza e ai fotodiari</small></a><button id="alX" aria-label="Chiudi l’avviso dell’app">×</button></div>
+  <button type="button" hidden id="appPill" class="storePill">iPhone</button>
   <div id="glow"></div>
   <button type="button" hidden id="patQuick"><b>Invia come carezza</b><small>Manda questo ritmo a qualcuno</small></button>
   <div id="hint"><span id="hintMain">Accarezza piano con il dito</span><br><span style="font-size:12px;font-weight:400">Il pelo segue il dito. Carezze sulla testa sì, sulle zampe no.</span></div>
@@ -518,7 +598,7 @@
   </div></div>
   <div id="move" hidden role="dialog" aria-modal="true" aria-label="Continua nell’app"><div class="scard">
     <div id="mvIntro">
-      <p id="mvKind"></p><h2><span id="mvName"></span>e tu, anche domani.</h2>
+      <p id="mvKind"></p><h2>Porta a casa <span id="mvName"></span></h2>
       <div class="mvScene" aria-live="polite">
         <div id="mvFrame"><img id="mvPhoto" alt=""><b id="mvStamp"></b></div>
         <div><b id="mvHeading"></b><p id="mvDesc"></p></div>
@@ -534,8 +614,8 @@
       <input id="mvCode" readonly aria-label="Codice di trasferimento" autocomplete="off">
       <p class="mvFine">C’è anche il nome. Conserva il codice e il QR per uso personale.</p>
       <div id="mvQR" hidden><canvas id="mvQRc" aria-label="Codice QR da scansionare con l’iPhone" role="img"></canvas><p>Inquadralo con la fotocamera dell’iPhone e copia il codice nella pagina che si apre.</p></div>
-      <div class="mvNote"><b>Prima volta nell’app</b><p>All’inizio dell’app, in «Chi scegli?», tocca «Porta qui il criceto conosciuto sul sito» e incolla il codice.</p>
-      <b>Se giochi già</b><p>Incollalo da «Cambia nome». Nome, tipo e corporatura del criceto attuale vengono sostituiti. Note e semi restano.</p></div>
+      <div class="mvNote"><b>Prima volta nell’app</b><p>Nella prima schermata tocca «Dal web».</p>
+      <b>Se giochi già</b><p>Nella schermata iniziale tocca il nome del criceto e segui questi passaggi.</p></div>
       <button id="mvAgain">Copia di nuovo</button><button id="mvBack">Torna all’anteprima</button>
     </div>
     <div class="mvfoot"><button id="mvCopy">Copia il codice di trasferimento</button>
@@ -1990,7 +2070,7 @@ function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.
 // アプリへの引き継ぎ：ひきつぎコード（サーバーなし。中身は名前・種類・からだ・なつき・図鑑だけ）
 function moveCode(){
   if(fromQR()) return HASHCODE;
-  const d={v:1,sp,n:life.name||"",s:+life.body.s.toFixed(2),c:+life.body.c.toFixed(2),b:Math.round(life.bond),p:life.pets||0,sec:[...secSeen]};
+  const d={v:1,sp,n:life.name||"",s:+life.body.s.toFixed(2),c:+life.body.c.toFixed(2),b:Math.round(life.bond),p:life.pets||0,sec:[...secSeen].filter(id=>["doku","doku_game","kagami"].includes(id))};
   const bytes=new TextEncoder().encode(JSON.stringify(d)); let bin=""; bytes.forEach(x=>bin+=String.fromCharCode(x));
   return "OAIKO-"+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
@@ -2003,67 +2083,219 @@ function fromQR(){
   return data.v===1&&okSp(data.sp)&&typeof data.n==="string"?data:null
  }catch{return null}
 }
-function showJourney(){
- const qr=fromQR(),kind=qr?.sp||sp,who=qr?(qr.n.slice(0,32)||"Questo criceto"):NM();
- $("#mvKind").textContent="{0} / Oaiko per iPhone".replace("{0}",()=>(SPECIES.find(x=>x[0]===kind)?.[1]||"Criceto"));
- $("#mvName").textContent=who;
- const found=(qr?Array.isArray(qr.sec)?qr.sec:[]:[...secSeen]).filter(id=>["doku","doku_game","kagami"].includes(id));
- $("#mvKeep").textContent=(qr?(found.length?"Con questo codice puoi trasferire nome, tipo, corporatura e {0} pose nascoste".replace("{0}",()=>new Set(found).size):"Con questo codice puoi trasferire nome, tipo e corporatura"):(found.length?"Trasferimento gratuito: nome, tipo, corporatura e {0} pose nascoste".replace("{0}",()=>new Set(found).size):"Trasferimento gratuito: nome, tipo e corporatura"));
- const pets=Number(qr?qr.p:life.pets)||0;
- const labels=[
- ["Sei di nuovo qui!","Di sera viene a farti festa.",pets>0?"Ora tocca al criceto: verso sera arriva trotterellando dal fondo della stanza fino alla mano che prima gli faceva le carezze.":"Trotterella dal fondo. Tocca il pavimento e camminerà fin lì."],
- ["A pancia in su","Il nostro fotodiario","Ogni nuovo gesto diventa una foto. Scegli fino a 4 delle tue foto preferite, disponile come vuoi e inviale agli amici."],
- ["Il libro di voi due","Un giorno arriva un libro.","Se annoti il meteo del tuo umore per 30 giorni, il criceto ti porta un libro con dentro una lettera."]
- ];
- const tabs=[...$("#mvTabs").children];
- function scene(i){
-  const [stamp,title,line]=labels[i];
-  $("#mvPhoto").src="keepsake/"+(okSp(kind)?kind:"kinkuma")+i+".webp";
-  $("#mvPhoto").alt="{0} nell’app, in anteprima".replace("{0}",()=>who);
-  const frame=$("#mvFrame");
-  frame.classList.toggle("book",i===2);frame.classList.toggle("spread",i===1);
-  frame.querySelectorAll(".mvPair").forEach(img=>img.remove());
-  if(i===1)for(const k of [0,2]){
-   const img=new Image();img.className="mvPair";img.alt="";img.src="keepsake/"+(okSp(kind)?kind:"kinkuma")+k+".webp";frame.insertBefore(img,$("#mvStamp"))
-  }
-  $("#mvStamp").textContent=stamp;$("#mvHeading").textContent=title;$("#mvDesc").textContent=line;
-  tabs.forEach((b,j)=>b.setAttribute("aria-pressed",i===j))
+/*nade-door:start*/
+// 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
+if(!INAPP){
+ const words={"lang":"it","head":"Porta a casa {pet}","room":"Casa","letter":"Foto","book":"Libro","scene1":"Al tramonto il tuo criceto ti vede e corre a salutarti.","scene2":"Conserva le prime pose in foto. Scegline fino a quattro e mandale a chi vuoi.","scene3":"Segna il tuo umore per 30 giorni, anche non consecutivi. Il criceto ti porterà un libro con una lettera.","start":"Inizia gratis, senza registrarti. Acquisti facoltativi.","carry":"Il codice conserva nome, razza e corporatura.","extra":"Pose segrete incluse: {n}.","code":"Copia il codice di trasferimento","copyok":"Codice copiato","copybad":"Tieni premuto il codice per copiarlo","guide":"Apri l’app e incolla il codice.","new":"Nella prima schermata tocca «Dal web».","old":"Nella schermata iniziale tocca il nome del criceto e segui questi passaggi.","warn":"La conferma sostituisce nome, razza e corporatura attuali. I tuoi ricordi e i semi restano.","title":"Oaiko per iPhone","region":"La tua regione dell’App Store","choose":"Scegli una regione","open":"Vedi sull’App Store","fallback":"Non trovi la tua regione? Puoi continuare a giocare qui.","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"questo criceto","href":"https://oaiko-hamu.com/nade/index.it.html","route":["Amicizia","Cambia","Porta qui il criceto conosciuto sul sito"]};
+ const {lang,markets}=words;
+ // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
+ const tip=$("#sndTip"),quick=$("#patQuick");
+ const sizeTip=()=>{
+   const height=Math.ceil(tip.getBoundingClientRect().height);
+   if(height)quick.style.setProperty("--tip-size",height+"px");
+ };
+ sizeTip();
+ if(typeof ResizeObserver==="function")new ResizeObserver(sizeTip).observe(tip);
+ else window.addEventListener("resize",sizeTip);
+ const move=$("#move"),card=move.querySelector(".scard"),intro=$("#mvIntro"),ready=$("#mvReady");
+ const copy=$("#mvCopy"),again=$("#mvAgain"),link=$("#mvStore"),box=$("#mvCode"),status=$("#mvStatus");
+ const close=$("#mvClose"),pill=$("#appPill"),foot=move.querySelector(".mvfoot"),nameEl=$("#mvName");
+ const parts=[...$("#mvTabs").children];
+ const make=(tag,id,text)=>{
+   const n=document.createElement(tag);
+   if(id)n.id=id;
+   if(text)n.textContent=text;
+   return n;
+ };
+ // 「お別れ」ではないことが分かるように、閉じると元のページへ残る両方を用意する。
+ const stay=make("button","mvStay",close.textContent);
+ close.setAttribute("aria-label",close.textContent);
+ close.textContent="";
+ const top=make("div","mvTop"),scroll=make("div","mvScroll");
+ top.append($("#mvKind"),close);
+ const details=make("div","mvDetails"),cost=make("p","mvPrice",words.start);
+ const [sample,limits]=intro.querySelectorAll(".mvFine");
+ sample.remove();
+ details.append($("#mvKeep"),limits);
+ const privateNote=ready.querySelector(".mvFine");
+ const privacy=privateNote.cloneNode(true);
+ details.append(privacy);
+ const heading=intro.querySelector("h2"),[before,after]=words.head.split("{pet}");
+ heading.replaceChildren(before,nameEl,after);
+ nameEl.dir="auto";
+ $("#mvIntro").insertBefore($("#mvTabs"),move.querySelector(".mvScene"));
+ const route=make("ol","mvSteps");
+ for(const label of words.route)route.append(make("li",null,label));
+ const notes=ready.querySelectorAll(".mvNote p");
+ const first=make("div");
+ first.className="mvNote";
+ first.append(notes[0].previousElementSibling,notes[0]);
+ privateNote.after(first);
+ notes[0].textContent=words.new;
+ notes[1].textContent=words.old;
+ notes[1].after(route,make("p","mvChange",words.warn));
+ // 直接購入を開始せず、利用中のストアを選べる。端末の明示的な地域だけを仮選択。
+ const region=make("div","mvRegion"),select=make("select","mvMarket");
+ const label=make("label",null,words.region);
+ label.htmlFor=select.id;
+ select.add(new Option(words.choose,""));
+ let suggested="",names;
+ try{
+   const cc=new Intl.Locale(navigator.language).region;
+   if(markets.includes(cc))suggested=cc;
+ }catch{}
+ try{names=new Intl.DisplayNames([lang],{type:"region"})}catch{}
+ const choices=markets.map(cc=>[cc,names?.of(cc)||cc]);
+ choices.sort((a,b)=>a[1].localeCompare(b[1],lang));
+ for(const [cc,word] of choices)select.add(new Option(word,cc));
+ select.value=suggested;
+ const missing=make("p","mvMissing",words.fallback);
+ select.setAttribute("aria-describedby",missing.id);
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ region.append(label,select);
+ const store=make("div","mvChoice");
+ store.append(cost,region,link,missing);
+ foot.replaceChildren(store,details,copy);
+ scroll.append(intro,ready,foot,stay,move.querySelector(".legal"));
+ card.replaceChildren(top,scroll);
+ card.dir=lang==="ar"?"rtl":"ltr";
+ box.dir="ltr";
+ status.tabIndex=-1;
+ const setMarket=()=>{
+   const cc=markets.includes(select.value)?select.value:"";
+   link.hidden=!cc;
+   missing.hidden=!!cc;
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   else link.removeAttribute("href");
+ };
+ select.onchange=setMarket;
+ setMarket();
+ // 翻訳済みの文の中へ名前をテキストで挿入。空白、大小文字、語順は言語ごとに決める。
+ const scene=(kind,i)=>{
+   const img=$("#mvPhoto"),frame=$("#mvFrame");
+   img.src="keepsake/"+kind+i+".webp";
+   img.alt="";
+   frame.classList.toggle("book",i===2);
+   frame.classList.toggle("spread",i===1);
+   frame.querySelectorAll(".mvPair").forEach(n=>n.remove());
+   if(i===1)for(const k of [0,2]){
+     const pair=new Image();
+     pair.className="mvPair";
+     pair.alt="";
+     pair.src="keepsake/"+kind+k+".webp";
+     frame.insertBefore(pair,$("#mvStamp"));
+   }
+   $("#mvStamp").textContent=SPECIES.find(row=>row[0]===kind)?.[1]||"";
+   $("#mvHeading").textContent=words["scene"+(i+1)];
+   $("#mvDesc").hidden=true;
+   parts.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ };
+ const topOfPage=()=>{
+   card.scrollTop=0;
+   scroll.scrollTop=0;
+ };
+ const clearCode=()=>{
+   box.value="";
+   $("#mvQR").hidden=true;
+   $("#mvQRc").width=1;
+   $("#mvQRc").height=1;
+ };
+ const focus=n=>n.focus({preventScroll:true});
+ function preview(){
+   const qr=fromQR(),kind=qr?.sp||(okSp(sp)?sp:"kinkuma");
+   if(qr&&location.hash==="#m="+HASHCODE){
+     try{history.replaceState(history.state,"",location.pathname+location.search)}catch{}
+   }
+   const named=qr?qr.n:life.name;
+   nameEl.textContent=named?named.slice(0,32):words.unnamed;
+   $("#mvKind").textContent=words.title;
+   const found=new Set((qr?Array.isArray(qr.sec)?qr.sec:[]:[...secSeen])
+     .filter(id=>["doku","doku_game","kagami"].includes(id)));
+   $("#mvKeep").textContent=words.carry+(found.size?" "+words.extra.replace("{n}",String(found.size)):"");
+   const plain=!qr&&!named&&kind==="kinkuma"&&life.body.s===1&&life.body.c===1&&!found.size;
+   // 選んだ子がいる人はコードから。何も決めていない人はそのまま始められる。
+   foot.classList.toggle("plain",plain);
+   cost.hidden=false;
+   if(plain)foot.prepend(store);
+   else foot.append(store);
+   parts.forEach((b,i)=>{
+     b.textContent=[words.room,words.letter,words.book][i];
+     b.onclick=()=>scene(kind,i);
+   });
+   scene(kind,0);
+   clearCode();
+   ready.hidden=true;
+   details.hidden=intro.hidden=copy.hidden=copy.disabled=again.disabled=false;
+   copy.textContent=words.code;
+   link.textContent=words.open;
+   link.classList.toggle("primary",plain);
+   topOfPage();
  }
- tabs.forEach((b,i)=>b.onclick=()=>scene(i));scene(0);
- $("#mvReady").hidden=true;$("#mvIntro").hidden=false;$("#mvQR").hidden=true;
- $("#mvCopy").hidden=false;$("#mvCopy").disabled=false;$("#mvAgain").disabled=false;
- $("#mvCode").value="";$("#mvStore").textContent="Vedi sull’App Store";$("#mvStore").classList.remove("primary");
- $("#mvCopy").textContent=qr?"Copia il codice sull’iPhone":"Copia il codice di trasferimento";
- $("#move").querySelector(".scard").scrollTop=0;
+ $("#applink").onclick=e=>{
+   e.preventDefault();
+   if(!move.hidden)return;
+   track("applink");
+   if(!$("#pad").hidden)closePad();
+   const viaBanner=e.currentTarget===$("#applink")||$("#applink").classList.contains("show");
+   const opener=viaBanner?$("#alGo"):pill.hidden?$("#petBtn"):pill;
+   mvRun++;
+   move.hidden=false;
+   preview();
+   openDlg(move,opener,()=>close.click());
+ };
+ if(!ANDROID&&(!$("#worldTop")||$("#worldTop").hidden)){
+   pill.hidden=false;
+   pill.setAttribute("aria-label",words.title);
+   pill.setAttribute("aria-haspopup","dialog");
+   pill.onclick=$("#applink").onclick;
+ }
+ close.onclick=()=>{
+   mvRun++;
+   move.hidden=true;
+   clearCode();
+   nameEl.textContent="";
+   HASHCODE=null;
+   closeDlg();
+ };
+ stay.onclick=()=>close.click();
+ $("#mvBack").onclick=()=>{mvRun++;preview();focus(parts[0])};
+ move.addEventListener("pointerdown",e=>e.stopPropagation());
+ box.onclick=()=>box.select();
+ again.onclick=copy.onclick=async()=>{
+   if(copy.disabled&&again.disabled)return;
+   const code=moveCode(),run=++mvRun;
+   let ok=false,timer=0,expired=false;
+   copy.disabled=again.disabled=true;
+   try{
+     const limit=new Promise(resolve=>{timer=setTimeout(()=>{expired=true;resolve(false)},2400)});
+     ok=await Promise.race([navigator.clipboard.writeText(code).then(()=>true),limit]);
+   }catch{}finally{clearTimeout(timer)}
+   if(run!==mvRun)return;
+   intro.hidden=details.hidden=copy.hidden=true;
+   again.disabled=ready.hidden=false;
+   box.value=code;
+   if(!ok&&!expired){try{focus(box);box.select();ok=document.execCommand("copy")}catch{}}
+   if(ok)track("handoff",1);
+   status.textContent=ok?words.copyok:words.copybad;
+   $("#mvGuide").textContent=words.guide;
+   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+   if(!ios&&!fromQR()){
+     try{
+       drawQR($("#mvQRc"),words.href+"#m="+code);
+       $("#mvQR").hidden=false;
+     }catch{$("#mvQR").hidden=true}
+   }
+   // コピーの次の画面で、最初の一歩とインストール先を離さない。
+   cost.hidden=true;
+   first.after(store);
+   link.classList.add("primary");
+   topOfPage();
+   if(ok)focus(status);
+   else{focus(box);box.select();box.scrollIntoView({block:"nearest"})}
+ };
 }
-$("#applink").onclick=e=>{
- e.preventDefault();if(INAPP)return;
- track("applink");if(!$("#pad").hidden)closePad();
- mvRun++;$("#move").hidden=false;showJourney();openDlg($("#move"),$("#alGo"),()=>$("#mvClose").click())
-};
-$("#mvClose").onclick=()=>{mvRun++;$("#move").hidden=true;$("#mvCode").value="";closeDlg()};
-$("#mvBack").onclick=()=>{mvRun++;showJourney();$("#mvCopy").focus({preventScroll:true})};
-$("#move").addEventListener("pointerdown",e=>e.stopPropagation());
-$("#mvCode").onclick=()=>$("#mvCode").select();
-$("#mvAgain").onclick=$("#mvCopy").onclick=async()=>{
- const code=moveCode(),run=++mvRun;let ok=false;
- $("#mvCopy").disabled=$("#mvAgain").disabled=true;
- try{await navigator.clipboard.writeText(code);ok=true}catch{}
- if(run!==mvRun)return;
- $("#mvCopy").hidden=true;$("#mvAgain").disabled=false;$("#mvReady").hidden=false;$("#mvIntro").hidden=true;
- const box=$("#mvCode");box.value=code;
- if(!ok){try{box.focus();box.select();ok=document.execCommand("copy")}catch{}}
- if(ok)track("handoff",1);
- $("#mvStatus").textContent=ok?"Copiato":"Tieni premuto il codice per copiarlo";
- $("#mvGuide").textContent=ok?"Apri l’app e incolla il codice.":"La copia non è riuscita: seleziona tutto il codice qui sotto.";
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- if(!ios&&!fromQR()){
-  try{drawQR($("#mvQRc"),"https://oaiko-hamu.com/nade/#m="+code);$("#mvQR").hidden=false}catch{}
- }
- $("#mvStore").textContent="Apri Oaiko sull’App Store";$("#mvStore").classList.add("primary");
- $("#move").querySelector(".scard").scrollTop=0;
- if(ok)$("#mvStore").focus({preventScroll:true});else{box.focus({preventScroll:true});box.select()}
-};
+/*nade-door:end*/
 $("#bS").oninput=e=>{ life.body.s=e.target.value/100; liftStage(); };
 $("#bC").oninput=e=>{ life.body.c=e.target.value/100; liftStage(); };
 $("#bOk").onclick=closeBody;
@@ -2194,7 +2426,7 @@ else if(isDaytime()){ /* 昼はすやすや。2回つつくと起きる */ }
 glOK=initGL(); if(glOK) box.classList.add("gl");
 const okSp=x=>SPECIES.some(y=>y[0]===x);
 // PCのQRから開いたとき：コードをそのまま見せて、コピーできるようにする
-const HASHCODE=(/^#m=(OAIKO-[A-Za-z0-9_-]+)$/.exec(location.hash)||[])[1]||null;
+let HASHCODE=(/^#m=(OAIKO-[A-Za-z0-9_-]+)$/.exec(location.hash)||[])[1]||null;
 const startScene=SCENES.some(([i])=>i!=="room"&&i!=="kagami"&&i===Q.get("scene"))?Q.get("scene"):null;
 const visitSp=location.hash.slice(7);
 const startSp=!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
@@ -2202,7 +2434,7 @@ fetch("v/meta.json").then(r=>r.json()).then(m=>{META=m;}).catch(()=>{}); // 切�
 (()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{
   // 最初の子の準備ができた時だけアプリの読み込み画面を閉じる。個人の記録や計測値は渡さない。
   if(INAPP&&!PRINT_ONLY&&!Q.has("card")&&!Q.has("gal"))toApp({t:"petReady"});
-  const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP&&!ANDROID)setTimeout(()=>{if(fromQR())$("#applink").onclick(new Event("click"));else toast("Codice illeggibile. Ricrealo sul dispositivo di partenza.")},1200); })();
+  const last=!INAPP&&!startScene?store.get("scene",""):""; const sc=startScene||((last&&(last!=="kagami"||secSeen.has("kagami")))?last:null); if(sc && scOk(sc)) setScene(sc); }); tick(); if(HASHCODE&&!INAPP&&!ANDROID)setTimeout(()=>{if(!HASHCODE||DLG)return;if(fromQR())$("#applink").onclick(new Event("click"));else toast("Codice illeggibile. Ricrealo sul dispositivo di partenza.")},1200); })();
 renderSecList();
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t={card:()=>secCur&&secretCard(secCur.x,secCur.img),req:s=>request(s),sleep:()=>{manualSleep=true;app.classList.add("sleeping")},wake:()=>{manualSleep=false;app.classList.remove("sleeping")},sec:()=>{secSeen.clear();goDoku(0)},doku:k=>goDoku(k),unl:id=>unlock(SECRET[id]),seen:()=>[...secSeen],foc:id=>focusables(document.getElementById(id)),graph:t=>graph(t),al:()=>{store.set("alX",0);showAL()},sp:()=>sp,ev:f=>eval("("+f+")")()};
 
