@@ -2086,7 +2086,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"th","head":"พา{pet}กลับบ้าน","room":"ห้อง","letter":"รูป","book":"หนังสือ","scene1":"พอตกเย็น น้องเห็นคุณแล้วก็วิ่งดุ๊กดิ๊กมาต้อนรับ","scene2":"เก็บรูปท่าทางที่เห็นครั้งแรก เลือกส่งให้เพื่อนได้สูงสุด 4 รูป","scene3":"บันทึกอารมณ์ครบ 30 วัน น้องจะหอบหนังสือที่มีจดหมายอยู่ข้างในมาให้ ไม่ต้องบันทึกติดกันก็ได้","start":"เริ่มฟรี ไม่ต้องสมัคร มีการซื้อภายในแอป","carry":"ใช้รหัสย้ายชื่อ สายพันธุ์ และรูปร่างไปด้วยได้","extra":"รวมท่าลับที่เจอแล้ว {n} ท่า","code":"คัดลอกรหัสย้าย","copyok":"คัดลอกรหัสแล้ว","copybad":"แตะรหัสค้างไว้เพื่อคัดลอก","guide":"เปิดแอปแล้ววางรหัส","new":"ในหน้าจอแรก แตะ “พามาจากเว็บ”","old":"แตะชื่อน้องที่หน้าหลักแล้วเลือกตามลำดับ","warn":"เมื่อยืนยัน ชื่อ สายพันธุ์ และรูปร่างเดิมจะเปลี่ยนไป บันทึกและเมล็ดพืชยังอยู่","title":"Oaiko สำหรับ iPhone","region":"ภูมิภาคของ App Store ที่คุณใช้","choose":"เลือกภูมิภาค","open":"ดูใน App Store","fallback":"ไม่พบภูมิภาคของคุณใช่ไหม ยังเล่นที่นี่ต่อได้นะ","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"น้องตัวนี้","href":"https://oaiko-hamu.com/nade/index.th.html","route":["มิตรภาพ","เปลี่ยน","พาน้องที่เจอบนเว็บมาอยู่ด้วย"]};
+ const words={"lang":"th","head":"พา{pet}กลับบ้าน","room":"ห้อง","letter":"รูป","book":"หนังสือ","scene1":"พอตกเย็น น้องเห็นคุณแล้วก็วิ่งดุ๊กดิ๊กมาต้อนรับ","scene2":"เก็บรูปท่าทางที่เห็นครั้งแรก เลือกส่งให้เพื่อนได้สูงสุด 4 รูป","scene3":"บันทึกอารมณ์ครบ 30 วัน น้องจะหอบหนังสือที่มีจดหมายอยู่ข้างในมาให้ ไม่ต้องบันทึกติดกันก็ได้","start":"เริ่มฟรี ไม่ต้องสมัคร มีการซื้อภายในแอป","carry":"ใช้รหัสย้ายชื่อ สายพันธุ์ และรูปร่างไปด้วยได้","extra":"รวมท่าลับที่เจอแล้ว {n} ท่า","code":"คัดลอกรหัสย้าย","copyok":"คัดลอกรหัสแล้ว","copybad":"แตะรหัสค้างไว้เพื่อคัดลอก","guide":"เปิดแอปแล้ววางรหัส","new":"ในหน้าจอแรก แตะ “พามาจากเว็บ”","old":"แตะชื่อน้องที่หน้าหลักแล้วเลือกตามลำดับ","warn":"เมื่อยืนยัน ชื่อ สายพันธุ์ และรูปร่างเดิมจะเปลี่ยนไป บันทึกและเมล็ดพืชยังอยู่","title":"Oaiko สำหรับ iPhone","region":"ภูมิภาคของ App Store ที่คุณใช้","choose":"เลือกภูมิภาค","open":"ดูใน App Store","fallback":"ไม่พบภูมิภาคของคุณใช่ไหม ยังเล่นที่นี่ต่อได้นะ","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"น้องตัวนี้","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB","TH":"th"},"href":"https://oaiko-hamu.com/nade/index.th.html","route":["มิตรภาพ","เปลี่ยน","พาน้องที่เจอบนเว็บมาอยู่ด้วย"]};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2166,7 +2166,8 @@ if(!INAPP){
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
    missing.hidden=!!cc;
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   const tag=words.pages[cc];
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
    else link.removeAttribute("href");
  };
  select.onchange=setMarket;

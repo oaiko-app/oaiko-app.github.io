@@ -2086,7 +2086,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"ja","head":"{pet}と、明日も。","room":"おへや","letter":"写真","book":"本","scene1":"夕方。奥で気づいたハムが、とことこ駆け寄ってきます。","scene2":"初めてのしぐさを写真に。好きな4枚までを、友だちに送れます。","scene3":"気分を30日ぶん残すと、ハムが手紙の入った本を届けます。毎日でなくて大丈夫。","start":"基本無料・登録不要。アプリ内課金あり。","carry":"名前・種類・体つきも一緒に。","extra":"見つけたかくしハムも{n}種、一緒です。","code":"引き継ぎコードをコピー","copyok":"コピーできました","copybad":"長押ししてコードをコピー","guide":"アプリを開き、コードを貼りつけます。","new":"最初に「Webから迎える」を選びます。","old":"ホームのハムの名前から順に選びます。","warn":"決定すると今の子の名前・種類・体つきが変わります。記録と種は残ります。","title":"iPhone版 おあいこ","region":"お使いのApp Storeの地域","choose":"地域を選ぶ","open":"App Storeで見る","fallback":"地域が見つからなくても、ここで遊べます。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"この子","href":"https://oaiko-hamu.com/nade/","route":["なかよし度","変える","ウェブで会った子をつれてくる"]};
+ const words={"lang":"ja","head":"{pet}と、明日も。","room":"おへや","letter":"写真","book":"本","scene1":"夕方。奥で気づいたハムが、とことこ駆け寄ってきます。","scene2":"初めてのしぐさを写真に。好きな4枚までを、友だちに送れます。","scene3":"気分を30日ぶん残すと、ハムが手紙の入った本を届けます。毎日でなくて大丈夫。","start":"基本無料・登録不要。アプリ内課金あり。","carry":"名前・種類・体つきも一緒に。","extra":"見つけたかくしハムも{n}種、一緒です。","code":"引き継ぎコードをコピー","copyok":"コピーできました","copybad":"長押ししてコードをコピー","guide":"アプリを開き、コードを貼りつけます。","new":"最初に「Webから迎える」を選びます。","old":"ホームのハムの名前から順に選びます。","warn":"決定すると今の子の名前・種類・体つきが変わります。記録と種は残ります。","title":"iPhone版 おあいこ","region":"お使いのApp Storeの地域","choose":"地域を選ぶ","open":"App Storeで見る","fallback":"地域が見つからなくても、ここで遊べます。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"この子","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/","route":["なかよし度","変える","ウェブで会った子をつれてくる"]};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2166,7 +2166,8 @@ if(!INAPP){
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
    missing.hidden=!!cc;
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   const tag=words.pages[cc];
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
    else link.removeAttribute("href");
  };
  select.onchange=setMarket;

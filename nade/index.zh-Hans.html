@@ -2086,7 +2086,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"zh-Hans","head":"和{pet}一起回家","room":"小屋","letter":"照片","book":"小书","scene1":"到了傍晚，仓鼠一看到你，就从小屋那头跑来迎接你。","scene2":"第一次见到的新动作会变成照片。最多可以挑四张发给朋友。","scene3":"记下 30 天的心情，仓鼠就会送来一本夹着信的书。不用连续记录。","start":"免费开始，无需注册。提供 App 内购买。","carry":"用迁移码带回名字、品种和体型。","extra":"还包括已发现的 {n} 种隐藏动作。","code":"复制迁移码","copyok":"已复制迁移码","copybad":"长按迁移码即可复制","guide":"打开 App，粘贴迁移码。","new":"在第一个画面点按“从网页版带回”。","old":"在主页点一下仓鼠的名字，再依次选择。","warn":"确认后会替换当前的名字、品种和体型。记录和种子都会保留。","title":"iPhone 版 Oaiko","region":"你的 App Store 地区","choose":"选择地区","open":"在 App Store 中查看","fallback":"找不到你的地区？你仍然可以在这里玩。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"这只仓鼠","href":"https://oaiko-hamu.com/nade/index.zh-Hans.html","route":["亲密度","修改","把网页上遇到的仓鼠接过来"]};
+ const words={"lang":"zh-Hans","head":"和{pet}一起回家","room":"小屋","letter":"照片","book":"小书","scene1":"到了傍晚，仓鼠一看到你，就从小屋那头跑来迎接你。","scene2":"第一次见到的新动作会变成照片。最多可以挑四张发给朋友。","scene3":"记下 30 天的心情，仓鼠就会送来一本夹着信的书。不用连续记录。","start":"免费开始，无需注册。提供 App 内购买。","carry":"用迁移码带回名字、品种和体型。","extra":"还包括已发现的 {n} 种隐藏动作。","code":"复制迁移码","copyok":"已复制迁移码","copybad":"长按迁移码即可复制","guide":"打开 App，粘贴迁移码。","new":"在第一个画面点按“从网页版带回”。","old":"在主页点一下仓鼠的名字，再依次选择。","warn":"确认后会替换当前的名字、品种和体型。记录和种子都会保留。","title":"iPhone 版 Oaiko","region":"你的 App Store 地区","choose":"选择地区","open":"在 App Store 中查看","fallback":"找不到你的地区？你仍然可以在这里玩。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"这只仓鼠","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SG":"zh-Hans-CN","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/index.zh-Hans.html","route":["亲密度","修改","把网页上遇到的仓鼠接过来"]};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2166,7 +2166,8 @@ if(!INAPP){
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
    missing.hidden=!!cc;
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   const tag=words.pages[cc];
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
    else link.removeAttribute("href");
  };
  select.onchange=setMarket;

@@ -2,6 +2,8 @@
 // 画面の言語と購入地域は別。配信を確認したストアだけを表示し、選択は保存・送信しない。
 (()=>{
 const markets='au ca co sg th cl nz ph pe mo my mx hk tw kr jp ar ag in uy ec sv gy gm gt gd cr sl jm ch sc kn vc lc sb dm do tt to na ni pa vu bs pg pw py bb fj bz bo hn fm lr kh gw kw sr nr bt mn il mv bm ky'.toUpperCase().split(' ');
+// 地域を変えずにウェブ掲載で確認した言語へ。未翻訳で日本語の画像が出る場合は英語へ。
+const publicLanguages={"AR":{"en":"en-GB"},"BO":{"en":"en-GB"},"BZ":{"es":"es-MX"},"CA":{"fr":"fr-CA"},"CH":{"en":"en-GB","fr":"fr","it":"it"},"CL":{"en":"en-GB"},"CO":{"en":"en-GB"},"CR":{"en":"en-GB"},"DO":{"en":"en-GB"},"EC":{"en":"en-GB"},"GT":{"en":"en-GB"},"GW":{"fr":"fr"},"GY":{"fr":"fr"},"HK":{"en":"en-GB"},"HN":{"en":"en-GB"},"IL":{"fallback":"en-GB"},"IN":{"fallback":"en-GB","hi":"hi"},"JP":{"en":"en-US"},"KH":{"fr":"fr"},"KR":{"en":"en-GB"},"KW":{"ar":"ar"},"MO":{"en":"en-GB"},"MX":{"en":"en-GB"},"MY":{"fallback":"en-GB"},"NI":{"en":"en-GB"},"PA":{"en":"en-GB"},"PE":{"en":"en-GB"},"PY":{"en":"en-GB"},"SC":{"fr":"fr"},"SG":{"zh-Hans":"zh-Hans-CN"},"SR":{"fallback":"en-GB"},"SV":{"en":"en-GB"},"TH":{"th":"th"},"TT":{"fr":"fr"},"TW":{"en":"en-GB"},"UY":{"es":"es-MX"},"VU":{"fr":"fr"}};
 const messages={
  en:['Oaiko for iPhone','Log a stretch and your hamster stretches with you. Keep a mood journal together, one day at a time.','Your App Store region','Choose a region','View on the App Store','Region not listed? You can still play here.','Play on the web'],
  ko:['iPhone용 Oaiko','기지개를 켰다고 기록하면 햄스터도 따라 해요. 그날의 기분도 함께 일기로 남겨 보세요.','사용 중인 App Store 지역','지역 선택','App Store에서 보기','지역이 목록에 없어도 여기에서 놀 수 있어요.','웹에서 놀기'],
@@ -57,7 +59,11 @@ function render(){
  function update(){
   region=markets.includes(select.value)?select.value:'';
   link.hidden=!region;
-  if(region)link.href='https://apps.apple.com/'+region.toLowerCase()+'/app/id6836835986';
+  if(region){
+   const pages=publicLanguages[region];
+   const locale=pages?.[lang]||pages?.fallback;
+   link.href='https://apps.apple.com/'+region.toLowerCase()+'/app/id6836835986'+(locale?'?l='+locale:'');
+  }
   else link.removeAttribute('href');
  }
  select.onchange=update;

@@ -2086,7 +2086,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"zh-Hant","head":"和{pet}一起回家","room":"小屋","letter":"照片","book":"小書","scene1":"到了傍晚，倉鼠一看到你，就從小屋那頭跑來迎接你。","scene2":"把第一次看到的動作留在照片裡，最多能挑四張寄給朋友。","scene3":"記下 30 天的心情，倉鼠就會捎來一本夾著信的書。不必連續記錄。","start":"免費開始，免註冊。提供 App 內購買。","carry":"用代碼就能帶回名字、品種和體型。","extra":"還有已發現的 {n} 種隱藏動作。","code":"複製移轉代碼","copyok":"已複製代碼","copybad":"長按代碼即可複製","guide":"開啟 App，貼上代碼。","new":"在第一個畫面點選「從網頁版帶回」。","old":"在首頁點一下倉鼠的名字，再依序選擇。","warn":"確認後會取代目前的名字、品種和體型。紀錄和種子都會保留。","title":"iPhone 版 Oaiko","region":"你的 App Store 地區","choose":"選擇地區","open":"在 App Store 查看","fallback":"找不到你的地區嗎？你還是可以在這裡玩。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"這隻倉鼠","href":"https://oaiko-hamu.com/nade/index.zh-Hant.html","route":["親密度","更改","把網頁上遇見的倉鼠帶過來"]};
+ const words={"lang":"zh-Hant","head":"和{pet}一起回家","room":"小屋","letter":"照片","book":"小書","scene1":"到了傍晚，倉鼠一看到你，就從小屋那頭跑來迎接你。","scene2":"把第一次看到的動作留在照片裡，最多能挑四張寄給朋友。","scene3":"記下 30 天的心情，倉鼠就會捎來一本夾著信的書。不必連續記錄。","start":"免費開始，免註冊。提供 App 內購買。","carry":"用代碼就能帶回名字、品種和體型。","extra":"還有已發現的 {n} 種隱藏動作。","code":"複製移轉代碼","copyok":"已複製代碼","copybad":"長按代碼即可複製","guide":"開啟 App，貼上代碼。","new":"在第一個畫面點選「從網頁版帶回」。","old":"在首頁點一下倉鼠的名字，再依序選擇。","warn":"確認後會取代目前的名字、品種和體型。紀錄和種子都會保留。","title":"iPhone 版 Oaiko","region":"你的 App Store 地區","choose":"選擇地區","open":"在 App Store 查看","fallback":"找不到你的地區嗎？你還是可以在這裡玩。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"這隻倉鼠","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/index.zh-Hant.html","route":["親密度","更改","把網頁上遇見的倉鼠帶過來"]};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2166,7 +2166,8 @@ if(!INAPP){
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
    missing.hidden=!!cc;
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   const tag=words.pages[cc];
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
    else link.removeAttribute("href");
  };
  select.onchange=setMarket;

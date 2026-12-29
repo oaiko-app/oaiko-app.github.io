@@ -2086,7 +2086,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"ko","head":"내일도 함께, {pet}","room":"방","letter":"사진","book":"책","scene1":"저녁이 되면 멀리서 나를 알아보고 쪼르르 달려와요.","scene2":"처음 본 몸짓이 사진으로 남아요. 마음에 드는 사진을 네 장까지 골라 친구에게 보내세요.","scene3":"30일치 기분을 기록하면 햄스터가 편지를 넣은 책을 가져와요. 매일 쓰지 않아도 돼요.","start":"가입 없이 무료로 시작해요. 앱 내 구입이 있어요.","carry":"코드로 이름과 품종, 체형을 옮길 수 있어요.","extra":"찾은 숨은 동작 {n}개도 함께 옮겨요.","code":"이전 코드 복사","copyok":"코드를 복사했어요","copybad":"길게 눌러 코드를 복사하세요","guide":"앱을 열고 코드를 붙여 넣으세요.","new":"첫 화면에서 ‘웹에서 데려오기’를 누르세요.","old":"홈에서 햄스터 이름을 누르고 차례대로 선택하세요.","warn":"확정하면 현재 이름과 품종, 체형이 바뀌어요. 기록과 씨앗은 그대로예요.","title":"iPhone용 Oaiko","region":"사용 중인 App Store 지역","choose":"지역 선택","open":"App Store에서 보기","fallback":"지역이 목록에 없어도 여기에서 놀 수 있어요.","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"이 아이","href":"https://oaiko-hamu.com/nade/index.ko.html","route":["친밀도","바꾸기","웹에서 만난 아이 데려오기"]};
+ const words={"lang":"ko","head":"내일도 함께, {pet}","room":"방","letter":"사진","book":"책","scene1":"저녁이 되면 멀리서 나를 알아보고 쪼르르 달려와요.","scene2":"처음 본 몸짓이 사진으로 남아요. 마음에 드는 사진을 네 장까지 골라 친구에게 보내세요.","scene3":"30일치 기분을 기록하면 햄스터가 편지를 넣은 책을 가져와요. 매일 쓰지 않아도 돼요.","start":"가입 없이 무료로 시작해요. 앱 내 구입이 있어요.","carry":"코드로 이름과 품종, 체형을 옮길 수 있어요.","extra":"찾은 숨은 동작 {n}개도 함께 옮겨요.","code":"이전 코드 복사","copyok":"코드를 복사했어요","copybad":"길게 눌러 코드를 복사하세요","guide":"앱을 열고 코드를 붙여 넣으세요.","new":"첫 화면에서 ‘웹에서 데려오기’를 누르세요.","old":"홈에서 햄스터 이름을 누르고 차례대로 선택하세요.","warn":"확정하면 현재 이름과 품종, 체형이 바뀌어요. 기록과 씨앗은 그대로예요.","title":"iPhone용 Oaiko","region":"사용 중인 App Store 지역","choose":"지역 선택","open":"App Store에서 보기","fallback":"지역이 목록에 없어도 여기에서 놀 수 있어요.","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"이 아이","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/index.ko.html","route":["친밀도","바꾸기","웹에서 만난 아이 데려오기"]};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2166,7 +2166,8 @@ if(!INAPP){
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
    missing.hidden=!!cc;
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   const tag=words.pages[cc];
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
    else link.removeAttribute("href");
  };
  select.onchange=setMarket;

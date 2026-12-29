@@ -2086,7 +2086,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"vi","head":"Đón {pet} về nhà","room":"Nhà","letter":"Ảnh","book":"Sách","scene1":"Chiều xuống, vừa thấy bạn là bé chạy ngay ra đón.","scene2":"Lưu ảnh những dáng điệu mới của bé. Chọn tối đa bốn ảnh để gửi bạn bè.","scene3":"Ghi lại cảm xúc trong 30 ngày, bé sẽ mang đến một cuốn sách kèm thư. Không cần ghi liên tục đâu.","start":"Bắt đầu miễn phí, không cần đăng ký. Có mục mua trong ứng dụng.","carry":"Mã giúp chuyển tên, giống và vóc dáng của bé.","extra":"Kèm theo {n} dáng bí mật đã tìm được.","code":"Sao chép mã chuyển","copyok":"Đã sao chép mã","copybad":"Nhấn giữ mã để sao chép","guide":"Mở ứng dụng và dán mã.","new":"Ở màn hình đầu tiên, chạm vào “Từ bản web”.","old":"Ở màn hình chính, chạm vào tên bé rồi làm theo các bước sau.","warn":"Khi xác nhận, tên, giống và vóc dáng hiện tại sẽ thay đổi. Ghi chép và hạt vẫn còn nguyên.","title":"Oaiko cho iPhone","region":"Khu vực App Store của bạn","choose":"Chọn khu vực","open":"Xem trên App Store","fallback":"Không thấy khu vực của bạn? Bạn vẫn có thể chơi ở đây.","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"bé này","href":"https://oaiko-hamu.com/nade/index.vi.html","route":["Tình bạn","Đổi","Đón bé đã gặp trên web về"]};
+ const words={"lang":"vi","head":"Đón {pet} về nhà","room":"Nhà","letter":"Ảnh","book":"Sách","scene1":"Chiều xuống, vừa thấy bạn là bé chạy ngay ra đón.","scene2":"Lưu ảnh những dáng điệu mới của bé. Chọn tối đa bốn ảnh để gửi bạn bè.","scene3":"Ghi lại cảm xúc trong 30 ngày, bé sẽ mang đến một cuốn sách kèm thư. Không cần ghi liên tục đâu.","start":"Bắt đầu miễn phí, không cần đăng ký. Có mục mua trong ứng dụng.","carry":"Mã giúp chuyển tên, giống và vóc dáng của bé.","extra":"Kèm theo {n} dáng bí mật đã tìm được.","code":"Sao chép mã chuyển","copyok":"Đã sao chép mã","copybad":"Nhấn giữ mã để sao chép","guide":"Mở ứng dụng và dán mã.","new":"Ở màn hình đầu tiên, chạm vào “Từ bản web”.","old":"Ở màn hình chính, chạm vào tên bé rồi làm theo các bước sau.","warn":"Khi xác nhận, tên, giống và vóc dáng hiện tại sẽ thay đổi. Ghi chép và hạt vẫn còn nguyên.","title":"Oaiko cho iPhone","region":"Khu vực App Store của bạn","choose":"Chọn khu vực","open":"Xem trên App Store","fallback":"Không thấy khu vực của bạn? Bạn vẫn có thể chơi ở đây.","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"bé này","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/index.vi.html","route":["Tình bạn","Đổi","Đón bé đã gặp trên web về"]};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2166,7 +2166,8 @@ if(!INAPP){
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
    missing.hidden=!!cc;
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986";
+   const tag=words.pages[cc];
+   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
    else link.removeAttribute("href");
  };
  select.onchange=setMarket;
