@@ -497,7 +497,8 @@
 /* 残りの案内が消え切ってからだけ、同じ場所をボタンに戻す。 */
 #app:not(.inapp) #sndTip{font-size:max(14px,.92rem);max-width:calc(100% - 24px);box-sizing:border-box;line-height:1.5;overflow-wrap:anywhere}
 #app:not(.inapp) #sndTip:not(.show){transition:none;visibility:hidden}
-#app:not(.inapp):has(#sndTip.show) :is(#nyPill,#hint){visibility:hidden}
+#app:not(.inapp):has(#sndTip.show) :is(#nyPill,#hint,#worldTop),#app:is(.alshow,.sheetopen,.padopen,.calm) #worldTop{visibility:hidden}
+#worldTop:focus-visible{outline:3px solid #205448;outline-offset:2px}
 @media(orientation:portrait){
  /* 予告が2行以上でも、なでなで便をなで始めから同じ位置に置く。 */
  #app.uib:not(.inapp) #patQuick{top:calc(env(safe-area-inset-top) + 70px + max(59px,var(--tip-size,59px)))}
@@ -539,7 +540,7 @@
   <a hidden id="nyPill" href="/nenga/">ハムの年賀状 ›</a>
   <div id="glow"></div>
   <button type="button" hidden id="patQuick"><b>なでなで便にする</b><small>なでたリズムを友だちに送る</small></button>
-  <a id="worldTop" hidden href="/world/" lang="en" hreflang="en" style="position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 62px);right:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;background:#fffaf1;color:#205448;font-weight:bold;font-size:15px;text-decoration:none">Other languages</a>
+  <a id="worldTop" hidden href="/nade/index.en.html" lang="en" hreflang="en" style="position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 62px);right:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;background:#fffaf1;color:#205448;font-weight:bold;font:700 15px/1.25 system-ui,sans-serif;text-align:center;justify-content:center;max-width:calc(100% - 174px);box-sizing:border-box;overflow-wrap:anywhere;text-decoration:none">English</a>
   <div id="hint"><span id="hintMain">指で、ゆっくりなでてみて</span><br><span style="font-size:12px;font-weight:400">毛なみが指についてくる。頭がすき、足はいや</span></div>
   <button id="close">‹ もどる</button>
   <nav id="tabbar" aria-label="メニュー"><button type="button" data-tb="nade" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.9-2.6L4.4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg>なでる</button><button type="button" data-tb="chg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>かえる</button><button type="button" data-tb="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>カード</button><button type="button" data-tb="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>みんなのハム</button></nav>
@@ -1945,7 +1946,38 @@ function patOpen(){
  const breed=SPECIES.some(([id])=>id===sp)?sp:'kinkuma';
  location.assign('/touch/#draft-'+document.documentElement.lang+'-'+breed+'-'+rhythm);
 }
-$('#neighborsLink').hidden=$('#worldLink').hidden=INAPP;if(INAPP||(navigator.languages||[navigator.language]).some(l=>/^ja/i.test(l)))$('#worldTop').remove();else $('#worldTop').hidden=false;
+$('#neighborsLink').hidden=$('#worldLink').hidden=INAPP;
+// 日本語のURLを受け取った人にも、同じ子をそのままなでられるページを案内する。
+// 表示言語は本人が押したときだけ切り替える。元のURLや引き継ぎコードは渡さない。
+(()=>{
+ const link=$('#worldTop');
+ if(!link)return;
+ if(INAPP){link.remove();return}
+ const languages={en:'English',ko:'한국어','zh-Hant':'繁體中文',es:'Español','pt-BR':'Português',th:'ไทย',
+   fr:'Français',de:'Deutsch',it:'Italiano','zh-Hans':'简体中文',id:'Bahasa Indonesia',vi:'Tiếng Việt',ar:'العربية',hi:'हिन्दी'};
+ function supported(tag){
+   const code=String(tag).toLowerCase().replaceAll('_','-'),base=code.split('-')[0];
+   if(base==='zh'){
+     if(/-hans(?:-|$)/.test(code))return 'zh-Hans';
+     return /-(?:hant|tw|hk|mo)(?:-|$)/.test(code)?'zh-Hant':'zh-Hans';
+   }
+   if(base==='pt')return 'pt-BR';
+   if(base==='in')return 'id';
+   if(base==='ja'||Object.hasOwn(languages,base))return base;
+ }
+ const lang=[navigator.language,...(navigator.languages||[])].map(supported).find(Boolean)||'en';
+ if(lang==='ja'){link.remove();return}
+ const path='/nade/index.'+lang+'.html';
+ link.textContent=languages[lang];
+ link.lang=lang;link.hreflang=lang;link.dir='auto';link.referrerPolicy='no-referrer';
+ link.href=path;
+ link.onclick=()=>{
+   // 保存を許可していないブラウザでも、6種類のいずれかだけを渡せる。
+   const resting=asleep()||manualSleep||app.classList.contains("sleeping");
+   link.href=path+(okSp(sp)?(resting?'#rest-':'#play-')+sp:'');
+ };
+ link.hidden=false;
+})();
 $('#patBody').hidden=!patEnabled;
 $('#patBody').onclick=$('#patQuick').onclick=patOpen;
 function onStroke(s,dt){
@@ -2434,7 +2466,16 @@ const okSp=x=>SPECIES.some(y=>y[0]===x);
 let HASHCODE=(/^#m=(OAIKO-[A-Za-z0-9_-]+)$/.exec(location.hash)||[])[1]||null;
 const startScene=SCENES.some(([i])=>i!=="room"&&i!=="kagami"&&i===Q.get("scene"))?Q.get("scene"):null;
 const visitSp=location.hash.slice(7);
-const startSp=!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
+// 言語だけを替える間は、なでていた子を起こしたり昼寝に戻したりしない。
+// 共有先で別の子と暮らしている人や、アプリ・撮影・引き継ぎの入口を優先する。
+const handoff=!INAPP&&!location.search&&/^#(play|rest)-([a-z]+)$/.exec(location.hash);
+const roomPet=handoff&&okSp(handoff[2])&&store.get("sp",handoff[2])===handoff[2]?handoff[2]:null;
+if(handoff)try{ history.replaceState(history.state,"",location.pathname); }catch{}
+if(roomPet){
+  manualSleep=handoff[1]==="rest";
+  wakeUntil=manualSleep?0:Date.now()+90e3;
+}
+const startSp=roomPet?roomPet:!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
 fetch("v/meta.json").then(r=>r.json()).then(m=>{META=m;}).catch(()=>{}); // 切り替えのタイミング用。読み終わるのを待たずにハムを出す
 (()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{
   // 最初の子の準備ができた時だけアプリの読み込み画面を閉じる。個人の記録や計測値は渡さない。

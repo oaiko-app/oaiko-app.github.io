@@ -2430,7 +2430,16 @@ const okSp=x=>SPECIES.some(y=>y[0]===x);
 let HASHCODE=(/^#m=(OAIKO-[A-Za-z0-9_-]+)$/.exec(location.hash)||[])[1]||null;
 const startScene=SCENES.some(([i])=>i!=="room"&&i!=="kagami"&&i===Q.get("scene"))?Q.get("scene"):null;
 const visitSp=location.hash.slice(7);
-const startSp=!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
+// 言語だけを替える間は、なでていた子を起こしたり昼寝に戻したりしない。
+// 共有先で別の子と暮らしている人や、アプリ・撮影・引き継ぎの入口を優先する。
+const handoff=!INAPP&&!location.search&&/^#(play|rest)-([a-z]+)$/.exec(location.hash);
+const roomPet=handoff&&okSp(handoff[2])&&store.get("sp",handoff[2])===handoff[2]?handoff[2]:null;
+if(handoff)try{ history.replaceState(history.state,"",location.pathname); }catch{}
+if(roomPet){
+  manualSleep=handoff[1]==="rest";
+  wakeUntil=manualSleep?0:Date.now()+90e3;
+}
+const startSp=roomPet?roomPet:!INAPP&&location.hash.startsWith('#visit-')&&okSp(visitSp)&&!store.get('sp','')?visitSp:startScene?"kinkuma":(INAPP && okSp(Q.get("sp")))?Q.get("sp"):(okSp(store.get("sp","kinkuma"))?store.get("sp","kinkuma"):"kinkuma");
 fetch("v/meta.json").then(r=>r.json()).then(m=>{META=m;}).catch(()=>{}); // 切り替えのタイミング用。読み終わるのを待たずにハムを出す
 (()=>{ layout(); Promise.resolve(loadSpecies(startSp)).then(()=>{
   // 最初の子の準備ができた時だけアプリの読み込み画面を閉じる。個人の記録や計測値は渡さない。
