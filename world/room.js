@@ -201,6 +201,7 @@ function translate(){
  }
  $('quickFeedback').textContent=t('wording');
  for(const id of ['neighbors','postbox','wish','feedback'])$(id).textContent=t(id);
+ $('legal').textContent=t('legal');$('legal').href='/legal/'+lang+'/';
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  $('lang').value=lang;
