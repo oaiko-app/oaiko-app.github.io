@@ -7,12 +7,20 @@
     panel.setAttribute('role','tabpanel');
     panel.setAttribute('aria-labelledby',tab.id);
   }
+  // 地域を未選択の人やブラウザで試す人の行き先は変えない。
+  const install=document.getElementById('peekInstall');
+  const base=install.getAttribute('href'),label=install.textContent;
   function choose(i,move){
     tabs.forEach((tab,n)=>{
       tab.tabIndex=i===n?0:-1;
       tab.setAttribute('aria-selected',String(i===n));
       document.getElementById(tab.getAttribute('aria-controls')).hidden=i!==n;
     });
+    if(base==='https://apps.apple.com/jp/app/id6836835986'){
+      const mood=tabs[i].id==='choose-mood';
+      install.href=mood?base+'?ppid=31876f42-795f-41b0-a9a9-eef938fa761c':base;
+      install.textContent=mood?'気分日記をApp Storeで見る':label;
+    }
     if(move)tabs[i].focus({preventScroll:true});
   }
   choose(0,false);nav.hidden=false;

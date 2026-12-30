@@ -2221,8 +2221,13 @@ if(!INAPP){
    link.hidden=!cc;
    missing.hidden=!!cc;
    const tag=words.pages[cc];
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
-   else link.removeAttribute("href");
+   if(!cc){link.removeAttribute("href");return}
+   // この子を連れていく人に、最初にハムの暮らしを見せる。国・言葉は選んだまま。
+   const pet=lang==="en"||(lang==="ja"&&cc==="JP");
+   const url=new URL("https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986");
+   if(pet)url.searchParams.set("ppid","c7337b3a-09ed-4aaf-8b01-5767d5036a34");
+   if(tag)url.searchParams.set("l",tag);
+   link.href=url.href;
  };
  select.onchange=setMarket;
  setMarket();
