@@ -294,6 +294,8 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
   #ed .edactions :is(.edwords,.edmore){padding-inline:3px}
   #ed .edstart .edletters span{height:40px}
   #ed .edstart .edletters b{padding-block:3px}
+  #ed .edstart .edletters:lang(it){grid-template-columns:1fr .88fr 1.22fr}
+  #ed .edstart .edletters:lang(pt-BR){grid-template-columns:1.05fr 1.04fr 1fr}
   #ed .edstart{gap:5px}
 }
 

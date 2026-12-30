@@ -491,7 +491,7 @@ function bindPanel(p){ const on=(q,f)=>p.querySelectorAll(q).forEach(b=>b.onclic
   on("[data-ra]",b=>{ const r=RATIOS.find(x=>x[0]===b.dataset.ra); if(S.ratio===r[0])return;
     const fresh=!changedDraft(),k=r[2]/S.H;
     S.ratio=r[0];S.W=r[1];S.H=r[2];
-    if(fresh&&S.portrait&&ED.inApp)currentPose.f(S);
+    if(fresh&&S.portrait&&hasPortrait())currentPose.f(S);
     else S.layers.forEach(l=>{
       const t=fresh&&letterInfo(l);
       if(t)placeLetter(S,l,t);else if(l.type!=="draw")l.y*=k;
@@ -815,7 +815,7 @@ function draftBar(){ const b=document.createElement("div"); b.className="eddraft
   };
   b.querySelector('[data-d="new"]').onclick=async()=>{
     if(!await edAsk("要覆盖当前草稿，用现在这只仓鼠重新做一张吗？","替换")||root.hidden||!b.isConnected)return;
-    b.remove();tool="tpl";penOn=false;applyTpl(ED.inApp?currentPose:letters[1]);
+    b.remove();tool="tpl";penOn=false;applyTpl(hasPortrait()?currentPose:letters[1]);
     $("#edPanel").scrollTop=0;$("#edPanel .edwords").focus({preventScroll:true});
   };
   root.insertBefore(b,$("#edStage")); }
@@ -830,12 +830,23 @@ const TPLS=[
  {n:"应援扇",d:"名字要醒目",f:s=>{ s.bg={t:"grad",a:"#ffd1e3",b:"#c9b6ff"}; s.layers=[ham(s,{w:.66,y:s.H*.62}),txt(s,nm(),{y:s.H*.2,size:180,font:"RocknRoll One",color:"#ff4f8b",stroke:"#ffffff"}),txt(s,"看这里",{y:s.H*.36,size:70,font:"Hachi Maru Pop",color:"#ffffff",stroke:"#ff4f8b",r:-.12})]; }},
  {n:"拍立得",d:"带名字的纪念照",f:s=>{ s.bg=BGS[0]?{t:"img",src:BGS[0].src}:{t:"grad",a:"#eaf4ff",b:"#cfe6ff"}; s.frame="polaroid"; s.layers=[ham(s,{w:.6,y:s.H*.52}),txt(s,"和{0}在一起".replace("{0}",()=>nm()),{y:s.H*.93,size:58,font:"Yusei Magic",color:"#3b2a20",stroke:""})]; }},
  {n:"杂志封面",d:"标题要醒目",f:s=>{ s.bg=BGS[1]?{t:"img",src:BGS[1].src}:{t:"grad",a:"#d7f2f0",b:"#a9dfd8"}; s.layers=[ham(s,{w:.82,y:s.H*.6}),txt(s,"HAMU",{y:s.H*.11,size:230,font:"Noto Serif JP",color:"#ffffff",stroke:"",shadow:true}),txt(s,"专题：颊囊究竟能塞多少？",{y:s.H*.25,size:52,color:"#ffffff",stroke:"#3b2a20",x:s.W*.34}),txt(s,"{0}的假期".replace("{0}",()=>nm()),{y:s.H*.88,size:72,font:"Kaisei Decol",color:"#ffffff",stroke:"#3b2a20"})]; }},
- {n:"生日",d:"贺卡",f:s=>{ const bg=BGS.find(b=>/party/.test(b.id)); s.bg=bg?{t:"img",src:bg.src}:{t:"grad",a:"#fff7d6",b:"#ffe59a"}; const h=ham(s,{w:.62,y:s.H*.6}); s.layers=[h,txt(s,"Happy Birthday",{y:s.H*.15,size:120,font:"Hachi Maru Pop",color:"#ffffff",stroke:"#e8924a"})]; const hat=ITEMS.find(i=>/party/.test(i.id)); if(hat) s.layers.push(itemOn(s,h,hat)); }},
+ {n:"生日",d:"贺卡",f:s=>{ const bg=BGS.find(b=>/party/.test(b.id)); s.bg=bg?{t:"img",src:bg.src}:{t:"grad",a:"#fff7d6",b:"#ffe59a"}; const h=ham(s,{w:.62,y:s.H*.6}); s.layers=[h,txt(s,"Happy Birthday",{y:s.H*.15,size:120,font:"Hachi Maru Pop",color:"#ffffff",stroke:"#e8924a"})]; const hat=ITEMS.find(i=>/party/.test(i.id)); if(hat&&!(hasPortrait()&&ED.appWear)) s.layers.push(itemOn(s,h,hat)); }},
 ];
 const nm=()=>(ED.name&&ED.name())||"我家仓鼠";
-function ham(s,o){ const h=ED.curHam?ED.curHam():H0(); const L=Object.assign({id:uid(),type:"ham",src:h.src,w:.62,x:s.W/2,y:s.H*.55,r:0,tint:{h:0,s:100,b:100}},o); if(h.asp&&h.asp>1.45) L.w*=1.45/h.asp; return L; }
+// 1.1.2 は着替え込みの1枚を渡す。旧4種で絵のない4着は、本体側でキンクマに置き換わる。
+function hasPortrait(){
+  if(!ED.inApp||ED.curHam?.()?.sp!=="app")return false;
+  return !(["black","normal","panda","cream"].includes(ED.breed?.())&&
+    ["crown","kigurumi","mahou","tuxedo"].includes(ED.appWear));
+}
+function ham(s,o){
+  if(ED.inApp&&!hasPortrait()){
+    const pet=petForLetter(),t=letters[1];
+    return Object.assign({id:uid(),type:"ham",move:t.move,pet,src:letterSrc(t,pet),x:s.W/2,y:s.H*.55,r:0,w:.62,tint:{h:0,s:100,b:100}},o);
+  }
+  const h=ED.curHam?ED.curHam():H0(); const L=Object.assign({id:uid(),type:"ham",src:h.src,w:.62,x:s.W/2,y:s.H*.55,r:0,tint:{h:0,s:100,b:100}},o); if(h.asp&&h.asp>1.45) L.w*=1.45/h.asp; return L; }
 function txt(s,t,o){ return Object.assign({id:uid(),type:"text",text:t,fit:true,font:"Zen Maru Gothic",size:80,color:"#3b2a20",stroke:"#ffffff",bold:true,x:s.W/2,y:s.H*.2,r:0},o); }
-function itemOn(s,h,it,aspect=1){ const im=img(h.src); const w=h.w*s.W, hh=im?w*im.height/im.width:w*aspect; const e=hamEy(h); return {id:uid(),type:"item",src:itemSrc(it,h),x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
+function itemOn(s,h,it){ const im=img(h.src),t=letterInfo(h); const w=h.w*s.W, hh=t?w*t.crop[3]/t.crop[2]:im?w*im.height/im.width:w; const e=hamEy(h); return {id:uid(),type:"item",src:itemSrc(it,h),x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
 // 宛先や名前を書かなくても伝わる3枚。しぐさと写真を選ぶだけで、公開も送信もしない。
 const letters=[
   {move:"sip",scene:"cafe",label:"歇一歇",text:"一起歇会儿吧。",pose:"04_eat",crop:[120,152,400,436],eye:.31,w:.54,foot:.81},
@@ -870,7 +881,7 @@ ED.letterURL=gift=>{
 };
 function templatePanel(){
   // 番号は保存済みの下書きと共通。横に隠さず、名前が入るものは選ぶ前に分かるようにする。
-  const list=ED.inApp?[currentPose,...TPLS]:TPLS;
+  const list=hasPortrait()?[currentPose,...TPLS]:TPLS;
   const all=list.map(t=>{
     const i=t===currentPose?TPLS.length:TPLS.indexOf(t);
     return `<button type="button" class="tplb" data-tp="${i}" aria-pressed="${S.tpl===i}"><b>${t.n}</b><small>${t.d}</small></button>`;
@@ -900,20 +911,19 @@ function makeLetter(s,t){
 }
 // アプリから届いた姿と着替えは、最初から1枚の見本。まだ編集・保存・公開はしていない。
 const currentPose={n:"当前照片",d:"来自小仓鼠的谢意",f:s=>{
-  const pet=ED.curHam?.()||H0(),wear=ED.appWear&&ITEMS.find(it=>it.id===ED.appWear);
+  const pet=ED.curHam();
   const h=ham(s,{}),photo=img(pet.src);
   const aspect=photo?photo.height/photo.width:pet.asp>0?pet.asp:1;
-  h.w=Math.min(.62,(wear ? .425 : .508)*s.H/(s.W*aspect));
+  h.w=Math.min(.62,.508*s.H/(s.W*aspect));
   h.y=s.H*.86-s.W*h.w*aspect/2;
   s.bg={t:"img",src:"ed/bg_flowers.jpg"};
   s.portrait=true;
   s.layers=[h];
-  if(wear)s.layers.push(itemOn(s,h,wear,aspect));
   s.layers.push(txt(s,letters[1].text,{size:80,y:s.H*.16,fit:true,greeting:true,stroke:"",bubble:"#fffaf2",color:"#452b1c"}));
 }};
 function newPreview(){
   const s=blank();
-  if(ED.inApp){currentPose.f(s);s.tpl=TPLS.length}
+  if(hasPortrait()){currentPose.f(s);s.tpl=TPLS.length}
   else makeLetter(s,letters[1]);
   return s;
 }
@@ -923,7 +933,7 @@ function changedDraft(){return snapshot()!==untouched}
 async function chooseTemplate(b){
   if(!b.isConnected||root.querySelector(".edask"))return;
   const i=Number(b.dataset.tp);
-  const t=b.dataset.letter?letters.find(x=>x.move===b.dataset.letter):ED.inApp&&i===TPLS.length?currentPose:TPLS[i];
+  const t=b.dataset.letter?letters.find(x=>x.move===b.dataset.letter):hasPortrait()&&i===TPLS.length?currentPose:TPLS[i];
   if(!t)return;
   if(changedDraft()){
     if(!await edAsk("要用这个设计替换当前草稿吗？","替换")||!b.isConnected||root.hidden)return;
