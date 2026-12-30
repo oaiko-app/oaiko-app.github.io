@@ -371,7 +371,7 @@
   .zkapp{grid-column:1/-1;border:0;border-radius:14px;min-height:46px;background:#3d4470;color:#fff;font:inherit;font-weight:700;font-size:13.5px}
   .sappn{margin:-4px 0 0;font-size:11px;line-height:1.5;color:#8a7262;text-align:center}
   #sApp{border:0;border-radius:14px;min-height:44px;background:#3d4470;color:#fff;font:inherit;font-size:14px;font-weight:700}
-  .nopost :is(#galMake,#thJoin,#tabMk,#mkPost,#mkPost+.note,#edPost,#edPostNote,#mkBtnTop,[data-oaiko-feedback]){display:none!important}
+  .nopost :is(#galMake,#thJoin,#tabMk,#mkPost,#mkPost+.note,#edPost,#edPostNote,#mkBtnTop,#tabbar [data-tb=card],.picPublic,[data-oaiko-feedback]){display:none!important}
   #app.inapp #sApp,#app.inapp #sAppNote,#app.inapp #bMove,#app.inapp #zkOpen,#app.inapp #scenes .note,#app.inapp #scenes .toK{display:none!important}
   .mvwhat{margin:2px 0 4px;padding:8px 10px;background:#f6efe6;border-radius:12px;font-size:12px;text-align:left;line-height:1.7}
 
@@ -696,8 +696,13 @@ let META={}, sp=null, urls={}, cur=va, nxt=vb, state="idle", pending=null, reqId
 // ---------- アプリ（おあいこ）の中で開いたとき ----------
 const Q=new URLSearchParams(location.search);
 const INAPP=Q.get("app")==="1" && window.parent!==window;
-// 13歳未満と分かっているとき、アプリが付ける。書いたものや写真を外へ送る入口を出さない（前に載せたカードの取り下げはできる）
-const NOPOST=INAPP&&Q.get("nopost")==="1"; if(NOPOST) document.documentElement.classList.add("nopost");
+// アプリが付ける目印。# の後ろはサーバーに届かない
+const MARKS=INAPP?location.hash.slice(1).split("&"):[];
+// 13歳未満と分かっているとき、アプリが目印か知らせで伝える。書いたものや写真を外へ送る入口を出さない（前に載せたカードの取り下げはできる）
+let NOPOST=false;
+const stopPosts=()=>{ NOPOST=true; document.documentElement.classList.add("nopost"); };
+if(MARKS.includes("nopost")) stopPosts();
+if(INAPP) addEventListener("message",e=>{ if(e.source===window.parent&&e.data&&e.data.src==="app"&&e.data.t==="nopost") stopPosts(); });
 const ANDROID=/Android/i.test(navigator.userAgent);
 // 回数の計測（個人はわからない集計だけ。1日ごとの合計をサーバーに送る）
 const EVQ=[], EVONCE=new Set();
@@ -2425,7 +2430,7 @@ if(INAPP && Q.get("wear")){ setTimeout(()=>$("#wearNote").classList.add("show"),
 if(location.hash==="#test" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) app.classList.add("test");
 // はじめて来た人には、昼でも少しのあいだ起きて待っている
 // 初回案内からなでる時は、Web訪問後や読み直しでも起きて待つ。いつもの昼寝は変えない。
-const firstPet=INAPP&&location.hash==="#first-pet"&&!PRINT_ONLY&&!Q.has("card")&&!Q.has("gal");
+const firstPet=MARKS.includes("first-pet")&&!PRINT_ONLY&&!Q.has("card")&&!Q.has("gal");
 if(firstPet||!store.get("seen",false)){ wakeUntil=Date.now()+4*60e3; store.set("seen",true); }
 else if(isDaytime()){ /* 昼はすやすや。2回つつくと起きる */ }
 // 会えない日が続くと、なつき度が少しずつ戻る
@@ -2595,6 +2600,7 @@ async function openEd(view){ if(NOPOST) return; track("card_open"); if(!$("#pad"
     if(from==="duo"||from==="find"||from==="photo")track(from+"_confirm");
     if(ph){ try{ const v=await (await fetch(GAL_URL.replace(/\/gal$/,""))).json(); if(!v.v||v.v<"1126c") return {msg:"Publicar cartões com foto ainda está em preparação. Espere mais um pouquinho"}; }catch(e){ return {msg:"Não foi possível conectar"}; } }
     // 確認の取消や写真機能の事前確認では受付を作らない。
+    if(NOPOST) return {msg:"Publicação cancelada"};
     const rid=o.begin();
     if(!rid)return {msg:"Não foi possível verificar o espaço de armazenamento dos rascunhos. Salve a imagem e tente de novo."};
     try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
@@ -2626,7 +2632,7 @@ $("#mkShare").onclick=async()=>{ const c=await drawCard(1080), png=c.toDataURL("
   const a=document.createElement("a"); a.href=png; a.download="oaiko-uchinoko.png"; a.click();
   openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url)); };
 $("#mkPost").onclick=async()=>{ if(NOPOST) return; if(!mk.snap){ mkMsg("Preparando a foto. Espere um pouquinho"); return; }
-  if(!await confirmPost()) return;
+  if(!await confirmPost()||NOPOST) return;
   const bt=$("#mkPost"); bt.disabled=true; bt.textContent="Publicando…";
   try{ const c=await drawCard(540); const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:c.toDataURL("image/jpeg",.82),n:mk.n||NM(),l:mk.l,sp})});
     const d=await r.json().catch(()=>({}));
