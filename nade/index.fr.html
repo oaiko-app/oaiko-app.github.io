@@ -119,7 +119,8 @@
   @media (orientation:landscape) and (max-height:600px){ #bondPill{top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px)} }
   .pill{background:rgba(40,26,16,.55);padding:4px 10px;border-radius:999px}
   #gear{pointer-events:auto;margin-left:8px;border:0;border-radius:50%;width:34px;height:34px;background:rgba(255,248,239,.85);font-size:15px;vertical-align:middle}
-  #hand{position:absolute;left:0;top:0;width:38%;max-width:220px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+  /* 絵の右と下は腕の途中で切れているので、袖の端をぼかす */
+  #hand{position:absolute;left:0;top:0;width:38%;max-width:220px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));-webkit-mask-image:linear-gradient(to left,transparent,#000 16%),linear-gradient(to top,transparent,#000 20%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,transparent,#000 16%),linear-gradient(to top,transparent,#000 20%);mask-composite:intersect}
   #hand.show{opacity:1}
   #applink{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:6;display:none;background:rgba(255,248,239,.95);color:var(--ink);border-radius:16px;padding:10px 44px 10px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .6s}
   #applink.show{display:block;opacity:1}
@@ -301,7 +302,7 @@
   .ab{display:flex;gap:10px}.ab button{width:46px;height:46px;border-radius:50%;border:0;background:#b8322c;color:#fff;font-weight:800;font-size:16px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
   #padHint{position:absolute;left:-24px;right:-24px;bottom:calc(100% + 8px);margin:0;text-align:center;font:700 13px/1.5 inherit;color:#5a4a3a;background:#fffdf9ee;border-radius:12px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
   #padHint:empty{display:none}
-  #padShow{min-width:70px;font:800 14px/1 ui-monospace,monospace;color:#5a4a3a;letter-spacing:2px}
+  #padShow{min-width:70px;font:800 14px/1 ui-monospace,monospace;color:#5a4a3a;letter-spacing:1px;white-space:nowrap;text-align:center}
   #pad.ok .padBody{background:linear-gradient(#fff6c8,#f0dc8a)}
   #padClose{margin-top:8px;border:0;background:rgba(255,250,240,.85);border-radius:999px;padding:6px 16px;font:inherit;font-size:13px}
   #pill{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,12px);z-index:12;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:800;background:#6a2a8a;color:#fff;box-shadow:0 6px 20px rgba(60,20,80,.4);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
@@ -370,6 +371,7 @@
   .zkapp{grid-column:1/-1;border:0;border-radius:14px;min-height:46px;background:#3d4470;color:#fff;font:inherit;font-weight:700;font-size:13.5px}
   .sappn{margin:-4px 0 0;font-size:11px;line-height:1.5;color:#8a7262;text-align:center}
   #sApp{border:0;border-radius:14px;min-height:44px;background:#3d4470;color:#fff;font:inherit;font-size:14px;font-weight:700}
+  .nopost :is(#galMake,#thJoin,#tabMk,#mkPost,#mkPost+.note,#edPost,#edPostNote,#mkBtnTop,[data-oaiko-feedback]){display:none!important}
   #app.inapp #sApp,#app.inapp #sAppNote,#app.inapp #bMove,#app.inapp #zkOpen,#app.inapp #scenes .note,#app.inapp #scenes .toK{display:none!important}
   .mvwhat{margin:2px 0 4px;padding:8px 10px;background:#f6efe6;border-radius:12px;font-size:12px;text-align:left;line-height:1.7}
 
@@ -586,9 +588,9 @@
   <div id="secret" hidden role="dialog" aria-modal="true" aria-label="Poses cachées"><div class="scard">
     <p class="smuted" id="sNo"></p>
     <img id="sImg" alt="">
-    <p id="sCount" style="margin:0;text-align:center;font-weight:800;color:#b8743c;font-size:17px"></p>
-    <p class="slv"><span id="sName"></span><small id="sDesc"></small></p>
-    <p id="sNote" hidden style="margin:0;font-size:11px;line-height:1.5;color:#8a7262;text-align:center"></p>
+    <p id="sCount" style="text-wrap:balance;margin:0;text-align:center;font-weight:800;color:#b8743c;font-size:17px"></p>
+    <p class="slv"><span id="sName"></span><small id="sDesc" style="text-wrap:balance"></small></p>
+    <p id="sNote" hidden style="text-wrap:balance;margin:0;font-size:11px;line-height:1.5;color:#8a7262;text-align:center"></p>
     <div id="sCmd" hidden></div>
     <p id="sFound" style="margin:0;font-size:12px;color:#b8743c;text-align:center;font-weight:700"></p>
     <button id="sShare">Créer une carte</button>
@@ -694,6 +696,8 @@ let META={}, sp=null, urls={}, cur=va, nxt=vb, state="idle", pending=null, reqId
 // ---------- アプリ（おあいこ）の中で開いたとき ----------
 const Q=new URLSearchParams(location.search);
 const INAPP=Q.get("app")==="1" && window.parent!==window;
+// 13歳未満と分かっているとき、アプリが付ける。書いたものや写真を外へ送る入口を出さない（前に載せたカードの取り下げはできる）
+const NOPOST=INAPP&&Q.get("nopost")==="1"; if(NOPOST) document.documentElement.classList.add("nopost");
 const ANDROID=/Android/i.test(navigator.userAgent);
 // 回数の計測（個人はわからない集計だけ。1日ごとの合計をサーバーに送る）
 const EVQ=[], EVONCE=new Set();
@@ -794,13 +798,15 @@ vec2 fur(vec2 p){ vec2 e=(p-vec2(C.x,C.y+.01))/(HB2*vec2(ch*sz,sz)*1.08); float 
   return q; }
 float dkm2(vec2 p){ float l=dot(texture2D(B,p).rgb,vec3(.3,.59,.11)); return smoothstep(.2,.38,l); }
 void main(){ vec2 q=wp(fur(uv)); vec3 c=mix(texture2D(A,q).rgb,texture2D(B,q).rgb,mx);
+  // 寄せた先が目や鼻の黒なら、その点は元の毛のままにする（なでたときに、目がほっぺへにじまないように）
+  { vec2 r=wp(uv); vec3 o=mix(texture2D(A,r).rgb,texture2D(B,r).rgb,mx), k=vec3(.3,.59,.11); float lq=dot(c,k); c=mix(o,c,max(smoothstep(.62,.84,lq/max(dot(o,k),.05)),smoothstep(.3,.5,lq))); }
   { // 毛なみのつや：流れにそってなでると明るく、逆なでると少し暗く。指の下には、うすい影
     vec2 e=(uv-vec2(C.x,C.y+.01))/(HB2*vec2(ch*sz,sz)*1.08); float body=1.-smoothstep(.78,1.02,length(e));
     body*=face(uv); vec2 fd=(texture2D(D,uv).rg-.5)*.1; float sh=clamp(1.+fd.y*3.2-abs(fd.x)*.8,.9,1.06);
     vec2 dd=(uv-T)*vec2(1.,AS); float cs=TP*.14*exp(-dot(dd,dd)/.0011);
     // なでた跡に、毛の筋（流れの向きにそった細いすじ）が見える
     float fm=length(fd); if(fm>.0015){ vec2 dir=fd/fm; vec2 pp=uv*vec2(1.,AS); float st=sin(dot(pp,vec2(-dir.y,dir.x))*1100.+sin(dot(pp,dir)*160.)*1.6);
-      sh+=st*min(fm*6.,.045)*dkm2(uv); }
+      sh+=st*min(fm*6.,mix(.045,.014,smoothstep(.6,.8,dot(c,vec3(.3,.59,.11)))))*dkm2(uv); } // 白い毛では、筋をひかえめに
     // 指のまわりはふわっとふくらみ（押しこんだ分の毛が逃げる）
     float ring=TP*.05*exp(-dot(dd,dd)/.004)*(1.-exp(-dot(dd,dd)/.0012));
     c*=mix(1.,sh*(1.-cs)*(1.+ring),body); }
@@ -1693,7 +1699,7 @@ const handEl=$("#hand"), handOK={};
 // 最初のハムが出るまでは、ほかの画像を読まない（遅い回線で待ち時間が伸びるため）
 const afterReady=fn=>{ if(performance.getEntriesByName("nade-ready").length) setTimeout(fn,0); else (afterReady.q=afterReady.q||[]).push(fn); };
 afterReady(()=>{ Object.entries(HAND).forEach(([k,h])=>{ const im=new Image(); im.onload=()=>{handOK[k]=true;}; im.src=h.src; }); document.querySelectorAll("img.trace[data-src]").forEach(i=>{ i.src=i.dataset.src; i.removeAttribute("data-src"); }); });
-let handKind=null, handTarget=null, handPos=null, handHideT=0;
+let handKind=null, handTarget=null, handPos=null, handHideT=0, strokeAt=-9e3;
 function handScale(){ return handEl.getBoundingClientRect().width/1000 || (Math.min(330,stage.clientWidth*0.58)/1000); }
 function showHand(kind,x,y){
   if(!handOK[kind]) return;
@@ -1755,7 +1761,8 @@ stage.addEventListener("pointerdown",e=>{ touched=true; if(!sound && !INAPP && s
 stage.addEventListener("pointerdown",e=>{
   try{ stage.setPointerCapture(e.pointerId); }catch(_){}
   ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),moved:0});
-  if(ptr.size===1){ const [hx,hy]=stageXY(e); showHand("point",hx,hy); FUR.down=!!zoneAt(e.clientX,e.clientY); furMove(e.clientX,e.clientY); }
+  if(ptr.size===1){ const [hx,hy]=stageXY(e), s=ptr.get(e.pointerId).s=performance.now()-strokeAt<1500; showHand(s?"stroke":"point",hx,hy); // 続けてなでるあいだは、なでる手のまま
+    FUR.down=!!zoneAt(e.clientX,e.clientY); furMove(e.clientX,e.clientY); }
   seg={dx:0,dy:0,t:performance.now(),z:{}};
   $("#hint").style.opacity=0; $("#sheet").classList.remove("open");
   clearTimeout(holdT);
@@ -1770,7 +1777,7 @@ stage.addEventListener("pointermove",e=>{
   const z=zoneAt(e.clientX,e.clientY);
   FUR.down=!!z; furMove(e.clientX,e.clientY, z?rdx:0, z?rdy:0);
   strokeDist+=d; seg.dx+=rdx; seg.dy+=rdy; if(z) seg.z[z]=(seg.z[z]||0)+d;
-  { const [hx,hy]=stageXY(e); showHand(p.moved>24?"stroke":"point",hx,hy); }
+  { const [hx,hy]=stageXY(e); if(p.moved>24) strokeAt=performance.now(); showHand(p.moved>24||p.s?"stroke":"point",hx,hy); }
   const now=performance.now();
   if(z && now-strokeT>Math.max(70,190-d*8) && strokeDist>10){ strokeT=now; haptic("light"); } // 毛の手ざわり：速くなでるほど細かく
   if(strokeDist>80){ clearTimeout(holdT); const s=seg; strokeDist=0; seg={dx:0,dy:0,t:now,z:{}}; onStroke(s,now-s.t); }
@@ -2524,7 +2531,7 @@ function loadEd(){
   }).catch(e=>{edLoading=null;throw e});
   return Promise.all([edCSS,edLoading]);
 }
-async function openEd(view){ track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
+async function openEd(view){ if(NOPOST) return; track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
   try{ await loadEd(); }catch(e){
     bt.disabled=false;
     $("#cardCover")?.remove();
@@ -2618,7 +2625,7 @@ $("#mkShare").onclick=async()=>{ const c=await drawCard(1080), png=c.toDataURL("
     if(navigator.share){ await navigator.share({text:text+"\n",url}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
   const a=document.createElement("a"); a.href=png; a.download="oaiko-uchinoko.png"; a.click();
   openOut("https://x.com/intent/post?text="+encodeURIComponent(text+"\n")+"&url="+encodeURIComponent(url)); };
-$("#mkPost").onclick=async()=>{ if(!mk.snap){ mkMsg("Préparation de la photo. Attends un petit instant"); return; }
+$("#mkPost").onclick=async()=>{ if(NOPOST) return; if(!mk.snap){ mkMsg("Préparation de la photo. Attends un petit instant"); return; }
   if(!await confirmPost()) return;
   const bt=$("#mkPost"); bt.disabled=true; bt.textContent="Publication…";
   try{ const c=await drawCard(540); const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:c.toDataURL("image/jpeg",.82),n:mk.n||NM(),l:mk.l,sp})});
