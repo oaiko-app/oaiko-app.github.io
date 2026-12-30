@@ -411,7 +411,7 @@ function build(){
        if(root.hidden)return;
        root.querySelector(".eddraft")?.remove();
        const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); S=s; sel=null; tool="ham"; penOn=false; untouched=snapshot(); commit(); refresh(); toast("Von vorn begonnen. Mit dem Pfeil links kommst du zum vorherigen Stand zurück"); }; $("#edU").onclick=undo; $("#edR").onclick=redo; $("#edDone").onclick=finish; $("#edBack").onclick=()=>{ $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; $("#edDone").focus(); };
-  $("#edTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ tool=b.dataset.t; penOn=tool==="pen"; if(penOn) sel=null; if(tool==="ham"&&!(selL()&&/ham|photo|snap/.test(selL().type))){ const h=[...S.layers].reverse().find(l=>l.type==="ham"||l.type==="photo"||l.type==="snap"); if(h) sel=h.id; } panel(); draw(); });
+  $("#edTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ tool=b.dataset.t; penOn=tool==="pen"; if(penOn) sel=null; if(tool==="ham"&&!(selL()&&/ham|photo|snap/.test(selL().type))){ const h=[...S.layers].reverse().find(l=>l.type==="ham"||l.type==="photo"||l.type==="snap"); if(h) sel=h.id; } panel(); $("#edPanel").scrollTop=0; draw(); });
   $("#edFile").onchange=onFile;
   $("#edTabs").addEventListener("keydown",e=>{ if(!/^Arrow(Left|Right)$/.test(e.key)) return; const bs=[...$("#edTabs").querySelectorAll("button")], i=bs.indexOf(document.activeElement); if(i<0) return; e.preventDefault(); const n=bs[(i+((e.key==="ArrowLeft")!==(getComputedStyle(root).direction==="rtl")?-1:1)+bs.length)%bs.length]; n.click(); n.focus(); });
   addEventListener("resize",fit); addEventListener("keydown",e=>{ if(!root||root.hidden||e.isComposing||e.keyCode===229) return;
@@ -439,7 +439,7 @@ function refresh(){ panel(); fit(); updBtns(); }
 const chips=(arr,cur,attr)=>arr.map(([v,n])=>`<button class="chp" role="radio" data-${attr}="${v}" aria-checked="${cur===v}" aria-pressed="${cur===v}">${n}</button>`).join("");
 function panel(){ const p=$("#edPanel"); $("#edTabs").querySelectorAll("button").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.t===tool)); b.setAttribute("aria-selected",String(b.dataset.t===tool)); b.tabIndex=b.dataset.t===tool?0:-1; });
   const L=selL(); selBar(L);
-  if(tool==="tpl") p.innerHTML=`${quickRow()}<div class="edrow">${TPLS.map((t,i)=>`<button class="tplb" data-tp="${i}" aria-pressed="${S.tpl===i}"><b>${t.n}</b><small>${t.d}</small></button>`).join("")}</div><div class="edrow">${chips(RATIOS.map(r=>[r[0],r[0]]),S.ratio,"ra")}</div>`;
+  if(tool==="tpl")p.innerHTML=templatePanel();
   else if(tool==="ham") p.innerHTML=(L&&(L.type==="ham"||L.type==="photo"||L.type==="snap")?(L.type==="ham"?hamTint(L):photoOpts(L)):`<div class="edcall">${IC.ham}<div><b>Farbe und Größe deines Hamsters kannst du frei ändern</b><small>Tippe auf den Hamster auf der Karte, um Fellfarbe, Leuchtkraft, Helligkeit und Größe zu ändern</small></div></div>`)+`<button class="edbtn own" id="edOwn">${IC.photo}Foto von deinem eigenen Hamster hinzufügen</button>${secRow()}<p class="edlbl">Hamster</p><div class="edrow grid">${HAMS.map((h,i)=>`<button class="thb" data-hm="${i}" aria-label="${h.name}"><img src="${h.src}" alt=""></button>`).join("")}<button class="thb tx" id="edSnap">${IC.snap}<small>Aktuelles Foto</small></button></div>`;
   else if(tool==="item"){ const own=new Set(ED.appOwn?ED.appOwn():[]), mine=ITEMS.map((h,i)=>[h,i]).filter(([h])=>own.has(h.id)), excl=ITEMS.map((h,i)=>[h,i]).filter(([h])=>h.app);
     const btn=([h,i])=>{ const lock=h.app&&!own.has(h.id); return `<button class="thb ${lock?"lock":""}" data-it="${i}" aria-label="${h.name}${lock?" (nutzbar, wenn du es in der App hast)":""}"><img src="${h.src}" alt="">${lock?`<small>App</small>`:""}</button>`; };
@@ -452,7 +452,7 @@ function panel(){ const p=$("#edPanel"); $("#edTabs").querySelectorAll("button")
   else if(tool==="pen") p.innerHTML=`<p class="edhint">Fahr mit dem Finger über die Karte, um zu malen</p><div class="edrow">${COLORS.map(c=>`<button class="sw" data-pc="${c}" style="background:${c}" aria-pressed="${penCol===c&&!penEraser}" aria-label="${c}"></button>`).join("")}<button class="chp" id="edEr" aria-pressed="${penEraser}">${IC.eraser}Radiergummi</button></div><label class="edsl">Stärke<input type="range" id="edPw" min="3" max="60" value="${penW}"></label>`;
   else if(tool==="fx") p.innerHTML=`<p class="edlbl">Filter</p><div class="edrow">${chips(FILTERS,S.filter,"fl")}</div><p class="edlbl">Rahmen</p><div class="edrow">${chips(FRAMES,S.frame,"fr")}</div>`;
   p.querySelectorAll(".edrow").forEach(r=>{ if(r.querySelector('[role="radio"]')) r.setAttribute("role","radiogroup"); });
-  if(tool==="tpl") p.insertAdjacentHTML("beforeend",`<p class="edhint">Entwürfe bleiben auf diesem Gerät gespeichert. Wichtige Karten solltest du auch als Bild sichern.</p>`);
+  if(tool==="tpl") p.querySelector(".edexamples").insertAdjacentHTML("beforeend",`<p class="edhint">Entwürfe bleiben auf diesem Gerät gespeichert. Wichtige Karten solltest du auch als Bild sichern.</p>`);
   bindPanel(p); requestAnimationFrame(fit); }
 function secRow(){ const L=ED.secrets?ED.secrets():[]; if(!L.length) return ""; const n=L.filter(x=>x.got).length;
   return `<p class="edlbl">Gefundene versteckte Posen (${n}/${L.length})</p><div class="edrow grid">${L.map((x,i)=>{ const ok=x.got&&(x.kind!=="snap"||x.src);
@@ -477,6 +477,13 @@ function selAct(k){ const L=selL(); if(!L) return; const i=S.layers.indexOf(L);
 function delSel(){ S.layers=S.layers.filter(l=>l.id!==sel); sel=null; commit(); panel(); draw(); }
 function bindPanel(p){ const on=(q,f)=>p.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
   on("[data-tp],[data-letter]",chooseTemplate);
+  on(".edmore",()=>{
+    const list=p.querySelector("#edExamples");
+    const first=list?.querySelector("button");
+    if(!first)return;
+    first.focus({preventScroll:true});
+    list.scrollIntoView({block:"start",inline:"nearest"});
+  });
   on(".edwords",()=>{
     const line=S.layers.find(l=>l.type==="text"&&l.greeting);
     if(line){sel=line.id;editText()}
@@ -484,7 +491,8 @@ function bindPanel(p){ const on=(q,f)=>p.querySelectorAll(q).forEach(b=>b.onclic
   on("[data-ra]",b=>{ const r=RATIOS.find(x=>x[0]===b.dataset.ra); if(S.ratio===r[0])return;
     const fresh=!changedDraft(),k=r[2]/S.H;
     S.ratio=r[0];S.W=r[1];S.H=r[2];
-    S.layers.forEach(l=>{
+    if(fresh&&S.portrait&&ED.inApp)currentPose.f(S);
+    else S.layers.forEach(l=>{
       const t=fresh&&letterInfo(l);
       if(t)placeLetter(S,l,t);else if(l.type!=="draw")l.y*=k;
     });
@@ -802,7 +810,14 @@ function trimPhoto(im,res){
   return t;
 }
 function draftBar(){ const b=document.createElement("div"); b.className="eddraft"; b.innerHTML=`<span>Das ist dein früherer Entwurf</span><button class="chp" data-d="keep">Weitermachen</button><button class="chp" data-d="new">Neu mit dem jetzigen Hamster</button>`;
-  b.querySelector('[data-d="keep"]').onclick=()=>b.remove(); b.querySelector('[data-d="new"]').onclick=async()=>{ if(!await edAsk("Den jetzigen Entwurf durch eine neue Karte deines jetzigen Hamsters ersetzen?","Ersetzen"))return; b.remove(); const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio; TPLS[0].f(s); s.tpl=0; S=s; sel=null; untouched=snapshot(); commit(); refresh(); };
+  b.querySelector('[data-d="keep"]').onclick=()=>{
+    b.remove();fit();$("#edTabs button[aria-pressed=true]")?.focus({preventScroll:true});
+  };
+  b.querySelector('[data-d="new"]').onclick=async()=>{
+    if(!await edAsk("Den jetzigen Entwurf durch eine neue Karte deines jetzigen Hamsters ersetzen?","Ersetzen")||root.hidden||!b.isConnected)return;
+    b.remove();tool="tpl";penOn=false;applyTpl(ED.inApp?currentPose:letters[1]);
+    $("#edPanel").scrollTop=0;$("#edPanel .edwords").focus({preventScroll:true});
+  };
   root.insertBefore(b,$("#edStage")); }
 function toast(t){ const el=document.createElement("div"); el.className="edtoast"; el.setAttribute("role","status"); el.textContent=t; root.appendChild(el); setTimeout(()=>el.remove(),3600); }
 // ---------- テンプレート ----------
@@ -813,14 +828,14 @@ const TPLS=[
  {n:"Profilbuch",d:"Name und Lieblingsdinge",f:s=>{ s.bg={t:"dots",a:"#fff0f3",b:"#ffdfe7"}; s.frame="round"; s.layers=[ham(s,{w:.5,y:s.H*.42}),txt(s,"Name {0}".replace("{0}",()=>nm()),{y:s.H*.73,size:64,font:"Zen Maru Gothic",stroke:"",color:"#3b2a20",bubble:"#ffffff"}),txt(s,"Lieblingsessen: Sonnenblumenkerne",{y:s.H*.84,size:48,stroke:"",color:"#8a5a32",bubble:"#ffffff"}),txt(s,"PROFILE",{y:s.H*.1,size:78,font:"DotGothic16",color:"#c0566b",stroke:"#ffffff"})]; }},
  {n:"Gesucht-Plakat",d:"WANTED",f:s=>{ s.bg={t:"grad",a:"#ead6ad",b:"#d9bd88"}; s.frame="double"; s.filter="film"; s.layers=[txt(s,"WANTED",{y:s.H*.12,size:150,font:"Noto Serif JP",color:"#3b2416",stroke:""}),ham(s,{w:.58,y:s.H*.48}),txt(s,"Sonnenblumenkern-Dieb",{y:s.H*.79,size:58,font:"Noto Serif JP",color:"#3b2416",stroke:""}),txt(s,"Belohnung: 100 Kerne",{y:s.H*.88,size:66,font:"Noto Serif JP",color:"#7a2416",stroke:""})]; }},
  {n:"Fan-Fächer",d:"Der Name, schön groß",f:s=>{ s.bg={t:"grad",a:"#ffd1e3",b:"#c9b6ff"}; s.layers=[ham(s,{w:.66,y:s.H*.62}),txt(s,nm(),{y:s.H*.2,size:180,font:"RocknRoll One",color:"#ff4f8b",stroke:"#ffffff"}),txt(s,"Schau her!",{y:s.H*.36,size:70,font:"Hachi Maru Pop",color:"#ffffff",stroke:"#ff4f8b",r:-.12})]; }},
- {n:"Polaroid",d:"Ein Bild zum Erinnern",f:s=>{ s.bg=BGS[0]?{t:"img",src:BGS[0].src}:{t:"grad",a:"#eaf4ff",b:"#cfe6ff"}; s.frame="polaroid"; s.layers=[ham(s,{w:.6,y:s.H*.52}),txt(s,"Zusammen mit {0}".replace("{0}",()=>nm()),{y:s.H*.93,size:58,font:"Yusei Magic",color:"#3b2a20",stroke:""})]; }},
+ {n:"Polaroid",d:"Erinnerungsfoto mit Namen",f:s=>{ s.bg=BGS[0]?{t:"img",src:BGS[0].src}:{t:"grad",a:"#eaf4ff",b:"#cfe6ff"}; s.frame="polaroid"; s.layers=[ham(s,{w:.6,y:s.H*.52}),txt(s,"Zusammen mit {0}".replace("{0}",()=>nm()),{y:s.H*.93,size:58,font:"Yusei Magic",color:"#3b2a20",stroke:""})]; }},
  {n:"Magazin-Cover",d:"Ein großer Titel",f:s=>{ s.bg=BGS[1]?{t:"img",src:BGS[1].src}:{t:"grad",a:"#d7f2f0",b:"#a9dfd8"}; s.layers=[ham(s,{w:.82,y:s.H*.6}),txt(s,"HAMU",{y:s.H*.11,size:230,font:"Noto Serif JP",color:"#ffffff",stroke:"",shadow:true}),txt(s,"Titelthema: Wie viel passt in eine Backentasche?",{y:s.H*.25,size:52,color:"#ffffff",stroke:"#3b2a20",x:s.W*.34}),txt(s,"Freier Tag von {0}".replace("{0}",()=>nm()),{y:s.H*.88,size:72,font:"Kaisei Decol",color:"#ffffff",stroke:"#3b2a20"})]; }},
  {n:"Geburtstag",d:"Karte zum Feiern",f:s=>{ const bg=BGS.find(b=>/party/.test(b.id)); s.bg=bg?{t:"img",src:bg.src}:{t:"grad",a:"#fff7d6",b:"#ffe59a"}; const h=ham(s,{w:.62,y:s.H*.6}); s.layers=[h,txt(s,"Happy Birthday",{y:s.H*.15,size:120,font:"Hachi Maru Pop",color:"#ffffff",stroke:"#e8924a"})]; const hat=ITEMS.find(i=>/party/.test(i.id)); if(hat) s.layers.push(itemOn(s,h,hat)); }},
 ];
 const nm=()=>(ED.name&&ED.name())||"Mein Hamster";
 function ham(s,o){ const h=ED.curHam?ED.curHam():H0(); const L=Object.assign({id:uid(),type:"ham",src:h.src,w:.62,x:s.W/2,y:s.H*.55,r:0,tint:{h:0,s:100,b:100}},o); if(h.asp&&h.asp>1.45) L.w*=1.45/h.asp; return L; }
 function txt(s,t,o){ return Object.assign({id:uid(),type:"text",text:t,fit:true,font:"Zen Maru Gothic",size:80,color:"#3b2a20",stroke:"#ffffff",bold:true,x:s.W/2,y:s.H*.2,r:0},o); }
-function itemOn(s,h,it){ const im=img(h.src); const w=h.w*s.W, hh=im?w*im.height/im.width:w; const e=hamEy(h); return {id:uid(),type:"item",src:itemSrc(it,h),x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
+function itemOn(s,h,it,aspect=1){ const im=img(h.src); const w=h.w*s.W, hh=im?w*im.height/im.width:w*aspect; const e=hamEy(h); return {id:uid(),type:"item",src:itemSrc(it,h),x:h.x+(it.at?it.at[0]*w:0),y:h.y+((it.ey!=null&&e!=null)?eyOff(it,e,w,hh):(it.at?it.at[1]*hh:-hh*.45)),w:h.w*(it.rel||.4),r:0}; }
 // 宛先や名前を書かなくても伝わる3枚。しぐさと写真を選ぶだけで、公開も送信もしない。
 const letters=[
   {move:"sip",scene:"cafe",label:"Pause",text:"Kleine Pause mit mir?",pose:"04_eat",crop:[120,152,400,436],eye:.31,w:.54,foot:.81},
@@ -853,11 +868,23 @@ ED.letterURL=gift=>{
   if(!gift||!breeds.includes(gift.breed)||!letters.some(t=>t.move===gift.move))return "";
   return "https://oaiko-hamu.com/pause/#1-"+gift.breed+"-"+gift.move;
 };
+function templatePanel(){
+  // 番号は保存済みの下書きと共通。横に隠さず、名前が入るものは選ぶ前に分かるようにする。
+  const list=ED.inApp?[currentPose,...TPLS]:TPLS;
+  const all=list.map(t=>{
+    const i=t===currentPose?TPLS.length:TPLS.indexOf(t);
+    return `<button type="button" class="tplb" data-tp="${i}" aria-pressed="${S.tpl===i}"><b>${t.n}</b><small>${t.d}</small></button>`;
+  }).join("");
+  const sizes=chips(RATIOS.map(r=>[r[0],r[0]]),S.ratio,"ra");
+  return `<div class="edstart">${quickRow()}<div class="edrow edratios" role="radiogroup" aria-label="Bildformat">${sizes}</div></div>
+    <div class="edexamples" id="edExamples" role="group" aria-label="Mehr Vorlagen">${all}</div>`;
+}
 function quickRow(){
   const pet=petForLetter();
-  const words=S.letter&&S.layers.find(l=>l.greeting&&l.type==="text");
+  const words=S.layers.find(l=>l.greeting&&l.type==="text");
   const edit=words?`<button class="edwords" type="button">${IC.text}<span>Text ändern</span></button>`:"";
-  return `<div class="edletters" role="group" aria-label="Grußkarten">${letters.map(t=>`<button type="button" data-letter="${t.move}" aria-pressed="${S.letter===t.move}"><span aria-hidden="true" style="background-image:url('ed/bg_${t.scene}_t.jpg')"><img alt="" src="${letterSrc(t,pet)}"></span><b>${t.label}</b></button>`).join("")}</div>${edit}`;
+  return `<div class="edletters" role="group" aria-label="Grußkarten">${letters.map(t=>`<button type="button" data-letter="${t.move}" aria-pressed="${S.letter===t.move}"><span aria-hidden="true" style="background-image:url('ed/bg_${t.scene}_t.jpg')"><img alt="" src="${letterSrc(t,pet)}"></span><b>${t.label}</b></button>`).join("")}</div>
+    <div class="edactions">${edit}<button type="button" class="edmore" aria-controls="edExamples">${IC.tpl}<span>Mehr Vorlagen</span></button></div>`;
 }
 function placeLetter(s,h,t){
   h.w=Math.min(t.w,s.H/s.W*(t.foot-.33)*t.crop[2]/t.crop[3]);
@@ -871,16 +898,36 @@ function makeLetter(s,t){
   s.letter=t.move;
   s.layers=[h,txt(s,t.text,{size:80,y:s.H*(night ? .183 : .16),fit:true,greeting:true,stroke:"",bubble:night?"#25284a":"#fffaf2",color:night?"#fff9dd":"#452b1c"})];
 }
+// アプリから届いた姿と着替えは、最初から1枚の見本。まだ編集・保存・公開はしていない。
+const currentPose={n:"Aktuelles Foto",d:"Dein Hamster sagt Danke",f:s=>{
+  const pet=ED.curHam?.()||H0(),wear=ED.appWear&&ITEMS.find(it=>it.id===ED.appWear);
+  const h=ham(s,{}),photo=img(pet.src);
+  const aspect=photo?photo.height/photo.width:pet.asp>0?pet.asp:1;
+  h.w=Math.min(.62,(wear ? .425 : .508)*s.H/(s.W*aspect));
+  h.y=s.H*.86-s.W*h.w*aspect/2;
+  s.bg={t:"img",src:"ed/bg_flowers.jpg"};
+  s.portrait=true;
+  s.layers=[h];
+  if(wear)s.layers.push(itemOn(s,h,wear,aspect));
+  s.layers.push(txt(s,letters[1].text,{size:80,y:s.H*.16,fit:true,greeting:true,stroke:"",bubble:"#fffaf2",color:"#452b1c"}));
+}};
+function newPreview(){
+  const s=blank();
+  if(ED.inApp){currentPose.f(s);s.tpl=TPLS.length}
+  else makeLetter(s,letters[1]);
+  return s;
+}
 // 直前の見本に手を加えたときと、端末から復元した下書きだけを保護。選び比べと「もとに戻す」は1回で。
 let untouched=null;
 function changedDraft(){return snapshot()!==untouched}
 async function chooseTemplate(b){
   if(!b.isConnected||root.querySelector(".edask"))return;
-  const t=b.dataset.letter?letters.find(x=>x.move===b.dataset.letter):TPLS[+b.dataset.tp];
+  const i=Number(b.dataset.tp);
+  const t=b.dataset.letter?letters.find(x=>x.move===b.dataset.letter):ED.inApp&&i===TPLS.length?currentPose:TPLS[i];
   if(!t)return;
   if(changedDraft()){
     if(!await edAsk("Deinen Entwurf durch diese Vorlage ersetzen?","Ersetzen")||!b.isConnected||root.hidden)return;
-  }else if(t.move?S.letter===t.move:S.tpl===TPLS.indexOf(t))return;
+  }else if(t.move?S.letter===t.move:S.tpl===i)return;
   root.querySelector(".eddraft")?.remove();
   applyTpl(t);
   const target=t.move?'[data-letter="'+t.move+'"]':'[data-tp="'+S.tpl+'"]';
@@ -890,7 +937,7 @@ async function chooseTemplate(b){
 function applyTpl(t){
   const s=blank(); s.W=S.W; s.H=S.H; s.ratio=S.ratio;
   if(t.move)makeLetter(s,t);
-  else{t.f(s);s.tpl=TPLS.indexOf(t);}
+  else{t.f(s);s.tpl=t===currentPose?TPLS.length:TPLS.indexOf(t);}
   S=s;sel=null;ED._pen=null;untouched=snapshot();
   commit();refresh();
 }
@@ -926,7 +973,6 @@ async function finish(poster){
   if(!(poster instanceof HTMLCanvasElement))poster=null;
   if(preparing||root.hidden||!$("#edDoneSheet").hidden)return;
   const seq=++finishSeq,session=ED._sess;
-  if(session?.dressing)await session.dressing;
   if(seq!==finishSeq||root.hidden||ED._sess!==session)return;
   const job=preparing={};
   const current=()=>job===preparing&&seq===finishSeq&&!root.hidden;
@@ -999,7 +1045,7 @@ async function finish(poster){
   $("#edShare").onclick=async()=>{
     const detail=gift&&!wrap.hidden&&toggle.checked?gift:null;
     if(!ED.share)return;
-    const result=await ED.share(outPng,postedId,detail,!!gift&&!postedId);
+    const result=await ED.share(outPng,postedId,detail,!poster&&!postedId&&!!(gift||S.portrait||S.letter));
     if(result==="manual")manual();
     else if(result==="save"&&seq===finishSeq&&!wrap.hidden&&!toggle.checked){
       state.textContent="Speichere das Bild und hänge es an eine Nachricht an.";
@@ -1061,7 +1107,7 @@ async function finish(poster){
       small.getContext("2d").drawImage(frozen,0,0,small.width,small.height);
       const j=small.toDataURL("image/jpeg",.84);
       const uv=($("#edPU").value||"").trim().slice(0,8), th=!!(ED._th&&ED.theme&&ED.theme());
-      r=await ED.post(j,caption,ph,uv,{anonymous:!!poster||!!S.letter||!ED.name?.()||!caption.includes(ED.name()),th,preview:png,begin(){
+      r=await ED.post(j,caption,ph,uv,{anonymous:!!poster||!!S.portrait||!!S.letter||!ED.name?.()||!caption.includes(ED.name()),th,preview:png,begin(){
         if(seq!==finishSeq||!key)return null;
         const prior=receiptFor(key);
         if(prior?.id||prior?.rid!==record?.rid){record=prior;return null;}
@@ -1121,27 +1167,21 @@ ED.preview=async (img,local=false)=>{
  await finish(canvas)
 };
 ED.open=async(opt={})=>{ if(!root) build(); photoWork?.cancel(); stopPreparing(); opener=opt.opener||document.activeElement; root.hidden=false; document.documentElement.classList.add("edopen"); zoomLock(true); setInert(true); try{ window.scrollTo(0,0); }catch(e){}
+  // 見本を見ただけなら、前に開いた子を次のカードへ持ち越さない。編集・取り消し・復元の履歴は優先。
+  const sample=!!(S&&ED._sess?.sample&&!ED._sess.edits&&hist.length===1&&!fut.length&&!changedDraft());
   ED._sess={edits:0,done:false};
-  let restored=false; if(!S){ S=load()||null; restored=!!S; if(!S){ S=blank(); TPLS[1].f(S); S.tpl=1; untouched=snapshot(); }else untouched=null; hist=[snapshot()]; fut=[]; }
-  if(!restored&&!changedDraft()&&!S.letter&&hist.length===1&&ED.appWear&&!ED._wearDone){
-    const it=ITEMS.find(h=>h.id===ED.appWear),session=ED._sess;
-    const draft=S;
-    if(it)session.dressing=new Promise(resolve=>setTimeout(()=>{
-      try{
-        // 着替えを待つ間に閉じた、編集を始めた、別のカードを開いたときは割り込まない。
-        if(root.hidden||ED._sess!==session||S!==draft||session.edits||sel||!$("#edDoneSheet").hidden)return;
-        const h=S.layers.find(l=>l.type==="ham");
-        if(!h)return;
-        ED._wearDone=1;
-        sel=h.id;ED.addItem(it);sel=null;
-        draw();toast(`„${it.name}“ hinzugefügt – das trägt dein Hamster in der App.`);
-      }finally{session.dressing=null;resolve()}
-    },400));
+  let restored=false;
+  if(!S||sample){
+    S=load()||null;
+    restored=!!S;
+    if(restored)untouched=null;
+    else{S=newPreview();untouched=snapshot();ED._sess.sample=true}
+    sel=null;hist=[snapshot()];fut=[];tool="tpl";ED._pen=null;
   }
   const opening=ED._sess;
   setTimeout(()=>{ if(root.hidden||opening!==ED._sess||!$("#edDoneSheet").hidden||root.contains(document.activeElement))return; const t=$("#edTitle"); if(t&&t.offsetParent) t.focus({preventScroll:true}); else { const x=$("#edX"); if(x) x.focus({preventScroll:true}); } },50);
-  root.querySelector(".eddraft")?.remove(); if(restored||hist.length>1) draftBar();
-  tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); loadFonts().then(draw); setTimeout(fit,60); };
+  root.querySelector(".eddraft")?.remove(); if(restored||!untouched||hist.length>1) draftBar();
+  tool=opt.tool||tool||"tpl"; penOn=tool==="pen"; refresh(); $("#edPanel").scrollTop=0; loadFonts().then(draw); setTimeout(fit,60); };
 ED.close=()=>{ finishSeq++; photoWork?.cancel();releaseCut();stopPreparing(); if(exitPreview){exitPreview();exitPreview=null} if(root){ $("#edTE")?.dismiss?.();root.querySelector(".edask")?.dismiss(); $("#edDoneSheet").hidden=true; for(const el of root.children)el.inert=false; root.hidden=true; document.documentElement.classList.remove("edopen"); zoomLock(false); setInert(false); } try{ if(opener&&opener.isConnected) opener.focus({preventScroll:true}); }catch(e){} if(ED.onClose) ED.onClose(); };
 ED.reset=()=>{ photoWork?.cancel();S=null; localStorage.removeItem("oaiko_ed"); };
 ED._state=()=>S;

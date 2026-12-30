@@ -220,3 +220,95 @@ html.edopen,html.edopen body{overflow:hidden;overscroll-behavior:none}
 #ed .edbusy .edbtn{width:100%;margin-top:14px;color:#321c0d;background:#ffbe83;font-size:max(16px,1rem);min-height:48px;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
 #ed .edbusy .edbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce),(max-height:300px){#ed .edbusy .edspin{display:none}}
+
+/* 名前の有無と見本の違いを、指を横に送らずに読み比べる。 */
+#ed .edexamples{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(144px,9rem)),1fr));
+  gap:8px;margin:8px 2px 12px
+}
+#ed .edpanel .edexamples .tplb{
+  display:flex;justify-content:center;padding:9px 11px;gap:3px;
+  min-width:0;max-width:100%;width:100%;min-height:64px;
+  white-space:normal;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty
+}
+#ed .edexamples .tplb b{font-size:max(15px,.97rem);line-height:1.4}
+#ed .edexamples .tplb small{font-size:max(14px,.92rem);line-height:1.45}
+#ed .edexamples .tplb:lang(ko){word-break:keep-all}
+#ed .edexamples .tplb[aria-pressed=true]{background:#523726}
+#ed .edpanel .edratios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+#ed .edratios .chp{min-width:0;min-height:46px}
+#ed .edtop .edt{font-size:15px;line-height:1.33;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+#ed .edtop .ib{min-width:44px;min-height:44px}
+#ed .edtabs button{min-height:46px;letter-spacing:normal}
+#ed .edletters button{font-size:15px;line-height:1.36}
+#ed .edletters b{padding:4px 2px}
+#ed .edpanel{scroll-padding-block:6px 10px}
+#ed .edwords{font-weight:700;margin-block:2px 7px}
+@media(max-width:380px){
+  #ed .edtop .edt{display:none}
+  #ed .edtop{justify-content:space-between}
+  #ed .edpanel .edexamples .tplb{padding:8px 9px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #ed .edtabs{grid-template-columns:repeat(12,minmax(0,1fr))}
+ #ed .edtabs button{grid-column:span 3}
+ #ed .edtabs button:nth-child(n+5){grid-column:span 4}
+}
+
+/* すぐ使う絵、文字、縦横比が最初に見える。ほかの見本は下へのスクロールでも開ける。 */
+#ed .edstart{display:flex;flex-direction:column;justify-content:space-between;min-height:100%;gap:6px}
+#ed .edstart .edletters,#ed .edstart .edratios{padding-block:0}
+#ed .edactions{display:flex;gap:7px;margin-inline:2px}
+#ed .edactions :is(.edwords,.edmore){
+  display:flex;flex:1 1 0;min-width:0;width:auto;gap:6px;align-items:center;justify-content:center;
+  min-height:46px;padding:6px 4px;border-radius:13px;margin:0;
+  background:#ffffff0a;border:1px solid #ffffff40;color:#ffe5c7;
+  font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;text-wrap:balance
+}
+#ed .edactions svg{width:19px;height:19px;flex:none}
+#ed .edactions button:active{background:#503925}
+#ed .edactions button:focus-visible{outline:3px solid #fce5cb;outline-offset:-3px}
+#ed .edstart .edratios .chp{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;line-height:1.2;padding:4px 6px;direction:ltr
+}
+#ed .edratios .chp::before{
+  content:"";box-sizing:border-box;width:16px;height:20px;
+  border:1.6px solid currentColor;border-radius:4px;flex:none
+}
+#ed .edratios [data-ra="1:1"]::before{height:16px}
+#ed .edratios [data-ra="9:16"]::before{width:12px;height:21px}
+#ed .edexamples .tplb small{text-wrap:balance}
+#ed .edexamples .edhint{grid-column:1/-1}
+@media(orientation:portrait) and (min-height:500px){
+  /* 見本の一覧は下へ続く。上段の見出しが2行になったときだけ描画領域を譲る。 */
+  #ed .edpanel:has(> .edstart){
+    display:grid;grid-template-rows:minmax(min-content,1fr) 0;padding-block:8px;
+    height:auto;min-height:clamp(188px,27dvh,236px);max-height:42dvh
+  }
+  #ed .edstart{min-height:0}
+  #ed .edexamples{align-content:start;grid-auto-rows:max-content;padding-block-end:10px}
+}
+@media(max-width:374px){
+  #ed .edactions svg{display:none}
+  #ed .edactions :is(.edwords,.edmore){padding-inline:3px}
+  #ed .edstart .edletters span{height:40px}
+  #ed .edstart .edletters b{padding-block:3px}
+  #ed .edstart{gap:5px}
+}
+
+/* 前回の下書きは先に伝える。説明と操作は別の行にして長い訳も読める幅を渡す。 */
+#ed .eddraft{font-size:15px;line-height:1.4;gap:6px;align-items:stretch;max-height:33dvh;overflow:auto;touch-action:pan-y}
+#ed .eddraft span{flex-basis:100%;min-width:0;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+#ed .eddraft .chp{
+  display:flex;justify-content:center;align-items:center;min-height:44px;min-width:0;
+  flex:1 1 0;padding:6px 8px;font-size:15px;line-height:1.33;white-space:normal;
+  border-radius:14px;overflow-wrap:anywhere;text-wrap:balance;text-align:center
+}
+#ed .eddraft [data-d="new"]{flex-grow:1.65}
+#ed .eddraft [data-d="keep"]{background:#f6efe6;color:#271c15;font-weight:700}
+#ed .eddraft .chp:focus-visible{outline:3px solid #ffb674;outline-offset:-2px}
+@media(orientation:portrait){
+  #ed .edstage{min-height:72px}
+  #ed:has(.eddraft) .edpanel:has(> .edstart){min-height:min(188px,32dvh);max-height:34dvh}
+}
