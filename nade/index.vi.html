@@ -371,7 +371,7 @@
   .zkapp{grid-column:1/-1;border:0;border-radius:14px;min-height:46px;background:#3d4470;color:#fff;font:inherit;font-weight:700;font-size:13.5px}
   .sappn{margin:-4px 0 0;font-size:11px;line-height:1.5;color:#8a7262;text-align:center}
   #sApp{border:0;border-radius:14px;min-height:44px;background:#3d4470;color:#fff;font:inherit;font-size:14px;font-weight:700}
-  .nopost :is(#galMake,#thJoin,#tabMk,#mkPost,#mkPost+.note,#edPost,#edPostNote,#mkBtnTop,#tabbar [data-tb=card],.picPublic,[data-oaiko-feedback]){display:none!important}
+  .nopost :is(#galMake,#thJoin,#tabMk,#mkPost,#mkPost+.note,#edPost,#edPostNote,#edThL,.edown,.edlike,#edJump,.ednote:has(+#edMsg),#mkBtnTop,#tabbar [data-tb=card],.picPublic,[data-oaiko-feedback]){display:none!important}
   #app.inapp #sApp,#app.inapp #sAppNote,#app.inapp #bMove,#app.inapp #zkOpen,#app.inapp #scenes .note,#app.inapp #scenes .toK{display:none!important}
   .mvwhat{margin:2px 0 4px;padding:8px 10px;background:#f6efe6;border-radius:12px;font-size:12px;text-align:left;line-height:1.7}
 
@@ -699,10 +699,20 @@ const INAPP=Q.get("app")==="1" && window.parent!==window;
 // アプリが付ける目印。# の後ろはサーバーに届かない
 const MARKS=INAPP?location.hash.slice(1).split("&"):[];
 // 13歳未満と分かっているとき、アプリが目印か知らせで伝える。書いたものや写真を外へ送る入口を出さない（前に載せたカードの取り下げはできる）
-let NOPOST=false;
+let NOPOST=false, posting=false;
 const stopPosts=()=>{ NOPOST=true; document.documentElement.classList.add("nopost"); };
 if(MARKS.includes("nopost")) stopPosts();
-if(INAPP) addEventListener("message",e=>{ if(e.source===window.parent&&e.data&&e.data.src==="app"&&e.data.t==="nopost") stopPosts(); });
+window.oaikoNoWrite=()=>NOPOST; // 「ひとこと送る」の窓も、送る前に見る
+if(INAPP) addEventListener("message",e=>{
+  if(e.source!==window.parent||e.data?.src!=="app"||e.data.t!=="nopost") return;
+  stopPosts(); toApp({t:"nopostOk"});
+  // 書きかけの「ひとこと送る」はとじる。送ったあとの窓は、取り消せるように残す
+  const host=$("#feedbackHost")?.shadowRoot, note=host?host.getElementById("form"):$("#whNote"), dlg=host?host.querySelector("dialog"):$("#worldHelp");
+  if(dlg&&note&&!note.hidden&&dlg.getAttribute("aria-busy")!=="true") dlg.close();
+  host?.getElementById("edit")?.remove();
+  // 写真を載せるためだけに開いた画面は、前の画面へ戻る。送っている途中なら残す（載ったことがアプリに伝わり、あとで取り下げられる）
+  if(PRINT_ONLY&&!GAL_ONLY&&!posting) toApp({t:"close"});
+});
 const ANDROID=/Android/i.test(navigator.userAgent);
 // 回数の計測（個人はわからない集計だけ。1日ごとの合計をサーバーに送る）
 const EVQ=[], EVONCE=new Set();
@@ -2536,7 +2546,7 @@ function loadEd(){
   }).catch(e=>{edLoading=null;throw e});
   return Promise.all([edCSS,edLoading]);
 }
-async function openEd(view){ if(NOPOST) return; track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
+async function openEd(view){ if(NOPOST){ if(CARD_ONLY&&!GAL_ONLY) toApp({t:"close"}); return; } track("card_open"); if(!$("#pad").hidden) closePad(); hideHand(0); FUR.down=false; const bt=$("#mkBtnTop"); bt.disabled=true;
   try{ await loadEd(); }catch(e){
     bt.disabled=false;
     $("#cardCover")?.remove();
@@ -2603,13 +2613,14 @@ async function openEd(view){ if(NOPOST) return; track("card_open"); if(!$("#pad"
     if(NOPOST) return {msg:"Đã hủy đăng"};
     const rid=o.begin();
     if(!rid)return {msg:"Không kiểm tra được nơi lưu bản nháp. Bạn lưu hình rồi thử lại nhé"};
+    posting=true;
     try{ const r=await fetch(GAL_URL+"/post",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({img:jpg,a:GAL_UID,rid,aiConsent:"both-v1",u:P.u,uc:1,th:P.th,n:P.n,l:P.l,sp,ph:ph?1:0})}); const d=await r.json().catch(()=>({}));
       if(r.ok&&d.id){
         if(!d.existing){track("post");if(from)track(from+"_post");if(P.th)track("theme_join");flushEv();}
         rememberPost(d.id,rid,P.th);haptic("medium");return {id:d.id};
       }
       if(!d.error||r.status>=500)return {unknown:true};
-      return {msg:d.error==="photo"?"Ảnh có thể để lộ khuôn mặt, địa chỉ hoặc thông tin riêng tư khác. Bạn thử ảnh khác nhé":d.error==="ng"?"Có vẻ trên thiệp có từ không được phép đăng":d.error==="limit"?"Hôm nay bạn đã đăng 10 lần rồi. Hẹn ngày mai nhé":"Chưa đăng được. Bạn đợi một chút rồi thử lại nhé"}; }catch(e){ return {unknown:true,msg:"Chưa rõ thiệp đã được đăng chưa. Bạn kiểm tra Thư viện chung trước khi gửi lại nhé"}; } };
+      return {msg:d.error==="photo"?"Ảnh có thể để lộ khuôn mặt, địa chỉ hoặc thông tin riêng tư khác. Bạn thử ảnh khác nhé":d.error==="ng"?"Có vẻ trên thiệp có từ không được phép đăng":d.error==="limit"?"Hôm nay bạn đã đăng 10 lần rồi. Hẹn ngày mai nhé":"Chưa đăng được. Bạn đợi một chút rồi thử lại nhé"}; }catch(e){ return {unknown:true,msg:"Chưa rõ thiệp đã được đăng chưa. Bạn kiểm tra Thư viện chung trước khi gửi lại nhé"}; }finally{ posting=false; } };
   ED.onClose=()=>{const post=ED._post;if(post){ED._post="";showPost(post);return}if(view){view.resume();return}if(!$("#mk").hidden){openDlg($("#mk"),$("#mkBtnTop"),closeMk);renderTheme();galLoad(true)}};
   if(CARD_ONLY&&!ED._co){ ED._co=1; const oc=ED.close; ED.close=()=>{ const stay=ED._post||GAL_ONLY; oc(); if(stay)return; save(); toApp({t:"close"}); }; }
   if(view){await ED.preview(view.img,true)}else if(PRINT_ONLY&&!GAL_ONLY){
@@ -2807,6 +2818,6 @@ $("#zkOpen").onclick=()=>{ if(typeof closeBody==="function") closeBody(); setTim
 
 }
 </script>
-<script defer src="feedback.global.js?v=1"></script>
+<script defer src="feedback.global.js?v=2"></script>
 </body>
 </html>

@@ -134,6 +134,8 @@ window.oaikoLanguage=(()=>{
   }
   async function send(removed){
    if(busy)return;
+   // アプリが13歳未満と知らせたあとは、取り消しだけを送る
+   if(!removed&&window.oaikoNoWrite?.()){dlg.close();return}
    const text=removed?'':get('whNote').value.trim();
    if(!removed&&(!text||text.length+prefix().length>200))return;
    busy=true;dlg.setAttribute('aria-busy','true');
@@ -154,7 +156,9 @@ window.oaikoLanguage=(()=>{
     const ack=await res.json();
     if(!res.ok||ack.feedbackSaved!==true||ack.removed!==removed||ack.rev!==rev)throw Error();
     if(removed){
-     receipts.delete(draftKey());renderHelp();get('whStatus').textContent=t('removed');get('whStatus').scrollIntoView({block:'nearest'});
+     receipts.delete(draftKey());
+     if(window.oaikoNoWrite?.()){dlg.querySelector('.whBody').innerHTML=`<p role="status">${t('removed')}</p>`;return}
+     renderHelp();get('whStatus').textContent=t('removed');get('whStatus').scrollIntoView({block:'nearest'});
     }else{
      dlg.querySelector('.whBody').innerHTML=`<p role="status">${t('thanks')}</p><button id="whUndo">${t('undo')}</button><p id="whStatus" role="status"></p>`;
      get('whUndo').onclick=()=>send(true);

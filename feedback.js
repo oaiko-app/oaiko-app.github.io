@@ -73,6 +73,8 @@ a{color:#246152}#done{text-align:center;padding:28px 0}#done img{width:158px;hei
  }
  async function send(removed=false){
   if(busy)return;
+  // アプリが13歳未満と知らせたあとは、取り消しだけを送る
+  if(!removed&&window.oaikoNoWrite?.()){dlg.close();return}
   const text=$('note').value.trim();
   const msg=$('done').hidden?$('notice'):$('result');
   lock(true);msg.textContent=removed?'取り消しています…':'送っています…';
@@ -94,6 +96,7 @@ a{color:#246152}#done{text-align:center;padding:28px 0}#done img{width:158px;hei
    msg.textContent='';
    if(removed){
     token=previous='';rev=0;sent=false;
+    if(window.oaikoNoWrite?.()){$('receipt').textContent='取り消しました。';$('undo').hidden=true;$('thanks').focus({preventScroll:true});return}
     select(topic);$('notice').textContent='取り消しました。内容を直して送れます。'
    }else{
     sent=true;$('receipt').textContent=[topic,tag,text].filter(Boolean).join('　／　');page(true)
