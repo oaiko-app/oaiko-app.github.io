@@ -126,7 +126,7 @@ dialog::backdrop{background:#2d160dad}
 @media (max-width:350px){h1{font-size:24px}.hint{font-size:17px;padding:6px 16px}.left{width:66px;height:66px}.left b{font-size:26px}}
 @media (max-height:600px){.top{min-height:46px}.hint{margin-top:4px}.field{min-height:310px}}
 @media (min-width:760px){.wrap{max-width:560px}.bg{left:calc(50% - 380px);right:auto;width:760px;background-position:50% 62%;-webkit-mask:linear-gradient(90deg,#0000,#000 16%,#000 84%,#0000);mask:linear-gradient(90deg,#0000,#000 16%,#000 84%,#0000)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 `;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
