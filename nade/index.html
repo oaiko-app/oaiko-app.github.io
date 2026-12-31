@@ -483,6 +483,27 @@
 #app .storePill{display:inline-flex;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 59px);z-index:6;height:44px;align-items:center;padding:0 12px;gap:7px;font:inherit;font-size:max(14px,.92rem);font-weight:700;color:#214e42;border:0;background:#fffdf8f5;border-radius:99px;box-shadow:0 2px 9px #53362128;white-space:nowrap;cursor:pointer}
 #app .storePill:before{content:"";width:.55em;height:.98em;border:1.8px solid currentColor;border-radius:4px;background:linear-gradient(currentColor,currentColor) center bottom 2px/.22em 1px no-repeat}
 #app .storePill[hidden],#app.inapp #appPill,#app:is(.calm,.alshow,.sheetopen,.padopen) #appPill,#app:has(#sndTip.show) #appPill{display:none!important}
+/* アプリの本物の画面。はじめるボタンが最初の画面に入る高さまでにする */
+#mvDay{margin:0 0 12px}
+#mvDay div{position:relative;margin:0 auto;width:min(100%,max(210px,100dvh - 372px))}
+#mvDay img,#mvDay video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:18px;background:#f3e3c9}
+#mvDay video{position:absolute;inset:0;opacity:0}
+#mvDay video.on{opacity:1}
+#mvDay figcaption{margin:10px 0 0;text-align:center;font-size:max(16px,1rem);line-height:1.55;font-weight:700;color:#432d23}
+#mvDay figcaption span{display:block}
+#mvDay figcaption i{font-style:normal;display:inline-block}
+#move #mvCopy small{display:block;font-size:max(14px,.88rem);font-weight:400;line-height:1.4}
+#move #mvHere{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;margin:0;font-size:max(15px,.94rem);color:#654a37}
+#move #mvHere #mvOther{display:inline-block;width:auto;margin:0;min-height:44px;padding:0 10px;background:none;color:#1e564b;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#move .mvfoot:has(~#mvMore){border-top:0;margin-top:0}
+#move .mvfoot:has(~#mvMore) #mvPrice{text-align:center;margin:7px 0 0}
+#mvMore{border-top:1px solid #e3d6c7;margin-top:8px;padding-top:12px}
+#move #mvMore h3{margin:0 0 4px;font-size:max(17px,1.06rem);line-height:1.4;color:#3b281f}
+#mvAbout{border-top:1px solid #e3d6c7}
+#mvAbout summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;color:#503727;cursor:pointer;list-style:none}
+#mvAbout summary::-webkit-details-marker{display:none}
+#mvAbout summary:after{content:"";width:9px;height:9px;margin:0 6px 5px;border:solid #856d58;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#mvAbout[open] summary:after{transform:rotate(-135deg);margin-bottom:-5px}
 @media(max-width:350px){
  #move .mvScene{gap:12px}
  #move #mvFrame{width:40%}
@@ -537,7 +558,7 @@
   <div id="say" role="status" aria-live="polite"></div>
   <button id="petBtn" class="sronly">やさしくなでる（頭）</button>
   <div id="wearNote">なでるときは、服をぬいでるよ</div>
-  <div id="applink"><a id="alGo" href="#"><span id="alT">この子と、明日もいっしょに →</span><small>おへやでの暮らしと、写真だよりを見てみる</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
+  <div id="applink"><a id="alGo" href="#"><span id="alT">この子と、アプリで暮らす →</span><small>顔を洗ったら、この子もくしくし（基本無料）</small></a><button id="alX" aria-label="アプリの案内を閉じる">×</button></div>
   <button type="button" hidden id="appPill"><i style="font-style:normal">iPhone</i>アプリ・基本無料</button>
   <a hidden id="nyPill" href="/nenga/">ハムの年賀状 ›</a>
   <div id="glow"></div>
@@ -2071,7 +2092,7 @@ function sleepNow(){ manualSleep=true; $("#moon").classList.add("on"); $("#moon"
 if($("#moon")) $("#moon").onclick=()=>{ (asleep()||manualSleep)?wake():sleepNow(); };
 let seedLog=[];
 $("#seed").addEventListener("click",()=>{ const now=Date.now(); if(SCENE==="greens"&&++greenSeed>=3){ greenSeed=0; unlock(SECRET.ichigo,{wait:1500}); } else { const hr=new Date().getHours(); if((hr>=19||hr<5)&&SCENE!=="greens"&&++nightSeed>=3){ nightSeed=0; unlock(SECRET.santa,{wait:1500}); } else if(hr>=11&&hr<14&&SCENE!=="greens"&&secOpen(SECRET.gunkan)&&++noonSeed>=3){ noonSeed=0; unlock(SECRET.gunkan,{wait:1500}); } } seedLog=seedLog.filter(t=>now-t<10000); seedLog.push(now); if(seedLog.length>=5){ seedLog=[]; sayText("……もう1こ"); unlock(SECRET.dopa,{wait:1500}); } });
-$("#seed").onclick=()=>{ track("feed",1);
+$("#seed").onclick=()=>{ track("feed",1); if(!INAPP&&!store.get("alFed",false)){ store.set("alFed",true); setTimeout(()=>{if(!DLG&&!document.hidden)showAL()},9000); } // はじめて種をあげて、食べ終わるころ
   const hand=EXTRA[sp] && life.bond>=35 && Math.random()<0.6, k=hand?"finger_seed":"eat";
   if(asleep()){ wake(); pending=k; return; }
   if(k==="eat" && handOK.seed){ const [mx,my]=mouthXY(); showHand("seed",mx+40,my+30); handTarget={x:mx,y:my}; setTimeout(()=>{ hideHand(0); request("eat"); },900); return; }
@@ -2120,7 +2141,7 @@ const graph=t=>SEG?[...SEG.segment(t)].map(x=>x.segment):[...t];
 function nameCount(){ const n=graph($("#bN").value).length, el=$("#bNcount"); el.textContent=n>=8?"8文字まで":`${n}/8文字`; el.classList.toggle("max",n>=8); }
 $("#bN").addEventListener("compositionend",e=>$("#bN").oninput(e));
 $("#bN").oninput=e=>{ if(e.isComposing) return; const g=graph(e.target.value); if(g.length>8){ e.target.value=g.slice(0,8).join(""); } life.name=e.target.value.trim(); save(); nameCount(); nameChanged(); if(/^(はむぷたー|ハムプター|はむぷた|hampter)$/i.test(life.name)) unlock(SECRET.hampter,{wait:900}); };
-function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.contains("show")) $("#alT").textContent=life.name?`${NM()}と、明日もいっしょに →`:AL0; if(!$("#move").hidden) $("#mvName").textContent=NM(); }
+function nameChanged(){ renderHint(false); if(!ANDROID&&$("#applink").classList.contains("show")) $("#alT").textContent=life.name?`${NM()}と、アプリで暮らす →`:AL0; if(!$("#move").hidden) $("#mvName").textContent=NM(); }
 // アプリへの引き継ぎ：ひきつぎコード（サーバーなし。中身は名前・種類・からだ・なつき・図鑑だけ）
 function moveCode(){
   if(fromQR()) return HASHCODE;
@@ -2140,7 +2161,7 @@ function fromQR(){
 /*nade-door:start*/
 // 公開Webだけの入口。アプリ内の「なでる」では設置も計測もしない。
 if(!INAPP){
- const words={"lang":"ja","head":"{pet}と、明日も。","room":"おへや","letter":"写真","book":"本","scene1":"夕方。奥で気づいたハムが、とことこ駆け寄ってきます。","scene2":"初めてのしぐさを写真に。好きな4枚までを、友だちに送れます。","scene3":"気分を30日ぶん残すと、ハムが手紙の入った本を届けます。毎日でなくて大丈夫。","start":"基本無料・登録不要。アプリ内課金あり。","carry":"名前・種類・体つきも一緒に。","extra":"見つけたかくしハムも{n}種、一緒です。","code":"引き継ぎコードをコピー","copyok":"コピーできました","copybad":"長押ししてコードをコピー","guide":"アプリを開き、コードを貼りつけます。","new":"最初に「Webから迎える」を選びます。","old":"ホームのハムの名前から順に選びます。","warn":"決定すると今の子の名前・種類・体つきが変わります。記録と種は残ります。","title":"iPhone版 おあいこ","region":"お使いのApp Storeの地域","choose":"地域を選ぶ","open":"App Storeで見る","fallback":"地域が見つからなくても、ここで遊べます。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"この子","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/","route":["なかよし度","変える","ウェブで会った子をつれてくる"]};
+ const words={"lang":"ja","head":"{pet}と、明日も。","room":"おへや","letter":"写真","book":"本","scene1":"夕方。奥で気づいて、走ってきます。","scene2":"初めてのしぐさを写真に。好きな4枚までを、友だちに送れます。","scene3":"気分を30日ぶん残すと、ハムが手紙の入った本を届けます。毎日でなくて大丈夫。","start":"基本無料・登録不要。アプリ内課金あり。","carry":"名前・種類・体つきも一緒に。","extra":"見つけたかくしハムも{n}種、一緒です。","code":"引き継ぎコードをコピー","copyok":"コピーできました","copybad":"長押ししてコードをコピー","guide":"アプリを開き、コードを貼りつけます。","new":"最初に「Webから迎える」を選びます。","old":"ホームのハムの名前から順に選びます。","warn":"決定すると今の子の名前・種類・体つきが変わります。記録と種は残ります。","title":"iPhone版 おあいこ","region":"お使いのApp Storeの地域","choose":"地域を選ぶ","open":"App Storeで見る","fallback":"地域が見つからなくても、ここで遊べます。","markets":["AU","CA","CO","SG","TH","CL","NZ","PH","PE","MO","MY","MX","HK","TW","KR","JP","AR","AG","IN","UY","EC","SV","GY","GM","GT","GD","CR","SL","JM","CH","SC","KN","VC","LC","SB","DM","DO","TT","TO","NA","NI","PA","VU","BS","PG","PW","PY","BB","FJ","BZ","BO","HN","FM","LR","KH","GW","KW","SR","NR","BT","MN","IL","MV","BM","KY"],"unnamed":"この子","pages":{"IL":"en-GB","IN":"en-GB","MY":"en-GB","SR":"en-GB"},"href":"https://oaiko-hamu.com/nade/","route":["なかよし度","変える","ウェブで会った子をつれてくる"],"app":{"day":"顔を洗ったら、/この子もくしくし。\nできなかった日も、/おあいこ。","free":"App Storeで、無料ではじめる","fresh":"新しい子と、はじめる（App Store）","bring":"この子を連れて、はじめる","bringNote":"名前・種類・体つきのコードをコピーします","here":"日本のApp Storeが開きます。","change":"変える","more":"ほかにも、こんな暮らし","about":"引き継ぎのこと"}};
  const {lang,markets}=words;
  // 最初になでたあとで、音の案内に押されて「なでなで便」が移動しないようにする。
  const tip=$("#sndTip"),quick=$("#patQuick");
@@ -2216,6 +2237,52 @@ if(!INAPP){
  card.dir=lang==="ar"?"rtl":"ltr";
  box.dir="ltr";
  status.tabIndex=-1;
+ // 言葉（app.json）がある言語だけ：アプリで何が起きるかを、本物の画面の短い無音の動画で先に見せる。
+ // はじめるボタンのすぐ上に置き、ほかの暮らしの見本と引き継ぎの注意は、その下へ下げる。
+ const app=words.app,still=new Image(),clip=make("video"),extra=[];
+ let here=null;
+ if(app){
+   const day=make("figure","mvDay"),pic=make("div"),text=make("figcaption"),more=make("section","mvMore"),about=make("details","mvAbout");
+   still.alt="";
+   still.width=still.height=640;
+   clip.muted=clip.loop=clip.playsInline=true;
+   clip.preload="none";
+   clip.tabIndex=-1;
+   clip.setAttribute("aria-hidden","true");
+   // 省電力の設定などで動かないときは、1枚目の絵のまま（再生の印を出さない）
+   clip.onplaying=()=>clip.classList.add("on");
+   for(const line of app.day.split("\n")){
+     const row=make("span");
+     row.append(...line.split("/").map(part=>make("i",null,part)));
+     text.append(row);
+   }
+   pic.append(still,clip);
+   day.append(pic,text);
+   heading.after(day);
+   more.append(make("h3",null,app.more),$("#mvTabs"),move.querySelector(".mvScene"));
+   about.append(make("summary",null,app.about),details);
+   foot.after(more,about);
+   extra.push(more,about);
+   // 端末の地域も時計も日本のときだけ、地域の一覧を畳む。選び直しは残す。
+   let zone="";
+   try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}
+   if(suggested==="JP"&&zone==="Asia/Tokyo"){
+     const other=make("button","mvOther",app.change);
+     here=make("p","mvHere",app.here);
+     here.append(other);
+     other.onclick=()=>{here.hidden=true;region.hidden=false;focus(select)};
+     region.after(here);
+   }
+   // はじめるボタンを先に、値段と地域の断りをすぐ下に
+   store.prepend(link);
+ }
+ const play=kind=>{
+   if(!app)return;
+   still.src="keepsake/"+kind+"-day.webp";
+   clip.classList.remove("on");
+   clip.src="keepsake/"+kind+"-day.mp4";
+   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)clip.play()?.catch(()=>{});
+ };
  const setMarket=()=>{
    const cc=markets.includes(select.value)?select.value:"";
    link.hidden=!cc;
@@ -2274,6 +2341,13 @@ if(!INAPP){
    cost.hidden=false;
    if(plain)foot.prepend(store);
    else foot.append(store);
+   if(app){
+     // 何も決めていない人には、コードの話を先にしない
+     if(plain)details.append(copy);
+     else foot.prepend(copy);
+     if(here){here.hidden=select.value!=="JP";region.hidden=!here.hidden}
+     $("#mvAbout").open=false;
+   }
    parts.forEach((b,i)=>{
      b.textContent=[words.room,words.letter,words.book][i];
      b.onclick=()=>scene(kind,i);
@@ -2282,8 +2356,11 @@ if(!INAPP){
    clearCode();
    ready.hidden=true;
    details.hidden=intro.hidden=copy.hidden=copy.disabled=again.disabled=false;
-   copy.textContent=words.code;
-   link.textContent=words.open;
+   extra.forEach(n=>{n.hidden=false});
+   copy.textContent=app&&!plain?app.bring:words.code;
+   if(app&&!plain)copy.append(make("small",null,app.bringNote));
+   link.textContent=app?plain?app.free:app.fresh:words.open;
+   play(kind);
    link.classList.toggle("primary",plain);
    topOfPage();
  }
@@ -2309,6 +2386,7 @@ if(!INAPP){
    mvRun++;
    move.hidden=true;
    clearCode();
+   clip.pause();
    nameEl.textContent="";
    HASHCODE=null;
    closeDlg();
@@ -2328,6 +2406,8 @@ if(!INAPP){
    }catch{}finally{clearTimeout(timer)}
    if(run!==mvRun)return;
    intro.hidden=details.hidden=copy.hidden=true;
+   extra.forEach(n=>{n.hidden=true});
+   clip.pause();
    again.disabled=ready.hidden=false;
    box.value=code;
    if(!ok&&!expired){try{focus(box);box.select();ok=document.execCommand("copy")}catch{}}
@@ -2343,6 +2423,11 @@ if(!INAPP){
    }
    // コピーの次の画面で、最初の一歩とインストール先を離さない。
    cost.hidden=true;
+   if(app){
+     // コピーできたら、入れてからの一歩を先に。できなかったときは、コードの箱を先に。
+     (ok?$("#mvGuide"):privateNote).after(first);
+     link.textContent=app.free;
+   }
    first.after(store);
    link.classList.add("primary");
    topOfPage();
@@ -2438,9 +2523,9 @@ if(!INAPP) SPECIES.forEach(([id,name])=>{ const b=document.createElement("button
 // Androidでは、アプリの案内のかわりに「準備中・このページはそのまま使える」と出す
 if(ANDROID && !INAPP){ const a=$("#applink"); $("#alT").textContent="Androidアプリは準備中です"; const sm=a.querySelector("small"); if(sm) sm.textContent="このブラウザ版は、そのままずっと無料で使えます"; a.onclick=e=>{ e.preventDefault(); location.href="https://oaiko-hamu.com/"; }; }
 $("#petBtn").onclick=()=>{ touched=true; if(asleep()){ sayText("……すやすや（ねてる）"); return; } onStroke({dx:80,dy:0,t:performance.now(),z:{head:90}},600); if(gStroke){ gStroke=false; nadeCount++; countNade(); } FUR.down=false; };
-function countNade(){ track("nade",1); life.nade=(life.nade||0)+1; save(); secOnNade(); cmdBond(); if(!sound&&!INAPP&&!store.get("sndTip",false)&&life.nade>=2){ store.set("sndTip",true); const t=$("#sndTip"); t.classList.add("show"); try{ const a=t.getBoundingClientRect(), b=$("#snd").getBoundingClientRect(); t.style.setProperty("--ax",Math.max(10,Math.min(a.width-22,a.right-(b.left+b.width/2)-6))+"px"); }catch(e){} setTimeout(()=>t.classList.remove("show"),5000); } if(life.nade===8) setTimeout(()=>{if(!DLG&&!document.hidden)showAL()},2000); }
+function countNade(){ track("nade",1); life.nade=(life.nade||0)+1; save(); secOnNade(); cmdBond(); if(!sound&&!INAPP&&!store.get("sndTip",false)&&life.nade>=2){ store.set("sndTip",true); const t=$("#sndTip"); t.classList.add("show"); try{ const a=t.getBoundingClientRect(), b=$("#snd").getBoundingClientRect(); t.style.setProperty("--ax",Math.max(10,Math.min(a.width-22,a.right-(b.left+b.width/2)-6))+"px"); }catch(e){} setTimeout(()=>t.classList.remove("show"),5000); } if(life.nade===6) setTimeout(()=>{if(!DLG&&!document.hidden)showAL()},2000); }
 const AL0=$("#alT").textContent; // 名前がないときは、ページに書いてある文のまま
-function showAL(){ if(!$("#pad").hidden||INAPP||$("#applink").classList.contains("show")) return; if(Date.now()-(store.get("alX",0)||0)<3*864e5) return; if(!ANDROID) $("#alT").textContent=life.name?`${NM()}と、明日もいっしょに →`:AL0; $("#applink").classList.add("show"); app.classList.add("alshow"); }
+function showAL(){ if(!$("#pad").hidden||INAPP||$("#applink").classList.contains("show")) return; if($("#sndTip").classList.contains("show")){ setTimeout(()=>{if(!DLG&&!document.hidden)showAL()},1500); return; } /* 音の案内と重ねない */ if(Date.now()-(store.get("alX",0)||0)<3*864e5) return; if(!ANDROID) $("#alT").textContent=life.name?`${NM()}と、アプリで暮らす →`:AL0; $("#applink").classList.add("show"); app.classList.add("alshow"); }
 if($("#alX")) $("#alX").onclick=e=>{ e.preventDefault(); e.stopPropagation(); $("#applink").classList.remove("show"); app.classList.remove("alshow"); store.set("alX",Date.now()); };
 $("#applink").addEventListener("pointerdown",e=>e.stopPropagation());
 if(!INAPP) setTimeout(()=>{if(touched&&!DLG&&!document.hidden)showAL()},45000);
