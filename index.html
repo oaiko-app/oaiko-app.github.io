@@ -90,6 +90,13 @@ img{max-width:100%}
 #newyear{padding:60px 0 70px}
 .ny{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px}
 .ny a{display:block;overflow:hidden;background:var(--paper);border:2.5px solid var(--ink);border-radius:24px;box-shadow:5px 5px 0 var(--ink);color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+#season:not([hidden]) + #playHead{margin-top:64px}
+.play img{object-fit:cover}
+.quizPhoto{aspect-ratio:40/21;overflow:hidden;border-bottom:2.5px solid var(--ink)}
+.quizPhoto img{width:200%;height:100%;object-position:left 55%;border:0;max-width:none}
+.play b{text-wrap:balance;line-break:strict}
+@media(min-width:701px){#season .ny{grid-template-columns:1fr 1fr}.ny.play{grid-template-columns:repeat(3,1fr);gap:20px}}
+@media(min-width:701px) and (max-width:960px){.play b{font-size:19px;padding:14px 12px 0}.ny.play a span{padding:6px 12px 16px}}
 .ny a:hover{transform:translate(-2px,-2px)}.ny a:active{transform:translate(3px,3px);box-shadow:none}
 .ny img{display:block;width:100%;height:auto;aspect-ratio:40/21;border-bottom:2.5px solid var(--ink)}
 .ny b{display:block;font-weight:900;font-size:22px;line-height:1.4;padding:16px 20px 0}
@@ -391,17 +398,25 @@ document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</scr
 <p class="note">Android・パソコンの方は、ブラウザ版をどうぞ。</p>
 <svg class="down" viewBox="0 0 24 24" fill="none" stroke="#3b3029" stroke-width="2.5" stroke-linecap="round"><path d="M12 4v15M5 13l7 7 7-7"/></svg>
 </header>
-<section id="newyear" data-bg="#fbeedd" hidden>
+<section id="newyear" data-bg="#fbeedd">
 <div class="wrap">
+<div id="season" hidden>
 <h2><span id="nyHead">お正月</span>は、<span class="a nw">ハムと。</span></h2>
 <div class="ny">
 <a id="nyCard" href="nenga/"><img src="nenga/og.jpg" width="1200" height="630" alt="" loading="lazy"><b>ハムの年賀状をおくる</b><span>なでると、初日の出がのぼります。無料・登録なし。</span></a>
 <a href="omikuji/"><img src="omikuji/og.jpg" width="1200" height="630" alt="" loading="lazy"><b>ハムみくじをひく</b><span>なでると、ほおぶくろから、ぽんっ。一日一回、凶は入っていません。</span></a>
 </div>
 </div>
+<h2 id="playHead">ハムと、<span class="a nw">ひとやすみ。</span></h2>
+<div class="ny play">
+<a href="wallpaper/"><img src="wallpaper/calendar/01-pc-ja.webp" width="360" height="203" alt="" loading="lazy"><b>ハムのカレンダー壁紙（2027年）</b><span>スマホにも、パソコンにも。季節のハムを月替わりで。</span></a>
+<a href="shindan/"><div class="quizPhoto"><img src="shindan/og.jpg" width="1200" height="630" alt="" loading="lazy"></div><b>あなたをハムスターにすると？</b><span>7つの質問で、12匹の中からあなたに似た子を探します。</span></a>
+<a href="shigusa/"><img src="shigusa/img/cover.png" width="1200" height="630" alt="" loading="lazy"><b>ハムスターのしぐさ図鑑</b><span>急にぴたっと止まるのはなぜ？ 18のしぐさを見てみよう。</span></a>
+</div>
+</div>
 <script>{ // 日本時間の日付で出し分ける。1/8からは寒中お見舞い
  const d=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()).slice(5),card=document.getElementById('nyCard');
- document.getElementById('newyear').hidden=d<'12-25'&&d>'02-03';
+ document.getElementById('season').hidden=d<'12-25'&&d>'02-03';
  if(d>='01-08'&&d<='02-03'){document.getElementById('nyHead').textContent='寒い日';card.href='kanchu/';card.querySelector('img').src='kanchu/og.jpg';card.querySelector('b').textContent='ハムの寒中お見舞いをおくる';card.querySelector('span').textContent='なでると、雪の朝がきます。無料・登録なし。'}
 }</script>
 </section>
