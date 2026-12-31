@@ -169,7 +169,26 @@ zoom.onclick=e=>{
  const r=zoom.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)zoom.close();
 };
-zoom.onclose=()=>{if(!zoom.open)full.removeAttribute('src')};
+// 地域を選んで気分記録を見に来た人だけに、同じ国・言葉の日記ページを案内する。
+const journal=document.createElement('a');
+journal.textContent='See the journal on the App Store';
+journal.rel='noreferrer';
+journal.target='_blank';
+function matchPage(kind,lang,region){
+ journal.remove();
+ if(kind!=='mood'||lang!=='en'||!region?.value||android)return;
+ const href=store.querySelector('a.os-open:not([hidden])')?.getAttribute('href')||'';
+ const page=/^https:\/\/apps\.apple\.com\/([a-z]{2})\/app\/id6836835986(?:\?l=(en-US|en-GB))?$/.exec(href);
+ if(!page||page[1]!==region.value.toLowerCase())return;
+ const base=href.split('?')[0];
+ journal.href=base+'?ppid=31876f42-795f-41b0-a9a9-eef938fa761c'+(page[2]?'&l='+page[2]:'');
+ zoom.append(journal);
+}
+zoom.onclose=()=>{
+ if(zoom.open)return;
+ full.removeAttribute('src');
+ journal.remove();
+};
 full.onerror=()=>{
  if(!zoom.open)return;
  if(full.src.endsWith('-small.jpg'))zoom.close();
@@ -219,7 +238,9 @@ function draw(){
      close.textContent=exit;
      full.alt=key==='stretch'?reach:rain;
      full.src=source+'.jpg';
+     matchPage(key,lang,region);
      zoom.showModal();
+     zoom.scrollTop=0;
    };
    pictures.append(btn);
  }

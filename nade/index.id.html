@@ -502,7 +502,8 @@
 /* 残りの案内が消え切ってからだけ、同じ場所をボタンに戻す。 */
 #app:not(.inapp) #sndTip{font-size:max(14px,.92rem);max-width:calc(100% - 24px);box-sizing:border-box;line-height:1.5;overflow-wrap:anywhere}
 #app:not(.inapp) #sndTip:not(.show){transition:none;visibility:hidden}
-#app:not(.inapp):has(#sndTip.show) :is(#nyPill,#hint){visibility:hidden}
+#app:not(.inapp):has(#sndTip.show) :is(#nyPill,#hint,#worldTop),#app:is(.alshow,.sheetopen,.padopen,.calm) #worldTop{visibility:hidden}
+#worldTop:focus-visible{outline:3px solid #205448;outline-offset:2px}
 @media(orientation:portrait){
  /* 予告が2行以上でも、なでなで便をなで始めから同じ位置に置く。 */
  #app.uib:not(.inapp) #patQuick{top:calc(env(safe-area-inset-top) + 70px + max(59px,var(--tip-size,59px)))}
@@ -2189,8 +2190,13 @@ if(!INAPP){
    link.hidden=!cc;
    missing.hidden=!!cc;
    const tag=words.pages[cc];
-   if(cc)link.href="https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986"+(tag?"?l="+tag:"");
-   else link.removeAttribute("href");
+   if(!cc){link.removeAttribute("href");return}
+   // この子を連れていく人に、最初にハムの暮らしを見せる。国・言葉は選んだまま。
+   const pet=lang==="en"||(lang==="ja"&&cc==="JP");
+   const url=new URL("https://apps.apple.com/"+cc.toLowerCase()+"/app/id6836835986");
+   if(pet)url.searchParams.set("ppid","c7337b3a-09ed-4aaf-8b01-5767d5036a34");
+   if(tag)url.searchParams.set("l",tag);
+   link.href=url.href;
  };
  select.onchange=setMarket;
  setMarket();

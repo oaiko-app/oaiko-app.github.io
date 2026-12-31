@@ -20,6 +20,8 @@
 #iphone-zoom>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:0 1px 6px 4px;overflow-wrap:anywhere}
 #iphone-zoom strong{font-size:18px;line-height:1.32}
 #iphone-zoom>div>button[type]{border-radius:15px;min-height:44px;min-width:48px;max-width:47%;margin:0;padding:7px 10px;width:auto;flex:none;font-size:16px;background:#205849;color:#fff;overflow-wrap:anywhere}
+#iphone-zoom>a{display:flex;align-items:center;justify-content:center;flex:none;min-height:46px;border-radius:15px;padding:9px 12px;margin-top:9px;background:#205849;color:white;text-decoration:none;font-size:17px;line-height:1.35;font-weight:800;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+#iphone-zoom>a:focus-visible{outline:3px solid #5c3522;outline-offset:2px}
 html:has(#iphone-zoom[open]){overflow:hidden}
 #iphone-zoom img{align-self:center;min-height:0;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:13px;aspect-ratio:390/844}
 @media(hover:hover){#iphone-jump:hover{border-color:#205849;background:#e0efe5}.iphone-pics button:hover{border-color:#205849}}
