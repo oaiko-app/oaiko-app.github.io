@@ -93,10 +93,10 @@ img{max-width:100%}
 #season:not([hidden]) + #playHead{margin-top:64px}
 .play img{object-fit:cover}
 .quizPhoto{aspect-ratio:40/21;overflow:hidden;border-bottom:2.5px solid var(--ink)}
-.quizPhoto img{width:200%;height:100%;object-position:left 55%;border:0;max-width:none}
-.play b{text-wrap:balance;line-break:strict}
+.play .quizPhoto img{width:192%;height:100%;object-position:left 42%;border:0;max-width:none}
+.play b{line-break:strict}.play b em{display:inline-block;font-style:normal}
 @media(min-width:701px){#season .ny{grid-template-columns:1fr 1fr}.ny.play{grid-template-columns:repeat(3,1fr);gap:20px}}
-@media(min-width:701px) and (max-width:960px){.play b{font-size:19px;padding:14px 12px 0}.ny.play a span{padding:6px 12px 16px}}
+@media(min-width:701px) and (max-width:960px){.ny.play b{font-size:18px;padding:14px 12px 0}.ny.play a span{padding:6px 12px 16px}}
 .ny a:hover{transform:translate(-2px,-2px)}.ny a:active{transform:translate(3px,3px);box-shadow:none}
 .ny img{display:block;width:100%;height:auto;aspect-ratio:40/21;border-bottom:2.5px solid var(--ink)}
 .ny b{display:block;font-weight:900;font-size:22px;line-height:1.4;padding:16px 20px 0}
@@ -409,9 +409,9 @@ document.getElementById("ol").hidden=/^ja(?:-|$)/i.test(navigator.language)</scr
 </div>
 <h2 id="playHead">ハムと、<span class="a nw">ひとやすみ。</span></h2>
 <div class="ny play">
-<a href="wallpaper/"><img src="wallpaper/calendar/01-pc-ja.webp" width="360" height="203" alt="" loading="lazy"><b>ハムのカレンダー壁紙（2027年）</b><span>スマホにも、パソコンにも。季節のハムを月替わりで。</span></a>
-<a href="shindan/"><div class="quizPhoto"><img src="shindan/og.jpg" width="1200" height="630" alt="" loading="lazy"></div><b>あなたをハムスターにすると？</b><span>7つの質問で、12匹の中からあなたに似た子を探します。</span></a>
-<a href="shigusa/"><img src="shigusa/img/cover.png" width="1200" height="630" alt="" loading="lazy"><b>ハムスターのしぐさ図鑑</b><span>急にぴたっと止まるのはなぜ？ 18のしぐさを見てみよう。</span></a>
+<a href="wallpaper/"><img src="wallpaper/calendar/01-pc-ja.webp" width="360" height="203" alt="" loading="lazy"><b>ハムの<em>カレンダー壁紙</em><em>（2027年）</em></b><span>スマホにも、パソコンにも。季節のハムを月替わりで。</span></a>
+<a href="shindan/"><div class="quizPhoto"><img src="shindan/og.jpg" width="1200" height="630" alt="" loading="lazy"></div><b>あなたを<em>ハムスターに</em><em>すると？</em></b><span>7つの質問で、あなたに似た子を探します。</span></a>
+<a href="shigusa/"><img src="shigusa/img/cover.png" width="1200" height="630" alt="" loading="lazy"><b>ハムスターの<em>しぐさ図鑑</em></b><span>急にぴたっと止まるのはなぜ？ 18のしぐさを見てみよう。</span></a>
 </div>
 </div>
 <script>{ // 日本時間の日付で出し分ける。1/8からは寒中お見舞い
