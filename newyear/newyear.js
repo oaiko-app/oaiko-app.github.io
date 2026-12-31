@@ -406,7 +406,9 @@ function open(host,o){
  }
  const measure=el=>{const f=()=>{if(el.clientWidth)el.parentElement.style.setProperty('--u',el.clientWidth/100+'px')};f();size?.disconnect();size=new ResizeObserver(f);size.observe(el)};
  const visit=app?null:visitor();
- const promo=breed=>app?'':`<div class="app"><img src="${o.img('05_cheeks',BREEDS[breed<SHOWN?breed:0])}" alt=""><b>明日も、ハムと。</b><small>${ios?'<i>iPhoneアプリ</i><br><i>基本無料・登録なし</i>':'<i>ブラウザでも、</i><i>なでられます</i>'}</small><a class="b go" rel="noreferrer" href="${ios?visit.store:visit.pet(breed)}">${ios?'iPhone版を見る':'ハムをなでる'}</a></div>`;
+ // 元日からの1週間は、アプリのハムがお年玉（種50こ）をくれる。iPhoneの人への案内も、その間だけ替える
+ const pochi=ios&&md>=101&&md<=107;
+ const promo=breed=>app?'':`<div class="app"><img src="${o.img('05_cheeks',BREEDS[breed<SHOWN?breed:0])}" alt=""><b>${pochi?'<i>アプリのハムから、</i><i>お年玉。</i>':'明日も、ハムと。'}</b><small>${ios?(pochi?'<i>ひまわりの種を、50こ。</i><i>1月7日まで</i>':'<i>顔を洗ったら、</i><i>ハムも、くしくし。</i>')+'<br><i>iPhoneアプリ・基本無料</i>':'<i>ブラウザでも、</i><i>なでられます</i>'}</small><a class="b go" rel="noreferrer" href="${ios?visit.store:visit.pet(breed)}">${pochi?'お年玉をもらいに行く':ios?'iPhone版を見る':'ハムをなでる'}</a></div>`;
 
  /* ---------- 届いた年賀状 ---------- */
  function read(d,own,trial){ // own：アプリの元日。あて名の面はなく、自分のハムが起きる。trial：送る前の見本
