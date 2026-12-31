@@ -22,7 +22,7 @@ p{margin:12px auto;text-wrap:pretty}
 .phone:after{top:97%;height:.8%;background:white}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 2.5%;margin:30px auto 56px;align-items:start}
 .grid a{display:block;text-decoration:none}
-.grid span{display:block;margin-top:8px}
+.grid span{display:block;margin-top:8px;text-wrap:balance;word-break:auto-phrase}
 .grid a:hover span{text-decoration:underline}
 section{max-width:660px;margin:auto;border-block:1px solid #d6c3ad;padding:24px 0}
 h2{margin:0;font-size:1.4rem}
